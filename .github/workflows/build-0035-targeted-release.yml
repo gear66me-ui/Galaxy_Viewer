@@ -654,6 +654,16 @@ jobs:
               assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0175 must preserve AVM handoff"
               print("BUILD 0175 RELEASE VALIDATION PASSED: first trip 6s/7s/7s with 2s overlaps; standard trip overlap increased by 1s; AVM handoff preserved.")
               sys.exit(0)
+          elif build == "0177":
+              assert manifest.get("sourceCommit") == "7a8126a29484e46af6ac857a181ea23ef927c74e", "Build 0177 source fingerprint mismatch"
+              assert "BUILD_NUMBER = \"0177\"" in rc, "Build 0177 runtime identity missing"
+              assert "durationSeconds:18" in rc, "Build 0177 travel HUD must span the full 18-second trip"
+              assert "4a620e6a56ff655f6bae0f04a53d05870933d519" in rc, "Build 0177 must pin the corrected travel presentation module"
+              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0177 must preserve first-trip 6/7/8 phases"
+              assert "const phase2StartSeconds=phase1Seconds-2.0;" in rc and "const phase3StartSeconds=phase2StartSeconds+phase2Seconds-2.0;" in rc, "Build 0177 must preserve two-second first-trip overlaps"
+              assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0177 must preserve AVM handoff"
+              print("BUILD 0177 RELEASE VALIDATION PASSED: travel HUD duration and immutable module pin verified; first-trip timing and AVM handoff preserved.")
+              sys.exit(0)
           elif build == "0176":
               assert manifest.get("sourceCommit") == "1410f86816f84f76be2afeef5fe51a5d2f3fa476", "Build 0176 source fingerprint mismatch"
               assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0176 first trip must use 6/7/8-second stages"
