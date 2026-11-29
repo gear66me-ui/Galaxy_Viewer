@@ -1,4 +1,4 @@
-name: Build Galaxy Viewer Android APK 0070
+name: Build Galaxy Viewer Android APK — Roll 0177
 
 on:
   push:
@@ -53,8 +53,8 @@ jobs:
           set -euo pipefail
           grep -Fq "versionCode 70" android/galaxy-viewer-web-browser/app/build.gradle
           grep -Fq "versionName 'APK 0070'" android/galaxy-viewer-web-browser/app/build.gradle
-          grep -Fq '"build": "0137"' viewer/gv-current-viewer.json
-          grep -Fq 'BUILD_NUMBER = "0137"' viewer/RC-V1.0.0.9-BLD-0137.py
+          grep -Fq '"build": "0177"' viewer/gv-current-viewer.json
+          grep -Fq 'BUILD_NUMBER = "0177"' viewer/RC-V1.0.0.9-BLD-0177.py
           grep -Fq 'android:appCategory="game"' android/galaxy-viewer-web-browser/app/src/main/AndroidManifest.xml
           grep -Fq 'android:name="android.game_mode_config"' android/galaxy-viewer-web-browser/app/src/main/AndroidManifest.xml
           grep -Fq 'android:supportsPerformanceGameMode="true"' android/galaxy-viewer-web-browser/app/src/main/res/xml/game_mode_config.xml
