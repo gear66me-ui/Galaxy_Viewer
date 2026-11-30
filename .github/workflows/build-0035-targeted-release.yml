@@ -654,6 +654,18 @@ jobs:
               assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0175 must preserve AVM handoff"
               print("BUILD 0175 RELEASE VALIDATION PASSED: first trip 6s/7s/7s with 2s overlaps; standard trip overlap increased by 1s; AVM handoff preserved.")
               sys.exit(0)
+          elif build == "0178":
+              assert manifest.get("sourceCommit") == "3d3f3b2e1641b79c6130c0624694d14659f49748", "Build 0178 source fingerprint mismatch"
+              assert "BUILD_NUMBER = \\"0178\\" " in rc or 'BUILD_NUMBER = "0178"' in rc, "Build 0178 runtime identity missing"
+              assert "const GV200001_BUILD='0178'" in rc and "const GV_RUNTIME='0178';" in rc, "Build 0178 runtime markers missing"
+              assert "travelPresentation.update(elapsed/(totalSeconds*1000));" in rc, "First-trip HUD must follow camera elapsed progress"
+              assert "travelPresentation.update(t);" in rc, "Standard-trip HUD must follow camera progress"
+              assert "96fc4601346db005026f89e4c7e61ce1ef8026c4" in rc, "Build 0178 must pin camera-driven HUD module 007"
+              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0178 must preserve first-trip 6/7/8 phases"
+              assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0178 must preserve 25-second standard camera travel"
+              assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0178 must preserve AVM handoff"
+              print("BUILD 0178 RELEASE VALIDATION PASSED: HUD distance driven by actual camera progress for first and standard trips; module 007 and preserved camera timing/AVM handoff verified.")
+              sys.exit(0)
           elif build == "0177":
               assert manifest.get("sourceCommit") == "7a8126a29484e46af6ac857a181ea23ef927c74e", "Build 0177 source fingerprint mismatch"
               assert "BUILD_NUMBER = \"0177\"" in rc, "Build 0177 runtime identity missing"
