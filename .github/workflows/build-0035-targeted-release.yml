@@ -656,7 +656,7 @@ jobs:
               sys.exit(0)
           elif build == "0178":
               assert manifest.get("sourceCommit") == "3d3f3b2e1641b79c6130c0624694d14659f49748", "Build 0178 source fingerprint mismatch"
-              assert "BUILD_NUMBER = \\"0178\\" " in rc or 'BUILD_NUMBER = "0178"' in rc, "Build 0178 runtime identity missing"
+              assert 'BUILD_NUMBER = "0178"' in rc, "Build 0178 runtime identity missing"
               assert "const GV200001_BUILD='0178'" in rc and "const GV_RUNTIME='0178';" in rc, "Build 0178 runtime markers missing"
               assert "travelPresentation.update(elapsed/(totalSeconds*1000));" in rc, "First-trip HUD must follow camera elapsed progress"
               assert "travelPresentation.update(t);" in rc, "Standard-trip HUD must follow camera progress"
