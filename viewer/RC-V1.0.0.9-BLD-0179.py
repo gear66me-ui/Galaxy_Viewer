@@ -408,6 +408,11 @@ function gvStartReticlePolling(){
 function gvStopReticlePolling(){
     if(gvReticleRafHandle){cancelAnimationFrame(gvReticleRafHandle);gvReticleRafHandle=0}
 }
+document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible')gvStartReticlePolling();
+    else gvStopReticlePolling();
+});
+window.addEventListener('pagehide',gvStopReticlePolling,{passive:true});
 function gvSetReticleEnabled(enabled){
     gvReticleEnabled=!!enabled;
     reticle.style.display=gvReticleEnabled?'block':'none';
