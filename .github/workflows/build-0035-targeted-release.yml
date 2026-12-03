@@ -560,8 +560,10 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0158D-runtime.js"], check=True)
               print("BUILD 0158D TARGETED VALIDATION PASSED: 18-second rounded-goalpost choreography; continuous RAF; 4.2s translation/rotation join; 7.8s 40-degree apex; shared translation/rotation easing; first-home trip preserved; compass polling suspended/resumed; Python and JavaScript syntax.")
               sys.exit(0)
-          assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Reticle OFF must cancel both recurring timers"; assert "if(gvReticleEnabled&&document.visibilityState==='visible')updateDirectionalReticle()" in rc and "if(gvReticleEnabled)gvUpdateEarthBearingPointer()" in rc, "Compass polling must respect enabled/visibility gates"
-          assert "function gvStartReticlePolling(){" in rc and "if(!gvEarthBearingTimer)gvEarthBearingTimer=setInterval(()=>{if(gvReticleEnabled)gvUpdateEarthBearingPointer()},25);" in rc, "Earth pointer must retain its current 25 ms enabled-state polling cadence"
+          assert "function gvStopReticlePolling(){" in rc and "cancelAnimationFrame(gvReticleRafHandle)" in rc, "Reticle OFF must cancel the shared RAF polling loop"
+          assert "function gvStartReticlePolling(){" in rc and "requestAnimationFrame(gvReticlePollLoop)" in rc, "Reticle polling must use one RAF scheduler"
+          assert "const GV_RETICLE_INTERVAL_MS=250;" in rc and "const GV_EARTH_BEARING_INTERVAL_MS=25;" in rc, "Compass and Earth pointer must retain their original time-gated cadences"
+          assert "directionalReticleTimer" not in rc and "gvEarthBearingTimer" not in rc, "Independent reticle/bearing intervals must be removed"
           assert "function gvGreatCircleDegrees(ra1,dec1,ra2,dec2)" in rc, "Great-circle angular fraction helper missing"
           assert "function gvLinearEarthDistanceEstimate(ra,dec)" in rc, "Linear AVM-anchored estimate missing"
           assert "const progress=Math.max(0,Math.min(1,movedDegrees/totalDegrees))" in rc, "Linear estimate must update continuously from the AVM anchor toward HOME"
@@ -724,7 +726,7 @@ jobs:
           assert "GV_CONSTELLATION_CHECK_DELAY_MS=250" in rc and "GV_CONSTELLATION_SETTLE_DELAY_MS=350" in rc, "Constellation refresh must be coalesced and settled"
           assert "gvNavigationTravelActive||document.visibilityState!=='visible'" in rc, "Constellation tracking must suspend during scripted travel and hidden pages"
           assert "setInterval(()=>{if(document.visibilityState==='visible')gvSyncConstellationCenterLabel()},250)" not in rc, "Remove continuous constellation center polling"
-          assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Reticle OFF must cancel both recurring timers"
+          assert "function gvStopReticlePolling(){" in rc and "cancelAnimationFrame(gvReticleRafHandle)" in rc, "Reticle OFF must cancel the shared RAF polling loop"
           assert "function gvSetReticleEnabled(enabled){" in rc and "gvSetReticleEnabled(action==='RETICLE ON')" in rc, "Manual reticle toggle must control polling"
           assert "function gvStopConstellationPolling(){" in rc and "clearInterval(gvConstellationArtworkWatchdog)" in rc, "Constellation OFF must cancel artwork watchdog"
           assert "function gvStartConstellationPolling(){" in rc and "gvConstellationsActive" in rc, "Constellation polling must start only when enabled"
