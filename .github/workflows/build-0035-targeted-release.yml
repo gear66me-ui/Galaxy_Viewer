@@ -658,7 +658,7 @@ jobs:
               print("BUILD 0175 RELEASE VALIDATION PASSED: first trip 6s/7s/7s with 2s overlaps; standard trip overlap increased by 1s; AVM handoff preserved.")
               sys.exit(0)
           elif build == "0180":
-              assert manifest.get("sourceCommit") == "2c877d4ea41c2d0ee96b05de45d3492c78dd4ee2", "Build 0180 source fingerprint mismatch"
+              assert manifest.get("sourceCommit") == "9c84f16e88550a4bc92a144a1f4a7d91c23f770f", "Build 0180 source fingerprint mismatch"
               compile(rc, "RC-V1.0.0.9-BLD-0180.py", "exec")
               assert 'BUILD_NUMBER = "0180"' in rc, "Build 0180 Python build identity missing"
               assert "const GV200001_BUILD='0180'" in rc and "const GV_RUNTIME='0180';" in rc, "Build 0180 runtime identity markers missing"
@@ -667,6 +667,8 @@ jobs:
               assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
               assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
               assert "async function gvApplyVignettePixelMask" in rc and "rowsPerSlice=16" in rc, "HD vignette pixel work must yield in bounded row slices"
+              assert "window.GV_NAV_PERF_DIAGNOSTICS" in rc and "longTaskObserver.observe({entryTypes:['longtask']})" in rc, "Build 0180 long-task diagnostics missing"
+              assert "hamburger?.selectProjection?.('SPHERICAL');\\n                            projectionSwitchedAtTen=true;" in rc, "First-trip projection transition must avoid a redundant second setFov(10)"
               assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0180 must preserve first-trip camera choreography"
               assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0180 must preserve 25-second standard travel"
               travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
