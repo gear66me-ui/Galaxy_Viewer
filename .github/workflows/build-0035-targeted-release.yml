@@ -661,7 +661,7 @@ jobs:
               compile(rc, "RC-V1.0.0.9-BLD-0180.py", "exec")
               assert 'BUILD_NUMBER = "0180"' in rc, "Build 0180 Python build identity missing"
               assert "const GV200001_BUILD='0180'" in rc and "const GV_RUNTIME='0180';" in rc, "Build 0180 runtime identity markers missing"
-              assert "const ALADIN_VERSION = \"3.8.2\"" in rc, "Build 0180 must remain on Aladin 3.8.2"
+              assert 'ALADIN_VERSION = "3.8.2"' in rc, "Build 0180 must remain on Aladin 3.8.2"
               assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:2" in rc, "HiPS fetches must queue during travel and replay at concurrency 2"
               assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
               assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
