@@ -614,6 +614,21 @@ window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;
     installFlag('GV_NAV_HIPS_ZOOM_SUSPENDED',zoomSuspended,next=>{zoomSuspended=next;changed(next)});
     state.diagnostics=()=>({build:"0180",suspended:suspended(),blocked:state.blocked,syntheticFetch:state.syntheticFetch,queuedFetch:state.pendingFetch.size,activeFetches:state.activeFetches,maxConcurrentFetches:state.maxConcurrentFetches,queuedXHR:state.pendingXHR.size,queuedImages:state.pendingImages.size,leakedResources:state.leakedResources,lastBlocked:state.lastBlocked,lastResumeAt:state.lastResumeAt});
     window.GV_NAV_HIPS_GATE_DIAGNOSTICS=state.diagnostics;
+    const perfState={longTaskCount:0,maxLongTaskMs:0,lastLongTask:null};
+    window.__GV_NAV_PERF__=perfState;
+    window.GV_NAV_PERF_DIAGNOSTICS=()=>({...perfState,hips:state.diagnostics()});
+    try{
+        const longTaskObserver=new PerformanceObserver(list=>{
+            for(const entry of list.getEntries()){
+                const duration=Number(entry.duration)||0;
+                perfState.longTaskCount++;
+                perfState.maxLongTaskMs=Math.max(perfState.maxLongTaskMs,duration);
+                perfState.lastLongTask={durationMs:Number(duration.toFixed(1)),startTimeMs:Number(entry.startTime.toFixed(1))};
+            }
+        });
+        longTaskObserver.observe({entryTypes:['longtask']});
+        state.longTaskObserver=longTaskObserver;
+    }catch(error){console.info('GV LONG-TASK OBSERVER UNAVAILABLE',String(error?.message||error))}
     if(typeof PerformanceObserver!=='undefined'){
         try{
             const observer=new PerformanceObserver(list=>{
@@ -3492,7 +3507,6 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
                         if(switchToSphericalAtApex&&!projectionSwitchedAtTen&&finalFov<=10&&fov<=10){
                             aladin.setFov(10);
                             hamburger?.selectProjection?.('SPHERICAL');
-                            aladin.setFov(10);
                             projectionSwitchedAtTen=true;
                             console.info('GV FIRST-TRIP PROJECTION AUTO-SWITCH MOL→SIN AT 10° FOV');
                         }
