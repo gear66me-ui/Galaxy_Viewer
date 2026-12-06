@@ -658,6 +658,7 @@ jobs:
               sys.exit(0)
           elif build == "0180":
               assert manifest.get("sourceCommit") == "2c877d4ea41c2d0ee96b05de45d3492c78dd4ee2", "Build 0180 source fingerprint mismatch"
+              compile(rc, "RC-V1.0.0.9-BLD-0180.py", "exec")
               assert 'BUILD_NUMBER = "0180"' in rc, "Build 0180 Python build identity missing"
               assert "const GV200001_BUILD='0180'" in rc and "const GV_RUNTIME='0180';" in rc, "Build 0180 runtime identity markers missing"
               assert "const ALADIN_VERSION = \"3.8.2\"" in rc, "Build 0180 must remain on Aladin 3.8.2"
