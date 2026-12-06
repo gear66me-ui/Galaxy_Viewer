@@ -656,6 +656,28 @@ jobs:
               assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0175 must preserve AVM handoff"
               print("BUILD 0175 RELEASE VALIDATION PASSED: first trip 6s/7s/7s with 2s overlaps; standard trip overlap increased by 1s; AVM handoff preserved.")
               sys.exit(0)
+          elif build == "0180":
+              assert manifest.get("sourceCommit") == "2c877d4ea41c2d0ee96b05de45d3492c78dd4ee2", "Build 0180 source fingerprint mismatch"
+              assert 'BUILD_NUMBER = "0180"' in rc, "Build 0180 Python build identity missing"
+              assert "const GV200001_BUILD='0180'" in rc and "const GV_RUNTIME='0180';" in rc, "Build 0180 runtime identity markers missing"
+              assert "const ALADIN_VERSION = \"3.8.2\"" in rc, "Build 0180 must remain on Aladin 3.8.2"
+              assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:2" in rc, "HiPS fetches must queue during travel and replay at concurrency 2"
+              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
+              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
+              assert "async function gvApplyVignettePixelMask" in rc and "rowsPerSlice=16" in rc, "HD vignette pixel work must yield in bounded row slices"
+              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0180 must preserve first-trip camera choreography"
+              assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0180 must preserve 25-second standard travel"
+              travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
+              assert "VERSION:'008'" in travel and "now-lastUpdateAt<100" in travel, "Travel HUD module 008 must throttle DOM updates to 10 Hz"
+              assert "gv-random-travel-presentation-008.js" in rc, "Build 0180 must pin travel presentation module 008"
+              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
+              assert match, "Build 0180 JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0180-runtime.js").write_text(match.group(1))
+              import subprocess
+              subprocess.run(["node", "--check", "/tmp/gv-build-0180-runtime.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
+              print("BUILD 0180 RELEASE VALIDATION PASSED: Python/JavaScript syntax, queued and paced HiPS traffic, 2-second resume window, chunked HD vignette processing, 10 Hz travel HUD, preserved choreography, and Aladin 3.8.2 verified.")
+              sys.exit(0)
           elif build == "0179":
               assert manifest.get("sourceCommit") == "f9c624009a33fda5983ca78c1d0979a562defb18", "Build 0179 source fingerprint mismatch"
               assert 'BUILD_NUMBER = "0179"' in rc, "Build 0179 runtime identity missing"
