@@ -658,7 +658,7 @@ jobs:
               print("BUILD 0175 RELEASE VALIDATION PASSED: first trip 6s/7s/7s with 2s overlaps; standard trip overlap increased by 1s; AVM handoff preserved.")
               sys.exit(0)
           elif build == "0180":
-              assert manifest.get("sourceCommit") == "9c84f16e88550a4bc92a144a1f4a7d91c23f770f", "Build 0180 source fingerprint mismatch"
+              assert manifest.get("sourceCommit") == "d1fd175adfdc0760ee8b6d02323d7b10e0c75714", "Build 0180 source fingerprint mismatch"
               compile(rc, "RC-V1.0.0.9-BLD-0180.py", "exec")
               assert 'BUILD_NUMBER = "0180"' in rc, "Build 0180 Python build identity missing"
               assert "const GV200001_BUILD='0180'" in rc and "const GV_RUNTIME='0180';" in rc, "Build 0180 runtime identity markers missing"
