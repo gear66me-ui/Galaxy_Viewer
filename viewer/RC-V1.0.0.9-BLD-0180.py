@@ -8,7 +8,7 @@ import json
 VIEWER_VERSION = "RC-V1.0.0.9"
 # BUILD 0142 — demand-driven constellation and reticle polling. BUILD 0031 THREE-ROW HUD TRIP PLANNER: minimal transient caches and hidden-page polling suspension; preserve 0027 zoom behavior.
 # BUILD 0167 — preserve AVM image orientation through the HD WCS and Aladin camera handoff.
-# BUILD 0180 — queue and pace HiPS fetch replay; resume tiles 2s before arrival; yield HD vignette pixel work; throttle travel HUD updates.
+# BUILD 0180 — suspend HiPS tile traffic during camera travel; restore normal tile loading immediately on arrival; yield HD vignette pixel work; throttle travel HUD updates.
 BUILD_NUMBER = "0180"
 # Build 0022: canonical emission age computed from redshift with one flat-LCDM cosmic-age equation for every galaxy.
 # BUILD 0013 — live Earth-distance match constrained to current field of view
@@ -456,7 +456,7 @@ window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;
     const tilePath=/(?:^|\/)Norder\d+\/Dir\d+\/Npix\d+(?:\.[a-z0-9]+)?(?:[?#]|$)/i;
     const state=window.__GV_TRAVEL_HIPS_FETCH_GATE__={
         blocked:0,syntheticFetch:0,queuedFetch:0,queuedXHR:0,queuedImages:0,leakedResources:0,
-        activeFetches:0,maxConcurrentFetches:2,
+        activeFetches:0,maxConcurrentFetches:12,
         lastBlocked:null,lastResumeAt:0,suspendStartedAt:0,
         pendingFetch:new Set(),pendingXHR:new Set(),pendingImages:new Map(),
         isTileURL(url){return tilePath.test(String(url||''))}
@@ -576,7 +576,7 @@ window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;
         let xi=0,ii=0;
         const releaseDeferred=()=>{
             if(suspended())return;
-            let budget=2;
+            let budget=Number.MAX_SAFE_INTEGER;
             while(budget>0&&(xi<xhrs.length||ii<images.length)){
                 if(xi<xhrs.length){
                     const entry=xhrs[xi++];
