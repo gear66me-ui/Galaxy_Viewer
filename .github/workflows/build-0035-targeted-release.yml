@@ -176,7 +176,7 @@ jobs:
               import subprocess
               subprocess.run(["node", "--check", "/tmp/gv-build-0185-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
-              print("BUILD 0185 RELEASE VALIDATION PASSED: BLD 0178 behavior preserved; constellation lines 0.20 px Arctic Electric Blue; IAU zones 0.15 px Galactic Dark Ice Blue.")
+              print("BUILD 0185 RELEASE VALIDATION PASSED: BLD 0178 behavior preserved; constellation lines 0.20 px Arctic Electric Blue; IAU zones 0.20 px Galactic Dark Ice Blue.")
               sys.exit(0)
           if build == "0124":
               assert manifest.get("sourceCommit") == "578824c83acaf00a04a7126261d4ac21ecac00d9", "Build 0124 source fingerprint mismatch"
