@@ -165,7 +165,7 @@ jobs:
               assert manifest.get("sourceCommit") == "a4128909d920723bc5e9a7f9bc33a6bf877baf51", "Build 0185 source fingerprint mismatch"
               compile(rc, expected_viewer, "exec")
               assert "const GV_IAU_BOUNDARY_COLOR='#294B70';" in rc, "IAU zones must use Galactic Dark Ice Blue"
-              assert "const GV_IAU_BOUNDARY_WIDTH=0.15;" in rc, "IAU zone boundaries must be 0.15 px"
+              assert "const GV_IAU_BOUNDARY_WIDTH=0.2;" in rc, "IAU zone boundaries must be 0.2 px"
               assert "gv-constellation-overlay-0024.js" in rc and "0b8263bd9ad8fa268ba3ced8eff61209ac9ba591" in rc, "Build 0185 must pin constellation overlay 0024"
               overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js").read_text()
               assert 'const VERSION = "0024";' in overlay
