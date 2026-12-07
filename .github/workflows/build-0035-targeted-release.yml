@@ -590,6 +590,30 @@ jobs:
               assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0178 AVM handoff missing"
               print("BUILD 0178 RELEASE VALIDATION PASSED: historical runtime fingerprint, Python syntax, camera-driven HUD, original travel timing, and AVM handoff verified.")
               sys.exit(0)
+          if build == "0186":
+              assert 'BUILD_NUMBER = "0186"' in rc and "const GV200001_BUILD='0186'" in rc and "const GV_RUNTIME='0186';" in rc, "0186 runtime identity markers mismatch"
+              assert "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')updateDirectionalReticle()},500)" in rc, "0186 north pointer must sample at 2 Hz"
+              assert "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "0186 Earth bearing pointer must sample at 10 Hz"
+              assert "GV_EARTH_DISTANCE_TRAVEL_SYNC_INTERVAL_MS=200" in rc, "0186 travel distance sync must sample at 5 Hz"
+              assert "setInterval(()=>{if(document.visibilityState==='visible'&&!gvZoomInteractionActive&&!gvNavigationTravelActive)gvUpdateLivePhysicalScale()},500)" in rc, "0186 physical scale polling must sample at 2 Hz"
+              assert "setInterval(()=>{if(document.visibilityState==='visible'&&!gvZoomInteractionActive&&!gvNavigationTravelActive)gvSyncEarthDistanceToCenter()},500)" in rc, "0186 Earth distance fallback must sample at 2 Hz"
+              assert "setInterval(()=>{if(document.visibilityState!=='visible'||gvZoomInteractionActive||window.GV_NAV_BACKGROUND_SUSPENDED)return;gvSyncCoordinateFromAladin()},500)" in rc, "0186 coordinate fallback must sample at 2 Hz"
+              assert "GV_TRAVEL_COORDINATE_UPDATE_INTERVAL_MS=200" in rc and "gvUpdateTravelCoordinate(pos[0],pos[1],now)" in rc, "0186 coordinate overlay travel writes must be throttled to 5 Hz"
+              assert "gvUpdateEarthBearingPointer();\n        console.debug('GV0109 LINEAR AVM-ANCHORED EARTH DISTANCE UPDATED'" not in rc, "0186 must remove duplicate Earth pointer reads from distance synchronization"
+              travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
+              assert "VERSION:'008'" in travel and "now-lastUpdateAt<200" in travel, "0186 travel HUD must throttle DOM updates to 5 Hz"
+              assert "gv-random-travel-presentation-008.js" in rc, "0186 must pin travel presentation module 008"
+              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc and "const durationSeconds=25,duration=durationSeconds*1000" in rc, "0186 must preserve first-trip and standard travel timing"
+              assert "window.GV_NAV_BACKGROUND_SUSPENDED=true" in rc and "window.GV_NAV_HIPS_FETCH_SUSPENDED=true" in rc, "0186 must preserve travel background and HiPS suspension"
+              compile(rc, expected_viewer, "exec")
+              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
+              assert match, "0186 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0186-runtime.js").write_text(match.group(1))
+              import subprocess
+              subprocess.run(["node", "--check", "/tmp/gv-build-0186-runtime.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
+              print("BUILD 0186 RELEASE VALIDATION PASSED: reduced HUD/pointer polling, throttled coordinate overlay, duplicate pointer read removed, navigation choreography and HiPS suspension preserved, Python and JavaScript syntax verified.")
+              sys.exit(0)
           assert "function gvStopReticlePolling(){" in rc and "cancelAnimationFrame(gvReticleRafHandle)" in rc, "Reticle OFF must cancel the shared RAF polling loop"
           assert "function gvStartReticlePolling(){" in rc and "requestAnimationFrame(gvReticlePollLoop)" in rc, "Reticle polling must use one RAF scheduler"
           assert "const GV_RETICLE_INTERVAL_MS=250;" in rc and "const GV_EARTH_BEARING_INTERVAL_MS=25;" in rc, "Compass and Earth pointer must retain their original time-gated cadences"
