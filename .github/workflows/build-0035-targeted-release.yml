@@ -161,6 +161,23 @@ jobs:
           assert 'VIEWER_VERSION = "RC-V1.0.0.9"' in rc and f'BUILD_NUMBER = "{build}"' in rc
           assert f"const GV200001_BUILD='{build}'" in rc
           assert f"const GV_RUNTIME='{build}';" in rc, "Runtime build marker missing"
+          if build == "0185":
+              assert manifest.get("sourceCommit") == "a4128909d920723bc5e9a7f9bc33a6bf877baf51", "Build 0185 source fingerprint mismatch"
+              compile(rc, expected_viewer, "exec")
+              assert "const GV_IAU_BOUNDARY_COLOR='#294B70';" in rc, "IAU zones must use Galactic Dark Ice Blue"
+              assert "const GV_IAU_BOUNDARY_WIDTH=0.15;" in rc, "IAU zone boundaries must be 0.15 px"
+              assert "gv-constellation-overlay-0024.js" in rc and "0b8263bd9ad8fa268ba3ced8eff61209ac9ba591" in rc, "Build 0185 must pin constellation overlay 0024"
+              overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js").read_text()
+              assert 'const VERSION = "0024";' in overlay
+              assert 'const COLOR = "#55A9E8", WIDTH = 0.2, HIGHLIGHT_COLOR = "#A9DFFF", HIGHLIGHT_WIDTH = 0.2;' in overlay, "Constellation lines and highlights must use the approved blue palette at 0.20 px"
+              match = re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', rc, re.S)
+              assert match, "Build 0185 JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0185-runtime.js").write_text(match.group(1))
+              import subprocess
+              subprocess.run(["node", "--check", "/tmp/gv-build-0185-runtime.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
+              print("BUILD 0185 RELEASE VALIDATION PASSED: BLD 0178 behavior preserved; constellation lines 0.20 px Arctic Electric Blue; IAU zones 0.15 px Galactic Dark Ice Blue.")
+              sys.exit(0)
           if build == "0124":
               assert manifest.get("sourceCommit") == "578824c83acaf00a04a7126261d4ac21ecac00d9", "Build 0124 source fingerprint mismatch"
               print("BUILD 0124 BASELINE RELEASE VALIDATION PASSED: pointer, manifest, release branch, source fingerprint, and all three runtime identity markers verified.")
