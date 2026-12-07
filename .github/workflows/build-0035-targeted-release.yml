@@ -657,6 +657,56 @@ jobs:
               assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0175 must preserve AVM handoff"
               print("BUILD 0175 RELEASE VALIDATION PASSED: first trip 6s/7s/7s with 2s overlaps; standard trip overlap increased by 1s; AVM handoff preserved.")
               sys.exit(0)
+          elif build == "0183":
+              assert manifest.get("sourceCommit") == "159d90d7bc87e73fff5db5e494f7b7054a396648", "Build 0183 source fingerprint mismatch"
+              compile(rc, "RC-V1.0.0.9-BLD-0183.py", "exec")
+              assert 'BUILD_NUMBER = "0183"' in rc, "Build 0183 Python build identity missing"
+              assert "const GV200001_BUILD='0183'" in rc and "const GV_RUNTIME='0183';" in rc, "Build 0183 runtime identity markers missing"
+              assert 'ALADIN_VERSION = "3.9.2-beta"' in rc and "https://cdn.jsdelivr.net/npm/aladin-lite@3.9.2-beta/dist/aladin.umd.cjs" in rc, "Build 0183 must load the jsDelivr Aladin 3.9.2-beta UMD browser bundle"
+              assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:12" in rc and "let budget=Number.MAX_SAFE_INTEGER;" in rc, "HiPS fetches must queue during travel and replay without the former two-request cap"
+              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
+              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
+              assert "async function gvApplyVignettePixelMask" in rc and "rowsPerSlice=16" in rc, "HD vignette pixel work must yield in bounded row slices"
+              assert "window.GV_NAV_PERF_DIAGNOSTICS" in rc and "longTaskObserver.observe({entryTypes:['longtask']})" in rc, "Build 0183 long-task diagnostics missing"
+              assert re.search(r"aladin\.setFov\(10\);\s*hamburger\?\.selectProjection\?\.\('SPHERICAL'\);\s*projectionSwitchedAtTen=true;", rc), "First-trip projection transition must avoid a redundant second setFov(10)"
+              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0183 must preserve first-trip camera choreography"
+              assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0183 must preserve 25-second standard travel"
+              travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
+              assert "VERSION:'008'" in travel and "now-lastUpdateAt<100" in travel, "Travel HUD module 008 must throttle DOM updates to 10 Hz"
+              assert "gv-random-travel-presentation-008.js" in rc, "Build 0183 must pin travel presentation module 008"
+              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
+              assert match, "Build 0183 JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0183-runtime.js").write_text(match.group(1))
+              import subprocess
+              subprocess.run(["node", "--check", "/tmp/gv-build-0183-runtime.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
+              print("BUILD 0183 RELEASE VALIDATION PASSED: Python/JavaScript syntax, queued HiPS traffic with unrestricted post-arrival release, 2-second resume window, chunked HD vignette processing, 10 Hz travel HUD, preserved choreography, and jsDelivr Aladin 3.9.2-beta UMD browser bundle verified.")
+              sys.exit(0)
+          elif build == "0181":
+              assert manifest.get("sourceCommit") == "f1416250068dacfcb662a38c3c17d5be961a99dd", "Build 0181 source fingerprint mismatch"
+              compile(rc, "RC-V1.0.0.9-BLD-0181.py", "exec")
+              assert 'BUILD_NUMBER = "0181"' in rc, "Build 0181 Python build identity missing"
+              assert "const GV200001_BUILD='0181'" in rc and "const GV_RUNTIME='0181';" in rc, "Build 0181 runtime identity markers missing"
+              assert 'ALADIN_VERSION = "3.9.2-beta"' in rc and "https://aladin.cds.unistra.fr/AladinLite/api/v3/3.9.2-beta/aladin.js" in rc, "Build 0181 must load the official Aladin 3.9.2-beta distribution"
+              assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:12" in rc and "let budget=Number.MAX_SAFE_INTEGER;" in rc, "HiPS fetches must queue during travel and replay without the former two-request cap"
+              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
+              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
+              assert "async function gvApplyVignettePixelMask" in rc and "rowsPerSlice=16" in rc, "HD vignette pixel work must yield in bounded row slices"
+              assert "window.GV_NAV_PERF_DIAGNOSTICS" in rc and "longTaskObserver.observe({entryTypes:['longtask']})" in rc, "Build 0181 long-task diagnostics missing"
+              assert re.search(r"aladin\.setFov\(10\);\s*hamburger\?\.selectProjection\?\.\('SPHERICAL'\);\s*projectionSwitchedAtTen=true;", rc), "First-trip projection transition must avoid a redundant second setFov(10)"
+              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0181 must preserve first-trip camera choreography"
+              assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0181 must preserve 25-second standard travel"
+              travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
+              assert "VERSION:'008'" in travel and "now-lastUpdateAt<100" in travel, "Travel HUD module 008 must throttle DOM updates to 10 Hz"
+              assert "gv-random-travel-presentation-008.js" in rc, "Build 0181 must pin travel presentation module 008"
+              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
+              assert match, "Build 0181 JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0181-runtime.js").write_text(match.group(1))
+              import subprocess
+              subprocess.run(["node", "--check", "/tmp/gv-build-0181-runtime.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
+              print("BUILD 0181 RELEASE VALIDATION PASSED: Python/JavaScript syntax, queued HiPS traffic with unrestricted post-arrival release, 2-second resume window, chunked HD vignette processing, 10 Hz travel HUD, preserved choreography, and Aladin 3.9.2-beta verified.")
+              sys.exit(0)
           elif build == "0182":
               assert manifest.get("sourceCommit") == "188b6cec85ad40337decbc06cd99f78e6c9cb37f", "Build 0182 source fingerprint mismatch"
               compile(rc, "RC-V1.0.0.9-BLD-0182.py", "exec")
