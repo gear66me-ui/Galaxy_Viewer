@@ -663,7 +663,7 @@ jobs:
               assert 'BUILD_NUMBER = "0180"' in rc, "Build 0180 Python build identity missing"
               assert "const GV200001_BUILD='0180'" in rc and "const GV_RUNTIME='0180';" in rc, "Build 0180 runtime identity markers missing"
               assert 'ALADIN_VERSION = "3.8.2"' in rc, "Build 0180 must remain on Aladin 3.8.2"
-              assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:2" in rc, "HiPS fetches must queue during travel and replay at concurrency 2"
+              assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:12" in rc and "let budget=Number.MAX_SAFE_INTEGER;" in rc, "HiPS fetches must queue during travel and replay without the former two-request cap"
               assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
               assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
               assert "async function gvApplyVignettePixelMask" in rc and "rowsPerSlice=16" in rc, "HD vignette pixel work must yield in bounded row slices"
@@ -680,7 +680,7 @@ jobs:
               import subprocess
               subprocess.run(["node", "--check", "/tmp/gv-build-0180-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
-              print("BUILD 0180 RELEASE VALIDATION PASSED: Python/JavaScript syntax, queued and paced HiPS traffic, 2-second resume window, chunked HD vignette processing, 10 Hz travel HUD, preserved choreography, and Aladin 3.8.2 verified.")
+              print("BUILD 0180 RELEASE VALIDATION PASSED: Python/JavaScript syntax, queued HiPS traffic with unrestricted post-arrival release, 2-second resume window, chunked HD vignette processing, 10 Hz travel HUD, preserved choreography, and Aladin 3.8.2 verified.")
               sys.exit(0)
           elif build == "0179":
               assert manifest.get("sourceCommit") == "f9c624009a33fda5983ca78c1d0979a562defb18", "Build 0179 source fingerprint mismatch"
