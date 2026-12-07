@@ -561,6 +561,18 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0158D-runtime.js"], check=True)
               print("BUILD 0158D TARGETED VALIDATION PASSED: 18-second rounded-goalpost choreography; continuous RAF; 4.2s translation/rotation join; 7.8s 40-degree apex; shared translation/rotation easing; first-home trip preserved; compass polling suspended/resumed; Python and JavaScript syntax.")
               sys.exit(0)
+          if build == "0178":
+              assert manifest.get("sourceCommit") == "3d3f3b2e1641b79c6130c0624694d14659f49748", "Build 0178 source fingerprint mismatch"
+              compile(rc, "RC-V1.0.0.9-BLD-0178.py", "exec")
+              assert 'BUILD_NUMBER = "0178"' in rc, "Build 0178 runtime identity missing"
+              assert "const GV200001_BUILD='0178'" in rc and "const GV_RUNTIME='0178';" in rc, "Build 0178 runtime markers missing"
+              assert "travelPresentation.update(elapsed/(totalSeconds*1000));" in rc and "travelPresentation.update(t);" in rc, "Build 0178 HUD must follow camera progress"
+              assert "96fc4601346db005026f89e4c7e61ce1ef8026c4" in rc, "Build 0178 camera-driven HUD module pin missing"
+              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0178 first-trip 6/7/8 phases missing"
+              assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0178 standard camera timing missing"
+              assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0178 AVM handoff missing"
+              print("BUILD 0178 RELEASE VALIDATION PASSED: historical runtime fingerprint, Python syntax, camera-driven HUD, original travel timing, and AVM handoff verified.")
+              sys.exit(0)
           assert "function gvStopReticlePolling(){" in rc and "cancelAnimationFrame(gvReticleRafHandle)" in rc, "Reticle OFF must cancel the shared RAF polling loop"
           assert "function gvStartReticlePolling(){" in rc and "requestAnimationFrame(gvReticlePollLoop)" in rc, "Reticle polling must use one RAF scheduler"
           assert "const GV_RETICLE_INTERVAL_MS=250;" in rc and "const GV_EARTH_BEARING_INTERVAL_MS=25;" in rc, "Compass and Earth pointer must retain their original time-gated cadences"
