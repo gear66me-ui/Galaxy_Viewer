@@ -993,7 +993,7 @@ jobs:
           assert "if(centerEntry===found&&centerName===(name||null))return !!found;" in overlay, "Avoid redundant center highlight redraws"
           assert "color:'#FFE066'" in rc and 'font:\'400 12.6px/1 "GV Space Age",sans-serif\'' in rc, "Constellation label must use Random Galaxy highlight gold and SELECT SURVEY typography"
           assert "precessB1875ToJ2000" not in rc, "Do not double-precess already aligned GeoJSON"
-          assert "GV_IAU_BOUNDARY_WIDTH=0.5" in rc and "GV_IAU_BOUNDARY_OPACITY=0.58" in rc
+          assert "GV_IAU_BOUNDARY_WIDTH=0.45" in rc and "GV_IAU_BOUNDARY_OPACITY=0.84" in rc, "BLD 0191 IAU zone boundaries must retain the approved brighter 0.45 px / 84% styling"
           assert "closedRingCount<80" in rc and "geometry.type==='Polygon'" in rc
           assert "aladin.addOverlay(overlay)" in rc and "overlay.hide();" in rc, "IAU overlay must register hidden at startup"
           assert "zones?.show?.()" in rc and "zones?.hide?.()" in rc, "IAU boundary overlay must support both manual states"
