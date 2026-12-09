@@ -161,6 +161,19 @@ jobs:
           assert 'VIEWER_VERSION = "RC-V1.0.0.9"' in rc and f'BUILD_NUMBER = "{build}"' in rc
           assert f"const GV200001_BUILD='{build}'" in rc
           assert f"const GV_RUNTIME='{build}';" in rc, "Runtime build marker missing"
+          if build == "0188":
+              compile(rc, expected_viewer, "exec")
+              assert "BUILD_NUMBER = \"0188\"" in rc and "const GV200001_BUILD='0188'" in rc and "const GV_RUNTIME='0188';" in rc
+              assert "sliderCommand>0?sliderCommand*0.67:sliderCommand" in rc, "0188 manual zoom-out slider must be capped at 67%; zoom-in unchanged"
+              assert "gvSetZoomCommand(sliderCommand>0?sliderCommand*0.67:sliderCommand);" in rc
+              assert "gv-constellation-overlay-0025.js" in rc and "3b225309997b9207ed2e0beae1c9fa7b8bff1ffa" in rc, "0188 must preserve 0187 constellation overlay"
+              match = re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', rc, re.S)
+              assert match, "0188 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0188-runtime.js").write_text(match.group(1))
+              import subprocess
+              subprocess.run(["node", "--check", "/tmp/gv-build-0188-runtime.js"], check=True)
+              print("BUILD 0188 RELEASE VALIDATION PASSED: latest 0187 baseline retained; manual zoom-out slider max speed reduced 33%; zoom-in unchanged; Python and JavaScript syntax verified.")
+              sys.exit(0)
           if build == "0187":
               compile(rc, expected_viewer, "exec")
               assert "const GV_IAU_BOUNDARY_WIDTH=0.25;" in rc and "const GV_IAU_BOUNDARY_OPACITY=0.58;" in rc, "0187 IAU zone boundary styling changed unexpectedly"
