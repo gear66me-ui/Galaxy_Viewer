@@ -154,7 +154,7 @@ jobs:
               assert "const GV200001_BUILD='0192'" in rc and "const GV_RUNTIME='0192';" in rc
               overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js").read_text()
               assert 'const VERSION = "0029"' in overlay
-              assert '#315F91' in overlay and '#168DDB' in overlay and '#55BFFF' in overlay
+              assert '#315F91' in overlay and '#B9E8FF' in overlay and '#E5F7FF' in overlay and 'GLOW_WIDTH = 2.8' in overlay and 'opacity:0.38' in overlay
               print("BLD 0192 manifest/runtime and refined ice-white overlay identity verified; historical AVM assertions are not applicable to this color-only release.")
               sys.exit(0)
           engine = (root / "viewer/modules/galaxy-route-engine/gv-galaxy-route-engine-002.js").read_text()
@@ -692,7 +692,7 @@ jobs:
           if build == "0192":
               overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js").read_text()
               assert 'const VERSION = "0029"' in overlay, "Constellation overlay 0029 missing"
-              assert 'COLOR = "#315F91"' in overlay and 'GLOW_COLOR = "#B9E8FF"' in overlay and 'HIGHLIGHT_COLOR = "#E5F7FF"' in overlay, "BLD 0192 dark-blue stick diagram and ice-blue neon underglow palette missing"
+              assert 'COLOR = "#315F91"' in overlay and 'GLOW_COLOR = "#B9E8FF"' in overlay and 'HIGHLIGHT_COLOR = "#E5F7FF"' in overlay, "BLD 0192 dark-blue stick diagram and ice-thin translucent ice-white glow palette missing"
               assert ".glow.add(" in overlay and ".glow.show(" in overlay and ".glow.hide(" in overlay, "BLD 0192 layered constellation glow behavior missing"
               assert "gv-constellation-overlay-0029.js" in rc and "VERSION!=='0029'" in rc, "BLD 0192 must pin and require constellation overlay 0027"
           else:
@@ -1124,7 +1124,7 @@ jobs:
           print("BLD 0191 PYTHON/JS SYNTAX, 20s IMAGE TIMEOUT, 10s LAYER TIMEOUT, AND 30-CANDIDATE AUTO-SKIP VERIFIED")
           PY
 
-      - name: Independently validate BLD 0192 blue neon constellation palette and preserved zoom baseline
+      - name: Independently validate BLD 0192 thin translucent ice-white constellation glow and preserved zoom baseline
         shell: bash
         run: |
           set -euo pipefail
@@ -1148,7 +1148,7 @@ jobs:
           assert "const GV_IAU_BOUNDARY_COLOR='#0B3D66';" in runtime and "GV_IAU_BOUNDARY_OPACITY=0.88" in runtime, "Constellation zone borders must use their distinct deep-blue palette"
           subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
           subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
-          print("BLD 0192 PYTHON/JS SYNTAX, BLUE NEON CONSTELLATION UNDERGLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
           PY
 
       - name: Configure GitHub Pages
