@@ -660,10 +660,9 @@ jobs:
               subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
               print("BUILD 0186 RELEASE VALIDATION PASSED: reduced HUD/pointer polling, throttled coordinate overlay, duplicate pointer read removed, navigation choreography and HiPS suspension preserved, Python and JavaScript syntax verified.")
               sys.exit(0)
-          assert "function gvStopReticlePolling(){" in rc and "cancelAnimationFrame(gvReticleRafHandle)" in rc, "Reticle OFF must cancel the shared RAF polling loop"
-          assert "function gvStartReticlePolling(){" in rc and "requestAnimationFrame(gvReticlePollLoop)" in rc, "Reticle polling must use one RAF scheduler"
-          assert "const GV_RETICLE_INTERVAL_MS=250;" in rc and "const GV_EARTH_BEARING_INTERVAL_MS=25;" in rc, "Compass and Earth pointer must retain their original time-gated cadences"
-          assert "directionalReticleTimer" not in rc and "gvEarthBearingTimer" not in rc, "Independent reticle/bearing intervals must be removed"
+          assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Reticle OFF must stop both active polling intervals"
+          assert "function gvStartReticlePolling(){" in rc and "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')updateDirectionalReticle()},500)" in rc and "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "Reticle and Earth pointer must use the current visibility-gated polling cadences"
+          assert "if(gvReticleEnabled){gvResyncEarthPointerFromAladin();updateDirectionalReticle();gvStartReticlePolling()}" in rc and "else{gvStopReticlePolling();" in rc, "Reticle toggle must start and stop both polling intervals"
           assert "function gvGreatCircleDegrees(ra1,dec1,ra2,dec2)" in rc, "Great-circle angular fraction helper missing"
           assert "function gvLinearEarthDistanceEstimate(ra,dec)" in rc, "Linear AVM-anchored estimate missing"
           assert "const progress=Math.max(0,Math.min(1,movedDegrees/totalDegrees))" in rc, "Linear estimate must update continuously from the AVM anchor toward HOME"
