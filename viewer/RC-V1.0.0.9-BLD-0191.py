@@ -2969,10 +2969,12 @@ function setZoomCommandFromY(clientY){
     const r=zoomControl.rail.getBoundingClientRect();
     if(!r.height)return;
     gvSettleAutoZoom(false);
+    gvCancelZoomStep(); // manual slider never shares or restarts the legacy frame loop
+    zoomCommand=0;
     const sliderCommand=Math.max(-1,Math.min(1,(clientY-(r.top+r.height/2))/(r.height/2)));
     const direction=sliderCommand<0?-1:sliderCommand>0?1:0;
     const rate=Math.abs(sliderCommand);
-    gvSetZoomCommand(sliderCommand);
+    zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+((sliderCommand+1)/2)*zoomControl.rail.offsetHeight}px`;
     if(!direction||rate<GV_MANUAL_ZOOM_MIN_RATE)return;
     const faster=direction!==gvManualZoomDirection||rate>gvManualZoomPeakRate+0.015;
     if(!faster)return;
