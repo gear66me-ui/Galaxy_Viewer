@@ -683,10 +683,10 @@ jobs:
           assert "if(!gvOverlayManualOverride)" in rc, "Manual OFF selection must override automatic first-trip reveal"
           assert "gvSetSkyOverlaysEnabled(action==='CONSTELLATIONS ON')" in rc and "zones?.hide?.()" in rc, "Manual constellation switch must control both overlay systems"
           assert "if(!hamburger.root.__gvConstellationsEnabled)" in rc, "Travel constellation highlights must respect the OFF state"
-          overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0023.js").read_text()
-          assert 'const VERSION = "0023"' in overlay, "Constellation overlay 0023 missing"
+          overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0025.js").read_text()
+          assert 'const VERSION = "0025"' in overlay, "Constellation overlay 0025 missing"
           assert 'TRIANGULUMAUSTRALE:"TRA"' in overlay, "Triangulum Australe alias must resolve to TrA for yellow highlight"
-          assert "gv-constellation-overlay-0023.js" in rc and "VERSION!=='0023'" in rc, "Build 0097 must pin and require overlay 0023"
+          assert "gv-constellation-overlay-0025.js" in rc and "VERSION!=='0025'" in rc, "BLD 0191 must pin and require constellation overlay 0025"
           assert "gv-constellation-center-label" in rc and "(top+38+10)+'px'" in rc, "Constellation label placement must remain 10px below SELECT SURVEY"
           assert "labelLetterCount>12" in rc, "Main-screen names above 12 letters must use two centered rows"
           assert "gvConstellationCenterLabel.append(prefix,constellation)" in rc, "Long main-screen labels must render as separate centered rows"
