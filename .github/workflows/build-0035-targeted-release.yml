@@ -681,7 +681,7 @@ jobs:
           assert "const overlays=" in rc and "gvSetSkyOverlaysEnabled(false);" in rc, "IAU zones and constellation diagrams must remain hidden until first Random Galaxy"
           assert "gvSetSkyOverlaysEnabled(false);" in rc and "gvFirstRandomOverlayRevealPending=true;" in rc, "BLD 0191 must defer both sky overlays until first Random Galaxy"
           assert "if(!gvOverlayManualOverride)" in rc, "Manual OFF selection must override automatic first-trip reveal"
-          assert "gvSetSkyOverlaysEnabled(action==='CONSTELLATIONS ON')" in rc and "zones?.hide?.()" in rc, "Manual constellation switch must control both overlay systems"
+          assert "gvSetSkyOverlaysEnabled(action==='CONSTELLATIONS ON')" in rc and "const zones=regions?.overlay;" in rc and "else zones.hide?.()" in rc and "gvSetConstellationsEnabled(on);" in rc, "Manual constellation switch must control both overlay systems"
           assert "if(!hamburger.root.__gvConstellationsEnabled)" in rc, "Travel constellation highlights must respect the OFF state"
           overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0026.js").read_text()
           assert 'const VERSION = "0026"' in overlay, "Constellation overlay 0026 missing"
