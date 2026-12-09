@@ -153,9 +153,9 @@ jobs:
               assert 'BUILD_NUMBER = "0192"' in rc
               assert "const GV200001_BUILD='0192'" in rc and "const GV_RUNTIME='0192';" in rc
               overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js").read_text()
-              assert 'const VERSION = "0028"' in overlay
+              assert 'const VERSION = "0029"' in overlay
               assert '#315F91' in overlay and '#168DDB' in overlay and '#55BFFF' in overlay
-              print("BLD 0192 manifest/runtime and blue-neon overlay identity verified; historical AVM assertions are not applicable to this color-only release.")
+              print("BLD 0192 manifest/runtime and refined ice-white overlay identity verified; historical AVM assertions are not applicable to this color-only release.")
               sys.exit(0)
           engine = (root / "viewer/modules/galaxy-route-engine/gv-galaxy-route-engine-002.js").read_text()
           assert "3f720a71de542f17979161dc7ea2a09b2e66ff88" in rc, "Build 0122 must pin the resilient Route Engine revision"
@@ -691,10 +691,10 @@ jobs:
           assert "if(!hamburger.root.__gvConstellationsEnabled)" in rc, "Travel constellation highlights must respect the OFF state"
           if build == "0192":
               overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js").read_text()
-              assert 'const VERSION = "0028"' in overlay, "Constellation overlay 0027 missing"
-              assert 'COLOR = "#315F91"' in overlay and 'GLOW_COLOR = "#168DDB"' in overlay and 'HIGHLIGHT_COLOR = "#55BFFF"' in overlay, "BLD 0192 dark-blue stick diagram and ice-blue neon underglow palette missing"
+              assert 'const VERSION = "0029"' in overlay, "Constellation overlay 0029 missing"
+              assert 'COLOR = "#315F91"' in overlay and 'GLOW_COLOR = "#B9E8FF"' in overlay and 'HIGHLIGHT_COLOR = "#E5F7FF"' in overlay, "BLD 0192 dark-blue stick diagram and ice-blue neon underglow palette missing"
               assert ".glow.add(" in overlay and ".glow.show(" in overlay and ".glow.hide(" in overlay, "BLD 0192 layered constellation glow behavior missing"
-              assert "gv-constellation-overlay-0029.js" in rc and "VERSION!=='0027'" in rc, "BLD 0192 must pin and require constellation overlay 0027"
+              assert "gv-constellation-overlay-0029.js" in rc and "VERSION!=='0029'" in rc, "BLD 0192 must pin and require constellation overlay 0027"
           else:
               overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0026.js").read_text()
               assert 'const VERSION = "0026"' in overlay, "Constellation overlay 0026 missing"
@@ -1137,14 +1137,14 @@ jobs:
           match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
           assert match, "BLD 0192 JavaScript extraction failed"
           runtime = match.group(1)
-          assert "gv-constellation-overlay-0029.js" in runtime and "ea50bcf550af161859e3b7eb80fba51212ba279b" in runtime, "BLD 0192 must pin overlay 0027 immutably"
+          assert "gv-constellation-overlay-0029.js" in runtime and "ea50bcf550af161859e3b7eb80fba51212ba279b" in runtime, "BLD 0192 must pin overlay 0029 immutably"
           assert "zoomStep()" in runtime and "zoomControl.thumb.style" in runtime, "BLD 0192 must preserve the restored 0178 zoom slider"
           pathlib.Path("/tmp/gv-build-0192-runtime.js").write_text(runtime)
           overlay = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js").read_text()
-          assert 'const VERSION = "0028"' in overlay, "Constellation overlay 0027 missing"
-          assert 'COLOR = "#315F91"' in overlay and 'GLOW_COLOR = "#168DDB"' in overlay and 'HIGHLIGHT_COLOR = "#55BFFF"' in overlay, "Dark-blue stick diagram and blue neon underglow palette missing"
+          assert 'const VERSION = "0029"' in overlay, "Constellation overlay 0029 missing"
+          assert 'COLOR = "#315F91"' in overlay and 'GLOW_COLOR = "#B9E8FF"' in overlay and 'HIGHLIGHT_COLOR = "#E5F7FF"' in overlay, "Dark-blue stick diagram and blue neon underglow palette missing"
           assert ".glow.add(" in overlay and ".glow.show(" in overlay and ".glow.hide(" in overlay, "Layered constellation underglow behavior missing"
-          assert "GLOW_WIDTH = 2.8" in overlay and "opacity:0.38" in overlay, "Visible electric-blue glow stroke must be wider and opaque enough to render"
+          assert 'GLOW_WIDTH = 2.8' in overlay and 'opacity:0.38' in overlay and 'HIGHLIGHT_WIDTH = 0.58' in overlay, "Thin translucent ice-white glow settings missing"
           assert "const GV_IAU_BOUNDARY_COLOR='#0B3D66';" in runtime and "GV_IAU_BOUNDARY_OPACITY=0.88" in runtime, "Constellation zone borders must use their distinct deep-blue palette"
           subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
           subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
