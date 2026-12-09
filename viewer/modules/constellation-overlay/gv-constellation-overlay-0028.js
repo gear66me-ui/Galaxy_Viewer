@@ -175,15 +175,15 @@
     function setCenterConstellation(name){
       const found=name?findByName(name):null;
       if(centerEntry===found&&centerName===(name||null))return !!found;
-      if(centerEntry&&centerEntry!==found)centerEntry.glow.hide();centerEntry.highlight.hide();
+      if(centerEntry&&centerEntry!==found){centerEntry.glow.hide();centerEntry.highlight.hide();}
       centerEntry=found;centerName=name||null;
       if(found&&enabled){found.obj.show();found.glow.show();found.highlight.show();}
       return !!found;
     }
     function setTravelGlow(name,active){
-      if(!active||!name){if(travelEntry)travelEntry.glow.hide();travelEntry.highlight.hide();travelEntry=null;travelActive=false;travelName=null;if(centerEntry&&enabled){centerEntry.obj.show();centerEntry.glow.show();centerEntry.highlight.show();}return false;}
+      if(!active||!name){if(travelEntry){travelEntry.glow.hide();travelEntry.highlight.hide();}travelEntry=null;travelActive=false;travelName=null;if(centerEntry&&enabled){centerEntry.obj.show();centerEntry.glow.show();centerEntry.highlight.show();}return false;}
       const found=findByName(name);if(!found)return false;
-      if(travelEntry&&travelEntry!==found)travelEntry.glow.hide();travelEntry.highlight.hide();
+      if(travelEntry&&travelEntry!==found){travelEntry.glow.hide();travelEntry.highlight.hide();}
       travelEntry=found;travelActive=true;travelName=name;found.obj.show();found.glow.show();found.highlight.show();return true;
     }
     function setTravelGlowAt(ra,dec,active=true){
@@ -196,14 +196,14 @@
     let hoverEntry=null,hoverName=null;
     function setHoverConstellation(name){
       const found=enabled&&name?findByName(name):null;
-      if(hoverEntry&&hoverEntry!==found&&hoverEntry!==centerEntry&&hoverEntry!==travelEntry)hoverEntry.glow.hide();hoverEntry.highlight.hide();
+      if(hoverEntry&&hoverEntry!==found&&hoverEntry!==centerEntry&&hoverEntry!==travelEntry){hoverEntry.glow.hide();hoverEntry.highlight.hide();}
       hoverEntry=found;hoverName=found?(name||found.name):null;
       if(found){found.obj.show();found.glow.show();found.highlight.show();}
       return !!found;
     }
     function clearHoverConstellation(){
       const previous=hoverEntry;hoverEntry=null;hoverName=null;
-      if(previous&&previous!==centerEntry&&previous!==travelEntry)previous.glow.hide();previous.highlight.hide();
+      if(previous&&previous!==centerEntry&&previous!==travelEntry){previous.glow.hide();previous.highlight.hide();}
       return true;
     }
     function setTravelGlowByName(name,active=true){return setTravelGlow(name,active);}
