@@ -103,8 +103,8 @@ window.GV_BOOT_CONFIG=Object.freeze({
     aladinJsUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d85d91201ea52aa6524a62394fc81b450b15ac23/viewer/vendor/aladin-lite/3.8.2/aladin.js',
     hamburgerBaseUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@7d19f8cafe8a1428af1d47e9233b03105f9f627a/viewer/modules/hamburger-menu/gv-hamburger-menu-0013.js?v=GV200001-0083-PROJECTIONS-MOLLWEIDE-SPHERICAL',
     hamburgerUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@7d19f8cafe8a1428af1d47e9233b03105f9f627a/viewer/modules/hamburger-menu/gv-hamburger-menu-0013.js?v=GV200001-0083-PROJECTIONS-MOLLWEIDE-SPHERICAL',
-    constellationOverlayUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@f9d77863e68a0e821031e0a623e15df6038124a5/viewer/modules/constellation-overlay/gv-constellation-overlay-0025.js',
-    constellationOverlayFallbackUrl:'https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/f9d77863e68a0e821031e0a623e15df6038124a5/viewer/modules/constellation-overlay/gv-constellation-overlay-0025.js',
+    constellationOverlayUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@4b26a9c3e73ef381d18ed76941c8ee6c93a90333/viewer/modules/constellation-overlay/gv-constellation-overlay-0026.js',
+    constellationOverlayFallbackUrl:'https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/4b26a9c3e73ef381d18ed76941c8ee6c93a90333/viewer/modules/constellation-overlay/gv-constellation-overlay-0026.js',
     coordinateUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d1727ed792761ee56b6e0b1ea8e470ebd2c04658/viewer/modules/coordinate-overlay/gv-coordinate-overlay-0008.js',
     targetUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@7dcd8a191372e112b07bb20d0518a739a7c05865/viewer/modules/target-simbad/gv-target-simbad-0007.js',
     galaxyRouteEngineUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@3f720a71de542f17979161dc7ea2a09b2e66ff88/viewer/modules/galaxy-route-engine/gv-galaxy-route-engine-002.js?v=GV-ROUTE-002-EXPORT-RETRY-4',
@@ -2218,6 +2218,32 @@ function gvQueueConstellationCenterRefresh(){
 }
 try{aladin.on('positionChanged',gvQueueConstellationCenterRefresh)}catch(error){console.warn('GV CONSTELLATION CENTER POSITION LISTENER FAILED',error)}
 try{aladin.on('zoomChanged',gvQueueConstellationCenterRefresh)}catch(error){console.warn('GV CONSTELLATION CENTER ZOOM LISTENER FAILED',error)}
+// BLD 0191: hover the constellation under the mouse; do not intercept sky gestures.
+(function gvInstallConstellationHover(){
+    const sky=document.getElementById('aladin-cosmic-command-test');
+    if(!sky)return;
+    let lastAt=0,lastName=null;
+    sky.addEventListener('pointermove',event=>{
+        if(event.pointerType==='touch'||!gvConstellationsActive||gvNavigationTravelActive)return;
+        const now=performance.now();if(now-lastAt<65)return;lastAt=now;
+        try{
+            const rect=sky.getBoundingClientRect(),size=aladin.getSize?.();
+            if(!rect.width||!rect.height||!Array.isArray(size)||size.length<2)return;
+            const x=(event.clientX-rect.left)*Number(size[0])/rect.width;
+            const y=(event.clientY-rect.top)*Number(size[1])/rect.height;
+            const world=aladin.pix2world?.(x,y);
+            const ra=Number(Array.isArray(world)?world[0]:world?.ra);
+            const dec=Number(Array.isArray(world)?world[1]:world?.dec);
+            const name=Number.isFinite(ra)&&Number.isFinite(dec)?window.GalaxyViewerConstellationRegions?.getConstellationAt?.(ra,dec)||null:null;
+            if(name===lastName)return;lastName=name;
+            gvConstellationPromise?.then(layer=>name?layer.setHoverConstellation?.(name):layer.clearHoverConstellation?.()).catch(error=>console.warn('GV CONSTELLATION HOVER FAILED',error));
+        }catch(error){console.warn('GV CONSTELLATION HOVER COORDINATE FAILED',error)}
+    },{passive:true});
+    sky.addEventListener('pointerleave',()=>{
+        lastName=null;
+        gvConstellationPromise?.then(layer=>layer.clearHoverConstellation?.()).catch(error=>console.warn('GV CONSTELLATION HOVER CLEAR FAILED',error));
+    },{passive:true});
+})();
 function gvHideSurveySelectButton(){gvSurveySelectGroup.style.display='none';gvConstellationCenterLabel.style.display='none'}
 function gvSurveySelectLabel(){
     const provider=String(gvSurveyMode?.provider||'').toUpperCase();
