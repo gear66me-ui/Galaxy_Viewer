@@ -1087,6 +1087,7 @@ jobs:
           assert "aladin.zoomToFoV(targetFov,duration/1000);" in runtime, "Manual slider must issue one native target-FOV animation command"
           assert "const targetFov=direction<0?180:0.0001;" in runtime, "Manual zoom must target 180 degrees out and 0.0001 degrees in"
           assert "const faster=direction!==gvManualZoomDirection||rate>gvManualZoomPeakRate+0.015;" in runtime, "Manual slider may only reissue a command when direction changes or speed increases"
+          assert "gvCancelZoomStep(); // manual slider never shares or restarts the legacy frame loop" in runtime and "zoomCommand=0;" in runtime, "Manual slider must not activate the legacy per-frame zoom loop"
           assert "GV_MANUAL_ZOOM_FULL_RATE_DURATION_MS=12000" in runtime and "GV_MANUAL_ZOOM_MAX_DURATION_MS=240000" in runtime, "Manual slider position must control native animation duration"
           assert "zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+zoomControl.rail.offsetHeight/2}px`;" in runtime, "Zoom thumb must start centered at rest"
           assert "GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS" not in runtime and "setTimeout(()=>zoomStep" not in runtime, "Manual zoom must not run a repeated FOV command loop"
