@@ -1066,6 +1066,26 @@ jobs:
           print(f"BUILD {build} RELEASE VALIDATION PASSED: Earth pointer remains visible and updates during travel; distance banner stays hidden, with touch-pan refresh and emission distance cards, preserved IAU and AVM behavior, and immutable dependency pins.")
           PY
 
+      - name: Independently validate BLD 0190 destination image timeout and auto-skip recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+          source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0190.py").read_text()
+          compile(source, "RC-V1.0.0.9-BLD-0190.py", "exec")
+          match = re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', source, re.S)
+          assert match, "BLD 0190 JavaScript extraction failed"
+          runtime = match.group(1)
+          assert "GV_DESTINATION_IMAGE_WAIT_MS=22000" in runtime
+          assert "GV_DESTINATION_LAYER_WAIT_MS=10000" in runtime
+          assert "GV BUILD 0190 DESTINATION IMAGE FAILED — SKIPPING TO NEXT GALAXY" in runtime
+          assert "gvConsecutiveImageSkips<=5" in runtime
+          pathlib.Path("/tmp/gv-build-0190-runtime.js").write_text(runtime)
+          subprocess.run(["node", "--check", "/tmp/gv-build-0190-runtime.js"], check=True)
+          print("BLD 0190 PYTHON/JS SYNTAX, IMAGE/LAYER TIMEOUTS, AND BOUNDED AUTO-SKIP VERIFIED")
+          PY
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
