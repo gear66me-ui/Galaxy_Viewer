@@ -1085,8 +1085,8 @@ jobs:
           assert "const GV_IAU_BOUNDARY_COLOR='#294B70';" in runtime, "BLD 0191 IAU zones must return to subdued Galactic Dark Ice Blue"
           assert "const GV_IAU_BOUNDARY_WIDTH=0.18;" in runtime, "BLD 0191 IAU zone boundaries must be thin"
           assert "const GV_IAU_BOUNDARY_OPACITY=0.38;" in runtime, "BLD 0191 IAU zone boundaries must remain subdued"
-          assert "https://archive.stsci.edu/cgi-bin/dss_search" in runtime and "v:'dss1'" in runtime, "BLD 0191 must load STScI DSS1 cutouts"
-          assert "gvStsciDss1Load(presentationDestination,presentationAvmRecord)" in runtime, "DSS1 cutout must follow each active destination"
+          assert "skybackgrounds/DSSColor" in runtime and "gvStsciDss1Load(presentationDestination,presentationAvmRecord)" not in runtime, "BLD 0191 must retain DSS2 color HiPS without DSS1 cutout overlay"
+          assert "gvSetSkyOverlaysEnabled(true);" in runtime, "Constellation zones and wire diagrams must be enabled at startup"
           assert "GV_DESTINATION_IMAGE_READY_TIMEOUT_MS=20000" in runtime, "Yellow/loading image timeout must be 20 seconds"
           assert "GV_DESTINATION_LAYER_READY_TIMEOUT_MS=10000" in runtime, "Aladin layer installation must be bounded"
           assert "GV_MONTE_CARLO_SKIP_RESERVE=30" in runtime, "Auto-skip reserve must preserve all 30 Monte Carlo backup candidates"
@@ -1097,7 +1097,7 @@ jobs:
           assert "gvConsecutiveImageSkips=0" in runtime
           assert "constellation-overlay-0026.js" in runtime
           assert "4b26a9c3e73ef381d18ed76941c8ee6c93a90333" in runtime, "BLD 0191 must pin the interactive constellation overlay"
-          assert "setHoverConstellation(name)" in runtime and "gvInstallConstellationHover()" in runtime, "BLD 0191 hover interaction missing"
+          assert "setHoverConstellation?.(name)" in runtime and "gvInstallConstellationHover()" in runtime, "BLD 0191 hover interaction missing"
           pathlib.Path("/tmp/gv-build-0191-runtime.js").write_text(runtime)
           overlay = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0026.js").read_text()
           assert 'const COLOR = "#8FD8FF", WIDTH = 0.42, HIGHLIGHT_COLOR = "#FFE45C", HIGHLIGHT_WIDTH = 0.95;' in overlay, "Constellation asterisms must use Arctic blue and thick yellow hover highlight"
