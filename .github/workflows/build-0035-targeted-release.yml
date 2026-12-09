@@ -1082,9 +1082,9 @@ jobs:
           match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
           assert match, "BLD 0191 JavaScript extraction failed"
           runtime = match.group(1)
-          assert "const GV_IAU_BOUNDARY_COLOR='#294B70';" in runtime, "BLD 0191 IAU zones must return to subdued Galactic Dark Ice Blue"
-          assert "const GV_IAU_BOUNDARY_WIDTH=0.18;" in runtime, "BLD 0191 IAU zone boundaries must be thin"
-          assert "const GV_IAU_BOUNDARY_OPACITY=0.38;" in runtime, "BLD 0191 IAU zone boundaries must remain subdued"
+          assert "const GV_IAU_BOUNDARY_COLOR='#5B8FC4';" in runtime, "BLD 0191 IAU zones must use corrected visible ice blue"
+          assert "const GV_IAU_BOUNDARY_WIDTH=0.72;" in runtime, "BLD 0191 IAU zone boundaries must be clearly visible"
+          assert "const GV_IAU_BOUNDARY_OPACITY=0.72;" in runtime, "BLD 0191 IAU zone boundaries must remain visible"
           assert "skybackgrounds/DSSColor" in runtime and "gvStsciDss1Load(presentationDestination,presentationAvmRecord)" not in runtime, "BLD 0191 must retain DSS2 color HiPS without DSS1 cutout overlay"
           assert "gvSetSkyOverlaysEnabled(false);" in runtime and "gvFirstRandomOverlayRevealPending=true;" in runtime, "Constellation zones and wire diagrams must wait for first Random Galaxy"
           assert "GV_DESTINATION_IMAGE_READY_TIMEOUT_MS=20000" in runtime, "Yellow/loading image timeout must be 20 seconds"
