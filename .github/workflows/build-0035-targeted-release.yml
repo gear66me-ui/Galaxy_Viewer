@@ -1118,7 +1118,7 @@ jobs:
           assert pointer["build"] == "0192" and pointer["viewer"] == "RC-V1.0.0.9-BLD-0192.py", "Release pointer must select BLD 0192"
           source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0192.py").read_text()
           compile(source, "RC-V1.0.0.9-BLD-0192.py", "exec")
-          match = re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', source, re.S)
+          match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\), source, re.S)
           assert match, "BLD 0192 JavaScript extraction failed"
           runtime = match.group(1)
           assert "gv-constellation-overlay-0027.js" in runtime and "ddc5972510c54cb14f925d74e3e6b146b0621167" in runtime, "BLD 0192 must pin overlay 0027 immutably"
