@@ -1078,9 +1078,11 @@ jobs:
           match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
           assert match, "BLD 0191 JavaScript extraction failed"
           runtime = match.group(1)
-          assert "const GV_IAU_BOUNDARY_COLOR='#BFEAFF';" in runtime, "BLD 0191 constellation-zone boundaries must use the approved icy blue"
-          assert "const GV_IAU_BOUNDARY_WIDTH=0.45;" in runtime, "BLD 0191 constellation-zone boundaries must use the brighter 0.45 px line"
-          assert "const GV_IAU_BOUNDARY_OPACITY=0.84;" in runtime, "BLD 0191 constellation-zone boundaries must use 0.84 opacity"
+          assert "const GV_IAU_BOUNDARY_COLOR='#294B70';" in runtime, "BLD 0191 IAU zones must return to subdued Galactic Dark Ice Blue"
+          assert "const GV_IAU_BOUNDARY_WIDTH=0.18;" in runtime, "BLD 0191 IAU zone boundaries must be thin"
+          assert "const GV_IAU_BOUNDARY_OPACITY=0.38;" in runtime, "BLD 0191 IAU zone boundaries must remain subdued"
+          assert "https://archive.stsci.edu/cgi-bin/dss_search" in runtime and "v:'dss1'" in runtime, "BLD 0191 must load STScI DSS1 cutouts"
+          assert "gvStsciDss1Load(presentationDestination,presentationAvmRecord)" in runtime, "DSS1 cutout must follow each active destination"
           assert "GV_DESTINATION_IMAGE_READY_TIMEOUT_MS=20000" in runtime, "Yellow/loading image timeout must be 20 seconds"
           assert "GV_DESTINATION_LAYER_READY_TIMEOUT_MS=10000" in runtime, "Aladin layer installation must be bounded"
           assert "GV_MONTE_CARLO_SKIP_RESERVE=30" in runtime, "Auto-skip reserve must preserve all 30 Monte Carlo backup candidates"
@@ -1089,7 +1091,11 @@ jobs:
           assert "retryAfterImageSkip=gvConsecutiveImageSkips<=GV_MONTE_CARLO_SKIP_RESERVE" in runtime
           assert "if(retryAfterImageSkip)" in runtime
           assert "gvConsecutiveImageSkips=0" in runtime
+          assert "constellation-overlay-0025.js" in runtime
+          assert "f9d77863e68a0e821031e0a623e15df6038124a5" in runtime, "BLD 0191 must pin the brighter constellation overlay"
           pathlib.Path("/tmp/gv-build-0191-runtime.js").write_text(runtime)
+          overlay = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0025.js").read_text()
+          assert 'const COLOR = "#8FD8FF", WIDTH = 0.35, HIGHLIGHT_COLOR = "#FFE066", HIGHLIGHT_WIDTH = 0.30;' in overlay, "Constellation asterisms must be brighter and clearer than subdued zones"
           subprocess.run(["node", "--check", "/tmp/gv-build-0191-runtime.js"], check=True)
           print("BLD 0191 PYTHON/JS SYNTAX, 20s IMAGE TIMEOUT, 10s LAYER TIMEOUT, AND 30-CANDIDATE AUTO-SKIP VERIFIED")
           PY
