@@ -2860,7 +2860,6 @@ function gvHoldDirectHdDuringTravel(now){
 // HiPS tile requests are held only while the manual slider is being dragged; queued requests resume 350 ms after release.
 function gvSuspendHiPSForManualZoom(){
     if(window.GV_NAV_HIPS_ZOOM_RESUME_TIMER){clearTimeout(window.GV_NAV_HIPS_ZOOM_RESUME_TIMER);window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;}
-    window.GV_NAV_HIPS_ZOOM_SUSPENDED=true;
     gvZoomInteractionActive=true;
 }
 function gvResumeHiPSAfterManualZoom(){
@@ -2953,6 +2952,7 @@ function gvTimedZoomToTarget(targetFov,{durationMs=null,attackMs=500,releaseMs=5
 }
 function setZoomCommandFromY(clientY){
     gvSuspendHiPSForManualZoom();
+    window.GV_NAV_HIPS_ZOOM_SUSPENDED=true;
     gvZoomInteractionActive=true;
     const r=zoomControl.rail.getBoundingClientRect();
     if(!r.height)return;
