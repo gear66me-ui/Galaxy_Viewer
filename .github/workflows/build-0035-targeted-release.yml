@@ -1086,7 +1086,7 @@ jobs:
           assert "gvSetSkyOverlaysEnabled(false);" in runtime and "gvFirstRandomOverlayRevealPending=true;" in runtime, "Constellation zones and wire diagrams must wait for first Random Galaxy"
           assert "gvSetZoomCommand(sliderCommand*0.3333);" in runtime, "BLD 0192 manual zoom speed must be halved in both directions"
           assert "zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+zoomControl.rail.offsetHeight/2}px`;" in runtime, "Zoom thumb must start centered at rest"
-          assert "GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS=33" in runtime and "now-gvLastZoomFovCommandAt<GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS" in runtime, "Manual zoom FOV writes must be throttled to a single 30 Hz command stream"
+          assert "GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS=500" in runtime and "setTimeout(()=>zoomStep(performance.now()),GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS)" in runtime and "if(gvAutoZoom){zoomFrameIsTimeout=false;zoomFrame=requestAnimationFrame(zoomStep)}" in runtime, "Manual slider zoom must run at no more than 2 FOV update loops per second while automatic zoom retains its animation loop"
           assert "zoomControl.panel.style.height='79px';" not in runtime and "zoomControl.rail.style" not in runtime, "BLD 0192 must preserve original zoom slider dimensions"
           assert "GV_DESTINATION_IMAGE_READY_TIMEOUT_MS=20000" in runtime, "Yellow/loading image timeout must be 20 seconds"
           assert "GV_DESTINATION_LAYER_READY_TIMEOUT_MS=10000" in runtime, "Aladin layer installation must be bounded"
