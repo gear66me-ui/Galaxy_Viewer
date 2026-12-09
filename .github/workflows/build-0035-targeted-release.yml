@@ -167,7 +167,7 @@ jobs:
               assert "sliderCommand>0?sliderCommand*0.67:sliderCommand" in rc, "0188 manual zoom-out slider must be capped at 67%; zoom-in unchanged"
               assert "gvSetZoomCommand(sliderCommand>0?sliderCommand*0.67:sliderCommand);" in rc
               assert "gv-constellation-overlay-0025.js" in rc and "3b225309997b9207ed2e0beae1c9fa7b8bff1ffa" in rc, "0188 must preserve 0187 constellation overlay"
-              match = re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', rc, re.S)
+              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
               assert match, "0188 embedded JavaScript extraction failed"
               pathlib.Path("/tmp/gv-build-0188-runtime.js").write_text(match.group(1))
               import subprocess
