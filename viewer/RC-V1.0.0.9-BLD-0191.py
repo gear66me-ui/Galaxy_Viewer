@@ -1429,7 +1429,6 @@ hamburger.root.querySelector('[data-gv-menu-action="CONSTELLATIONS"] .gv-reticle
 hamburger.root.querySelector('[data-gv-menu-action="CONSTELLATIONS"] .gv-viewer-menu-label')?.setAttribute('aria-pressed','true');
 hamburger.root.__gvConstellationsEnabled=true;
 gvFirstRandomOverlayRevealPending=false;
-gvSetSkyOverlaysEnabled(true);
 
 // ============================================================================
 // SECTION 024 — COORDINATE OVERLAY 0008 INITIALIZATION
@@ -2246,6 +2245,8 @@ try{aladin.on('zoomChanged',gvQueueConstellationCenterRefresh)}catch(error){cons
         gvConstellationPromise?.then(layer=>layer.clearHoverConstellation?.()).catch(error=>console.warn('GV CONSTELLATION HOVER CLEAR FAILED',error));
     },{passive:true});
 })();
+// Initialize overlays only after the constellation state, timers, and callbacks have been declared.
+gvSetSkyOverlaysEnabled(true);
 function gvHideSurveySelectButton(){gvSurveySelectGroup.style.display='none';gvConstellationCenterLabel.style.display='none'}
 function gvSurveySelectLabel(){
     const provider=String(gvSurveyMode?.provider||'').toUpperCase();
