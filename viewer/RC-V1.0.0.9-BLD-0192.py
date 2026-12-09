@@ -103,8 +103,8 @@ window.GV_BOOT_CONFIG=Object.freeze({
     aladinJsUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d85d91201ea52aa6524a62394fc81b450b15ac23/viewer/vendor/aladin-lite/3.8.2/aladin.js',
     hamburgerBaseUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@7d19f8cafe8a1428af1d47e9233b03105f9f627a/viewer/modules/hamburger-menu/gv-hamburger-menu-0013.js?v=GV200001-0083-PROJECTIONS-MOLLWEIDE-SPHERICAL',
     hamburgerUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@7d19f8cafe8a1428af1d47e9233b03105f9f627a/viewer/modules/hamburger-menu/gv-hamburger-menu-0013.js?v=GV200001-0083-PROJECTIONS-MOLLWEIDE-SPHERICAL',
-    constellationOverlayUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@6f6285f6d29b3aaedecea6b5a38c88381272bf38/viewer/modules/constellation-overlay/gv-constellation-overlay-0028.js',
-    constellationOverlayFallbackUrl:'https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/6f6285f6d29b3aaedecea6b5a38c88381272bf38/viewer/modules/constellation-overlay/gv-constellation-overlay-0028.js',
+    constellationOverlayUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@ea50bcf550af161859e3b7eb80fba51212ba279b/viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js',
+    constellationOverlayFallbackUrl:'https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/ea50bcf550af161859e3b7eb80fba51212ba279b/viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js',
     coordinateUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d1727ed792761ee56b6e0b1ea8e470ebd2c04658/viewer/modules/coordinate-overlay/gv-coordinate-overlay-0008.js',
     targetUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@7dcd8a191372e112b07bb20d0518a739a7c05865/viewer/modules/target-simbad/gv-target-simbad-0007.js',
     galaxyRouteEngineUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@3f720a71de542f17979161dc7ea2a09b2e66ff88/viewer/modules/galaxy-route-engine/gv-galaxy-route-engine-002.js?v=GV-ROUTE-002-EXPORT-RETRY-4',
@@ -1159,7 +1159,7 @@ Promise.resolve(window.GVProviderArtwork?.preloadConstellations?.(88)).then(resu
 // ECO: GV200-001
 // ============================================================================
 if(window.GalaxyViewerHamburgerMenu?.version!=='0013')throw new Error('HAMBURGER 0013 EXPORT MISSING');
-if(window.GalaxyViewerConstellationOverlay?.VERSION!=='0028'||typeof window.GalaxyViewerConstellationOverlay.mount!=='function')throw new Error('CONSTELLATION OVERLAY 0028 EXPORT MISSING');
+if(window.GalaxyViewerConstellationOverlay?.VERSION!=='0029'||typeof window.GalaxyViewerConstellationOverlay.mount!=='function')throw new Error('CONSTELLATION OVERLAY 0028 EXPORT MISSING');
 if(!window.GalaxyCoordinateOverlay||window.GalaxyCoordinateOverlay.VERSION!=='0008'||typeof window.GalaxyCoordinateOverlay.mount!=='function')throw new Error('COORDINATE OVERLAY 0008 EXPORT MISSING');
 if(window.GalaxyViewerTargetSimbad?.version!=='0007')throw new Error('TARGET SURVEY 0007 EXPORT MISSING');
 /* GV014: diagnostics intentionally not loaded. */
