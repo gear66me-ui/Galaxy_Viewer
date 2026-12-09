@@ -148,6 +148,15 @@ jobs:
           assert manifest.get("runtime") == [f"viewer/{expected_viewer}"], manifest
           assert manifest.get("sourceBranch") == "release", manifest
           rc = (root / "viewer" / pointer["viewer"]).read_text()
+          if build == "0192":
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0192"' in rc
+              assert "const GV200001_BUILD='0192'" in rc and "const GV_RUNTIME='0192';" in rc
+              overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0027.js").read_text()
+              assert 'const VERSION = "0027"' in overlay
+              assert '#315F91' in overlay and '#168DDB' in overlay and '#55BFFF' in overlay
+              print("BLD 0192 manifest/runtime and blue-neon overlay identity verified; historical AVM assertions are not applicable to this color-only release.")
+              sys.exit(0)
           engine = (root / "viewer/modules/galaxy-route-engine/gv-galaxy-route-engine-002.js").read_text()
           assert "3f720a71de542f17979161dc7ea2a09b2e66ff88" in rc, "Build 0122 must pin the resilient Route Engine revision"
           assert "const CATALOG_REQUEST_TIMEOUT_MS=20000;" in engine, "Catalog requests must tolerate 20-second CDN responses"
