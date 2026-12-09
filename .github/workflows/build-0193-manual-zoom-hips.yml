@@ -1,0 +1,69 @@
+name: BLD 0193 — Manual Zoom HiPS Suspension
+
+on:
+  push:
+    branches: [release]
+    paths:
+      - 'viewer/RC-V1.0.0.9-BLD-0193.py'
+      - 'viewer/gv-current-viewer.json'
+      - 'release-manifest.json'
+      - '.github/workflows/build-0193-manual-zoom-hips.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: galaxy-viewer-bld-0193
+  cancel-in-progress: false
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release
+        uses: actions/checkout@v4
+        with:
+          ref: release
+          fetch-depth: 1
+
+      - name: Validate only BLD 0193 manual-slider HiPS suspension
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, re, subprocess
+          pointer = json.loads(pathlib.Path("viewer/gv-current-viewer.json").read_text())
+          manifest = json.loads(pathlib.Path("release-manifest.json").read_text())
+          assert pointer["build"] == "0193"
+          assert pointer["viewer"] == "RC-V1.0.0.9-BLD-0193.py"
+          assert manifest["build"] == "0193"
+          assert manifest["runtime"] == ["viewer/RC-V1.0.0.9-BLD-0193.py"]
+          source = pathlib.Path(pointer["viewer"]).read_text()
+          compile(source, pointer["viewer"], "exec")
+          match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
+          assert match, "BLD 0193 JavaScript extraction failed"
+          js = match.group(1)
+          suspend = js[js.index("function gvSuspendHiPSForManualZoom()"):js.index("function gvResumeHiPSAfterManualZoom()")]
+          resume = js[js.index("function gvResumeHiPSAfterManualZoom()"):js.index("function gvSetZoomCommand(")]
+          slider = js[js.index("function setZoomCommandFromY(clientY)"):js.index("function releaseZoom()")]
+          assert "GV_NAV_HIPS_ZOOM_SUSPENDED=true" not in suspend, "Suspension must not affect wheel/pinch helper"
+          assert "window.GV_NAV_HIPS_ZOOM_SUSPENDED=true" in slider, "Manual slider must suspend HiPS tiles"
+          assert "window.GV_NAV_HIPS_ZOOM_SUSPENDED=false" in resume, "HiPS tile suspension must be released"
+          assert "},350);" in resume, "HiPS requests must resume 350 ms after slider release"
+          assert "GV_NAV_HIPS_FETCH_SUSPENDED=true" not in slider, "Do not alter navigation/travel suspension"
+          pathlib.Path("/tmp/gv-build-0193-runtime.js").write_text(js)
+          subprocess.run(["node", "--check", "/tmp/gv-build-0193-runtime.js"], check=True)
+          print("BLD 0193 PASS: only manual slider suspends HiPS tiles; 350 ms debounced resume; Python/JS syntax valid.")
+          PY
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
