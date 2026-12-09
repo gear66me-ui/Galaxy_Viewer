@@ -2845,20 +2845,19 @@ setInterval(()=>{if(document.visibilityState==='visible')gvSyncFovReadout()},250
 
 let zoomCommand=0;
 let zoomFrame=0;
-let zoomFrameIsTimeout=false;
 let gvAutoZoom=null;
-let gvLastZoomFovCommandAt=0;
-const GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS=500; // manual slider: at most 2 FOV commands/loops per second
 function gvQueueZoomStep(){
-    if(zoomFrame)return;
-    if(gvAutoZoom){zoomFrameIsTimeout=false;zoomFrame=requestAnimationFrame(zoomStep)}
-    else{zoomFrameIsTimeout=true;zoomFrame=setTimeout(()=>zoomStep(performance.now()),GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS)}
+    if(!zoomFrame)zoomFrame=requestAnimationFrame(zoomStep);
 }
 function gvCancelZoomStep(){
-    if(!zoomFrame)return;
-    if(zoomFrameIsTimeout)clearTimeout(zoomFrame);else cancelAnimationFrame(zoomFrame);
-    zoomFrame=0;zoomFrameIsTimeout=false;
+    if(zoomFrame){cancelAnimationFrame(zoomFrame);zoomFrame=0}
 }
+// Manual slider is a speed controller: one native Aladin animation per faster setting.
+let gvManualZoomDirection=0;
+let gvManualZoomPeakRate=0;
+const GV_MANUAL_ZOOM_MIN_RATE=0.05;
+const GV_MANUAL_ZOOM_FULL_RATE_DURATION_MS=12000;
+const GV_MANUAL_ZOOM_MAX_DURATION_MS=240000;
 // SINGLE HD TRAVEL AUTHORITY — keep the active raster registered during
 // Random Galaxy travel. Visibility is retired only by the 55° FOV rule below.
 let gvHdTravelHoldAt=0;
@@ -2895,13 +2894,6 @@ function gvSetZoomCommand(command){
 function zoomStep(now=performance.now()){
     zoomFrame=0;
     if(!zoomCommand)return;
-    // One FOV write at most every 33 ms. Pointer events may arrive much faster;
-    // they update the requested command, never enqueue parallel FOV commands.
-    if(now-gvLastZoomFovCommandAt<GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS){
-        gvQueueZoomStep();
-        return;
-    }
-    gvLastZoomFovCommandAt=now;
     try{
         const raw=aladin.getFov?.(),current=Number(Array.isArray(raw)?raw[0]:raw);
         if(Number.isFinite(current)&&current>0){
@@ -2977,11 +2969,21 @@ function setZoomCommandFromY(clientY){
     const r=zoomControl.rail.getBoundingClientRect();
     if(!r.height)return;
     gvSettleAutoZoom(false);
-    const sliderCommand=(clientY-(r.top+r.height/2))/(r.height/2);
-    // BLD 0188: cap manual slider zoom-out at 67% of its former maximum; zoom-in is unchanged.
-    // BLD 0192: reduce both manual zoom directions by 50% from the prior 66.66% cap.
-    gvSetZoomCommand(sliderCommand*0.3333);
-    gvQueueZoomStep();
+    const sliderCommand=Math.max(-1,Math.min(1,(clientY-(r.top+r.height/2))/(r.height/2)));
+    const direction=sliderCommand<0?-1:sliderCommand>0?1:0;
+    const rate=Math.abs(sliderCommand);
+    gvSetZoomCommand(sliderCommand);
+    if(!direction||rate<GV_MANUAL_ZOOM_MIN_RATE)return;
+    const faster=direction!==gvManualZoomDirection||rate>gvManualZoomPeakRate+0.015;
+    if(!faster)return;
+    gvManualZoomDirection=direction;
+    gvManualZoomPeakRate=rate;
+    const duration=Math.min(GV_MANUAL_ZOOM_MAX_DURATION_MS,Math.round(GV_MANUAL_ZOOM_FULL_RATE_DURATION_MS/Math.max(GV_MANUAL_ZOOM_MIN_RATE,rate)));
+    const targetFov=direction<0?180:0.0001;
+    try{
+        // Aladin owns the animation. This is one command to the endpoint, not a stream of FOV writes.
+        aladin.zoomToFoV(targetFov,duration/1000);
+    }catch(error){console.error('GV MANUAL ZOOM TARGET COMMAND FAILED',{targetFov,duration,error:String(error)});}
 }
 function releaseZoom(){
     gvResumeHiPSAfterManualZoom();
@@ -2989,7 +2991,9 @@ function releaseZoom(){
     gvZoomInteractionActive=false;
     gvScheduleEarthDistanceAfterZoom();
     gvSetZoomCommand(0);
-    if(zoomFrame){cancelAnimationFrame(zoomFrame);zoomFrame=0}
+    gvManualZoomDirection=0;
+    gvManualZoomPeakRate=0;
+    gvCancelZoomStep();
     zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+zoomControl.rail.offsetHeight/2}px`;
 }
 for(const ev of ['pointerdown','pointermove'])zoomControl.hit.addEventListener(ev,e=>{if(ev==='pointermove'&&e.buttons===0)return;e.preventDefault();e.stopPropagation();setZoomCommandFromY(e.clientY)},{passive:false});
