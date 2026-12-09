@@ -256,7 +256,7 @@ await A.init;
 // ============================================================================
 const aladin=A.aladin('#aladin-cosmic-command-test',{
     backgroundColor:'rgb(5, 22, 52)',
-    survey:'https://stpubdata.s3.us-east-1.amazonaws.com/mast/skybackgrounds/DSSColor',
+    survey:'https://stpubdata.s3.us-east-1.amazonaws.com/mast/skybackgrounds/DSSColor', // DSS2 color all-sky HiPS
     projection:'MOL',
     fov:360,
     showReticle:false,
@@ -1243,8 +1243,7 @@ if(window.GalaxyNavigator?.VERSION!=='013'||typeof window.GalaxyNavigator.mount!
     }
     if(rendered<80||vertices<1000||validFeatures<80||closedRingCount<80)
       throw new Error('IAU constellation polygons failed closure/geometry validation: segments='+rendered+', vertices='+vertices+', features='+validFeatures+', closedRings='+closedRingCount);
-    // Startup Mollweide is a clean sky map; enable IAU zone boundaries on first Random Galaxy.
-    overlay.hide();
+    // BLD 0191: keep IAU zone boundaries visible from startup; the user can toggle them OFF.
     const overlays=typeof aladin.getOverlays==='function'?aladin.getOverlays():null;
     const registered=Array.isArray(overlays)?overlays.includes(overlay):null;
     if(registered===false)throw new Error('Aladin did not register the constellation polygon overlay');
@@ -1427,7 +1426,10 @@ hamburger.menuButton.style.pointerEvents='auto';
 // BUILD 0162: keep the initial white sky map clean; first Random Galaxy reveals the sky overlays.
 hamburger.root.__gvConstellationsEnabled=false;
 hamburger.root.querySelector('[data-gv-menu-action="CONSTELLATIONS"] .gv-reticle-mini')?.classList.remove('gv-on');
-hamburger.root.querySelector('[data-gv-menu-action="CONSTELLATIONS"] .gv-viewer-menu-label')?.setAttribute('aria-pressed','false');
+hamburger.root.querySelector('[data-gv-menu-action="CONSTELLATIONS"] .gv-viewer-menu-label')?.setAttribute('aria-pressed','true');
+hamburger.root.__gvConstellationsEnabled=true;
+gvFirstRandomOverlayRevealPending=false;
+gvSetSkyOverlaysEnabled(true);
 
 // ============================================================================
 // SECTION 024 — COORDINATE OVERLAY 0008 INITIALIZATION
@@ -4139,7 +4141,7 @@ async function showDestination(destination,{firstTrip=false,preloadedPrepared=nu
     const presentationDestination=Object.freeze({...presentationBase,distanceMly:presentationDistanceMly,redshift:presentationRedshift,distance:presentationAvmRecord.distance,fovXDegrees:presentationFovX,fovYDegrees:presentationFovY,avmHorizontalFovDegrees:presentationFovX,avmVerticalFovDegrees:presentationFovY});
     // The destination card, HD banner, HD viewport and live distance display share the AVM-authoritative FOV record.
     activeDestination=presentationDestination;
-    gvStsciDss1Load(presentationDestination,presentationAvmRecord);
+    // DSS2 color HiPS remains the active survey; do not overlay STScI DSS1 cutouts.
     headsUpDisplay.render();
     // ROLL 0085: camera motion must not wait for the HD image download/decode pipeline.
     // AVM metadata above remains authoritative and is required before takeoff; HD work runs
