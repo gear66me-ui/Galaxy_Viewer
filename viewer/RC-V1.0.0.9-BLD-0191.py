@@ -2775,6 +2775,8 @@ crossFadeInput.addEventListener('input',applyDirectHdOpacity);
 updateCrossFadeThumb();
 
 const zoomControl=gvControlPanel('gv-spring-zoom','ZOOM','right');
+// Keep the zoom thumb centered at rest; the cross-fade thumb retains its own value position.
+zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+zoomControl.rail.offsetHeight/2}px`;
 // BLD 0192: preserve the original zoom control dimensions; reduce zoom response speed only.
 // ROLL 0062 — ZOOM TOUCH NO-MAN'S-LAND.
 // Extend the zoom control's hit target by 2/3 of its measured height above and below.
@@ -2844,6 +2846,8 @@ setInterval(()=>{if(document.visibilityState==='visible')gvSyncFovReadout()},250
 let zoomCommand=0;
 let zoomFrame=0;
 let gvAutoZoom=null;
+let gvLastZoomFovCommandAt=0;
+const GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS=33; // cap manual slider FOV writes at ~30 Hz
 // SINGLE HD TRAVEL AUTHORITY — keep the active raster registered during
 // Random Galaxy travel. Visibility is retired only by the 55° FOV rule below.
 let gvHdTravelHoldAt=0;
@@ -2877,9 +2881,16 @@ function gvSetZoomCommand(command){
     zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+((zoomCommand+1)/2)*zoomControl.rail.offsetHeight}px`;
 }
 // BUILD 0026 TEST: archive-style fixed exponential step per animation frame.
-function zoomStep(){
+function zoomStep(now=performance.now()){
     zoomFrame=0;
     if(!zoomCommand)return;
+    // One FOV write at most every 33 ms. Pointer events may arrive much faster;
+    // they update the requested command, never enqueue parallel FOV commands.
+    if(now-gvLastZoomFovCommandAt<GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS){
+        zoomFrame=requestAnimationFrame(zoomStep);
+        return;
+    }
+    gvLastZoomFovCommandAt=now;
     try{
         const raw=aladin.getFov?.(),current=Number(Array.isArray(raw)?raw[0]:raw);
         if(Number.isFinite(current)&&current>0){
