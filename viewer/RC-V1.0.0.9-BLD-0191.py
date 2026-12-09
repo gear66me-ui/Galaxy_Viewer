@@ -2775,9 +2775,7 @@ crossFadeInput.addEventListener('input',applyDirectHdOpacity);
 updateCrossFadeThumb();
 
 const zoomControl=gvControlPanel('gv-spring-zoom','ZOOM','right');
-// Keep the zoom thumb centered at rest; the cross-fade thumb retains its own value position.
-zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+zoomControl.rail.offsetHeight/2}px`;
-// BLD 0192: preserve the original zoom control dimensions; reduce zoom response speed only.
+zoomControl.thumb.style.top='79px';
 // ROLL 0062 — ZOOM TOUCH NO-MAN'S-LAND.
 // Extend the zoom control's hit target by 2/3 of its measured height above and below.
 // The shield only arbitrates touches in the corridor; it does not cover the slider's visual UI.
@@ -2846,18 +2844,6 @@ setInterval(()=>{if(document.visibilityState==='visible')gvSyncFovReadout()},250
 let zoomCommand=0;
 let zoomFrame=0;
 let gvAutoZoom=null;
-function gvQueueZoomStep(){
-    if(!zoomFrame)zoomFrame=requestAnimationFrame(zoomStep);
-}
-function gvCancelZoomStep(){
-    if(zoomFrame){cancelAnimationFrame(zoomFrame);zoomFrame=0}
-}
-// Manual slider is a speed controller: one native Aladin animation per faster setting.
-let gvManualZoomDirection=0;
-let gvManualZoomPeakRate=0;
-const GV_MANUAL_ZOOM_MIN_RATE=0.05;
-const GV_MANUAL_ZOOM_FULL_RATE_DURATION_MS=12000;
-const GV_MANUAL_ZOOM_MAX_DURATION_MS=240000;
 // SINGLE HD TRAVEL AUTHORITY — keep the active raster registered during
 // Random Galaxy travel. Visibility is retired only by the 55° FOV rule below.
 let gvHdTravelHoldAt=0;
@@ -2891,7 +2877,7 @@ function gvSetZoomCommand(command){
     zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+((zoomCommand+1)/2)*zoomControl.rail.offsetHeight}px`;
 }
 // BUILD 0026 TEST: archive-style fixed exponential step per animation frame.
-function zoomStep(now=performance.now()){
+function zoomStep(){
     zoomFrame=0;
     if(!zoomCommand)return;
     try{
@@ -2913,7 +2899,7 @@ function zoomStep(now=performance.now()){
             aladin.setFov(Math.max(.0001,Math.min(360,current*Math.exp(-zoomCommand*.018))));
         }
     }catch(error){console.error('GV ZOOM SLIDER FRAME FAILED',{build:GV200001_BUILD,command:zoomCommand,error:String(error)});}
-    gvQueueZoomStep();
+    zoomFrame=requestAnimationFrame(zoomStep);
 }
 function gvSettleAutoZoom(result=false){
     if(!gvAutoZoom)return;
@@ -2927,13 +2913,13 @@ function gvEnergizeZoomJoystick(command,targetFov,{attackMs=500,landingMs=2500,a
     if(!Number.isFinite(start)||start<=0)return Promise.resolve(false);
     gvSettleAutoZoom(false);
     gvZoomInteractionActive=true;
-    return new Promise(resolve=>{gvAutoZoom={target,start,direction,started:performance.now(),attackMs,landingMs,approachMs,linearLanding,onApproach,approachStarted:false,resolve};gvSetZoomCommand(direction*.035);gvQueueZoomStep()});
+    return new Promise(resolve=>{gvAutoZoom={target,start,direction,started:performance.now(),attackMs,landingMs,approachMs,linearLanding,onApproach,approachStarted:false,resolve};gvSetZoomCommand(direction*.035);if(!zoomFrame)zoomFrame=requestAnimationFrame(zoomStep)});
 }
 function gvTimedZoomToTarget(targetFov,{durationMs=null,attackMs=500,releaseMs=500}={}){
     const target=Number(targetFov),raw=aladin.getFov?.(),start=Number(Array.isArray(raw)?raw[0]:raw);
     if(!Number.isFinite(target)||target<=0||!Number.isFinite(start)||start<=0)return Promise.resolve(false);
     gvSettleAutoZoom(false);
-    gvCancelZoomStep()
+    if(zoomFrame){cancelAnimationFrame(zoomFrame);zoomFrame=0}
     const direction=target>start?-1:1,logDistance=Math.abs(Math.log(target/start));
     const naturalMs=(logDistance/(.018*60))*1000+(attackMs+releaseMs)/2;
     const totalMs=Math.max(attackMs+releaseMs+1,Number.isFinite(durationMs)?durationMs:naturalMs);
@@ -2969,23 +2955,8 @@ function setZoomCommandFromY(clientY){
     const r=zoomControl.rail.getBoundingClientRect();
     if(!r.height)return;
     gvSettleAutoZoom(false);
-    gvCancelZoomStep(); // manual slider never shares or restarts the legacy frame loop
-    zoomCommand=0;
-    const sliderCommand=Math.max(-1,Math.min(1,(clientY-(r.top+r.height/2))/(r.height/2)));
-    const direction=sliderCommand<0?-1:sliderCommand>0?1:0;
-    const rate=Math.abs(sliderCommand);
-    zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+((sliderCommand+1)/2)*zoomControl.rail.offsetHeight}px`;
-    if(!direction||rate<GV_MANUAL_ZOOM_MIN_RATE)return;
-    const faster=direction!==gvManualZoomDirection||rate>gvManualZoomPeakRate+0.015;
-    if(!faster)return;
-    gvManualZoomDirection=direction;
-    gvManualZoomPeakRate=rate;
-    const duration=Math.min(GV_MANUAL_ZOOM_MAX_DURATION_MS,Math.round(GV_MANUAL_ZOOM_FULL_RATE_DURATION_MS/Math.max(GV_MANUAL_ZOOM_MIN_RATE,rate)));
-    const targetFov=direction<0?180:0.0001;
-    try{
-        // Aladin owns the animation. This is one command to the endpoint, not a stream of FOV writes.
-        aladin.zoomToFoV(targetFov,duration/1000);
-    }catch(error){console.error('GV MANUAL ZOOM TARGET COMMAND FAILED',{targetFov,duration,error:String(error)});}
+    gvSetZoomCommand(((clientY-(r.top+r.height/2))/(r.height/2)));
+    if(!zoomFrame)zoomFrame=requestAnimationFrame(zoomStep);
 }
 function releaseZoom(){
     gvResumeHiPSAfterManualZoom();
@@ -2993,9 +2964,7 @@ function releaseZoom(){
     gvZoomInteractionActive=false;
     gvScheduleEarthDistanceAfterZoom();
     gvSetZoomCommand(0);
-    gvManualZoomDirection=0;
-    gvManualZoomPeakRate=0;
-    gvCancelZoomStep();
+    if(zoomFrame){cancelAnimationFrame(zoomFrame);zoomFrame=0}
     zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+zoomControl.rail.offsetHeight/2}px`;
 }
 for(const ev of ['pointerdown','pointermove'])zoomControl.hit.addEventListener(ev,e=>{if(ev==='pointermove'&&e.buttons===0)return;e.preventDefault();e.stopPropagation();setZoomCommandFromY(e.clientY)},{passive:false});
