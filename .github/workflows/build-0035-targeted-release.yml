@@ -981,7 +981,7 @@ jobs:
           assert "GV_CONSTELLATION_CHECK_DELAY_MS=250" in rc and "GV_CONSTELLATION_SETTLE_DELAY_MS=350" in rc, "Constellation refresh must be coalesced and settled"
           assert "gvNavigationTravelActive||document.visibilityState!=='visible'" in rc, "Constellation tracking must suspend during scripted travel and hidden pages"
           assert "setInterval(()=>{if(document.visibilityState==='visible')gvSyncConstellationCenterLabel()},250)" not in rc, "Remove continuous constellation center polling"
-          assert "function gvStopReticlePolling(){" in rc and "cancelAnimationFrame(gvReticleRafHandle)" in rc, "Reticle OFF must cancel the shared RAF polling loop"
+          assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Reticle OFF must cancel both directional and Earth-bearing polling timers"
           assert "function gvSetReticleEnabled(enabled){" in rc and "gvSetReticleEnabled(action==='RETICLE ON')" in rc, "Manual reticle toggle must control polling"
           assert "function gvStopConstellationPolling(){" in rc and "clearInterval(gvConstellationArtworkWatchdog)" in rc, "Constellation OFF must cancel artwork watchdog"
           assert "function gvStartConstellationPolling(){" in rc and "gvConstellationsActive" in rc, "Constellation polling must start only when enabled"
