@@ -1108,6 +1108,31 @@ jobs:
           print("BLD 0191 PYTHON/JS SYNTAX, 20s IMAGE TIMEOUT, 10s LAYER TIMEOUT, AND 30-CANDIDATE AUTO-SKIP VERIFIED")
           PY
 
+      - name: Independently validate BLD 0192 blue neon constellation palette and preserved zoom baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, re, subprocess
+          pointer = json.loads(pathlib.Path("viewer/gv-current-viewer.json").read_text())
+          assert pointer["build"] == "0192" and pointer["viewer"] == "RC-V1.0.0.9-BLD-0192.py", "Release pointer must select BLD 0192"
+          source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0192.py").read_text()
+          compile(source, "RC-V1.0.0.9-BLD-0192.py", "exec")
+          match = re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', source, re.S)
+          assert match, "BLD 0192 JavaScript extraction failed"
+          runtime = match.group(1)
+          assert "gv-constellation-overlay-0027.js" in runtime and "ddc5972510c54cb14f925d74e3e6b146b0621167" in runtime, "BLD 0192 must pin overlay 0027 immutably"
+          assert "zoomStep()" in runtime and "zoomControl.thumb.style" in runtime, "BLD 0192 must preserve the restored 0178 zoom slider"
+          pathlib.Path("/tmp/gv-build-0192-runtime.js").write_text(runtime)
+          overlay = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0027.js").read_text()
+          assert 'const VERSION = "0027"' in overlay, "Constellation overlay 0027 missing"
+          assert 'COLOR = "#315F91"' in overlay and 'GLOW_COLOR = "#168DDB"' in overlay and 'HIGHLIGHT_COLOR = "#55BFFF"' in overlay, "Dark-blue stick diagram and blue neon underglow palette missing"
+          assert ".glow.add(" in overlay and ".glow.show(" in overlay and ".glow.hide(" in overlay, "Layered constellation underglow behavior missing"
+          subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
+          subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0027.js"], check=True)
+          print("BLD 0192 PYTHON/JS SYNTAX, BLUE NEON CONSTELLATION UNDERGLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          PY
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
