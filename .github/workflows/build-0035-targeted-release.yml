@@ -965,7 +965,7 @@ jobs:
               assert "GV CURRENT AVM IMAGE RETIRED AT ZOOM-OUT COMPLETE" in rc, "Build 0173 current AVM retirement diagnostic missing"
               assert "GV ARRIVAL AVM ACTIVATED AT ZOOM-IN STAGE START" in rc, "Build 0173 arrival AVM activation diagnostic missing"
               assert "zoomInThreshold=.56,zoomOutCompleteThreshold=.44" in rc, "Build 0173 must preserve 11s zoom-out and 11s zoom-in stages"
-          elif build in ("0183", "0184", "0191"):
+          elif build in ("0183", "0184", "0191", "0192"):
               assert "let arrivalHdPreparationStarted=false,arrivalHdActivationRequested=false;" in rc, "Modern build AVM preparation/activation state missing"
               assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc, "Modern build must retire the outgoing AVM at zoom-out completion"
               assert "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Modern build must activate the arrival AVM at zoom-in start"
