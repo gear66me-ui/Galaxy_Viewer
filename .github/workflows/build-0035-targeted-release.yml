@@ -680,10 +680,17 @@ jobs:
           assert "if(!gvOverlayManualOverride)" in rc, "Manual OFF selection must override automatic first-trip reveal"
           assert "gvSetSkyOverlaysEnabled(action==='CONSTELLATIONS ON')" in rc and "const zones=regions?.overlay;" in rc and "else zones.hide?.()" in rc and "gvSetConstellationsEnabled(on);" in rc, "Manual constellation switch must control both overlay systems"
           assert "if(!hamburger.root.__gvConstellationsEnabled)" in rc, "Travel constellation highlights must respect the OFF state"
-          overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0026.js").read_text()
-          assert 'const VERSION = "0026"' in overlay, "Constellation overlay 0026 missing"
-          assert 'TRIANGULUMAUSTRALE:"TRA"' in overlay, "Triangulum Australe alias must resolve to TrA for yellow highlight"
-          assert "gv-constellation-overlay-0026.js" in rc and "VERSION!=='0026'" in rc, "BLD 0191 must pin and require constellation overlay 0026"
+          if build == "0192":
+              overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0027.js").read_text()
+              assert 'const VERSION = "0027"' in overlay, "Constellation overlay 0027 missing"
+              assert 'COLOR = "#315F91"' in overlay and 'GLOW_COLOR = "#168DDB"' in overlay and 'HIGHLIGHT_COLOR = "#55BFFF"' in overlay, "BLD 0192 dark-blue stick diagram and ice-blue neon underglow palette missing"
+              assert ".glow.add(" in overlay and ".glow.show(" in overlay and ".glow.hide(" in overlay, "BLD 0192 layered constellation glow behavior missing"
+              assert "gv-constellation-overlay-0027.js" in rc and "VERSION!=='0027'" in rc, "BLD 0192 must pin and require constellation overlay 0027"
+          else:
+              overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0026.js").read_text()
+              assert 'const VERSION = "0026"' in overlay, "Constellation overlay 0026 missing"
+              assert 'TRIANGULUMAUSTRALE:"TRA"' in overlay, "Triangulum Australe alias must resolve to TrA for yellow highlight"
+              assert "gv-constellation-overlay-0026.js" in rc and "VERSION!=='0026'" in rc, "BLD 0191 must pin and require constellation overlay 0026"
           assert "gv-constellation-center-label" in rc and "(top+38+10)+'px'" in rc, "Constellation label placement must remain 10px below SELECT SURVEY"
           assert "labelLetterCount>12" in rc, "Main-screen names above 12 letters must use two centered rows"
           assert "gvConstellationCenterLabel.append(prefix,constellation)" in rc, "Long main-screen labels must render as separate centered rows"
