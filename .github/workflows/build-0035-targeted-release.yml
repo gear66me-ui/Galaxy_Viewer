@@ -1137,7 +1137,7 @@ jobs:
           match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
           assert match, "BLD 0192 JavaScript extraction failed"
           runtime = match.group(1)
-          assert "gv-constellation-overlay-0028.js" in runtime and "6747d99e7c15b7f6d01b9699762e14a18bc2e19a" in runtime, "BLD 0192 must pin overlay 0027 immutably"
+          assert "gv-constellation-overlay-0028.js" in runtime and "6f6285f6d29b3aaedecea6b5a38c88381272bf38" in runtime, "BLD 0192 must pin overlay 0027 immutably"
           assert "zoomStep()" in runtime and "zoomControl.thumb.style" in runtime, "BLD 0192 must preserve the restored 0178 zoom slider"
           pathlib.Path("/tmp/gv-build-0192-runtime.js").write_text(runtime)
           overlay = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0028.js").read_text()
