@@ -1074,7 +1074,7 @@ jobs:
           import pathlib, re, subprocess
           source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0190.py").read_text()
           compile(source, "RC-V1.0.0.9-BLD-0190.py", "exec")
-          match = re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', source, re.S)
+          match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
           assert match, "BLD 0190 JavaScript extraction failed"
           runtime = match.group(1)
           assert "GV_DESTINATION_IMAGE_WAIT_MS=22000" in runtime
