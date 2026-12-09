@@ -1035,7 +1035,8 @@ jobs:
           assert "const VERSION='006'" in travel
           assert "letterCount>12" in travel, "Constellation names above 12 letters must use the centered two-line layout"
           assert "gv-course-two-line .gv-travel-course-prefix" in travel and "gv-course-two-line .gv-travel-course-name" in travel, "Both trip-planner lines must be centered"
-          assert "travelPresentationUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@8ab7dbb04a42145dc972c600cb808bc73cec70bc/viewer/modules/random-galaxy/gv-random-travel-presentation-006.js'" in rc, "Build 0097 must retain its historically recorded trip-planner presentation pin"
+          build0097 = (root / "viewer/archive/release-builds/RC-V1.0.0.9-BLD-0097.py").read_text()
+          assert "travelPresentationUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@8ab7dbb04a42145dc972c600cb808bc73cec70bc/viewer/modules/random-galaxy/gv-random-travel-presentation-006.js'" in build0097, "Archived Build 0097 must retain its historically recorded trip-planner presentation pin"
           destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
           assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
           assert "presentMly*1_000_000/(1+z)" in destination, "Emission distance must use distance divided by (1 + redshift)"
