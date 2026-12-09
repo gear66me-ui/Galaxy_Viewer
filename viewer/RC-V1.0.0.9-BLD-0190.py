@@ -4022,7 +4022,7 @@ async function showDestination(destination,{firstTrip=false,preloadedPrepared=nu
     const ensurePrepared=()=>{
         const record=startRecordLookup();
         if(preparedPromise){
-            return preparedPromise.then(prepared=>{
+            return gvRequireImageWithin(preparedPromise.then(prepared=>{
                 if(prepared?.imageObjectUrl&&gvHdObjectUrls.includes(prepared.imageObjectUrl))return prepared;
                 console.warn('GV PREPARED AVM IMAGE WAS RELEASED; REBUILDING FOR RESUME');
                 preparedPromise=null;
@@ -4030,7 +4030,7 @@ async function showDestination(destination,{firstTrip=false,preloadedPrepared=nu
                 preloadedPreparedPromise=null;
                 if(firstTrip&&gvFirstDestinationPreload)gvFirstDestinationPreload=null;
                 return ensurePrepared();
-            });
+            }),'DESTINATION HD IMAGE PREPARATION');
         }
         if(preloadedPrepared)preparedPromise=Promise.resolve(preloadedPrepared);
         else if(preloadedPreparedPromise)preparedPromise=Promise.resolve(preloadedPreparedPromise).catch(error=>{console.warn('GV ROLL 0085 PREWARM IMAGE FALLBACK',String(error?.message||error));return gvPrepareDirectHd(v.destination,record)});
