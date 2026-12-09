@@ -707,7 +707,7 @@ jobs:
           assert rc.count("gvEarthPointerArrivalPresentationReady=true;") == 2, "Both arrival paths must release the 0112 arrival visibility gate"
           assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Earth pointer and reticle polling timers must be cancellable when reticle is disabled"
           assert "setInterval(()=>{if(document.visibilityState==='visible'&&!gvZoomInteractionActive&&!gvNavigationTravelActive)gvSyncEarthDistanceToCenter()},500);" in rc, "Visible sky center must retain its 500 ms visibility-gated fallback refresh"
-          assert "GV_EARTH_DISTANCE_TRAVEL_SYNC_INTERVAL_MS=100" in rc, "Travel distance refresh must be throttled to 100 ms"
+          assert "GV_EARTH_DISTANCE_TRAVEL_SYNC_INTERVAL_MS=200" in rc, "Travel distance refresh must retain its 200 ms throttle"
           assert "Earth distance requires distanceMly, not redshift" in rc, "Missing redshift must not freeze live Earth distance"
           assert "if(gvNavigationTravelActive&&!allowDuringTravel)return;" in rc, "Earth-distance sync may calculate during travel but must not make the pointer visible"
           assert "GV_EARTH_DISTANCE_TOUCH_SYNC_INTERVAL_MS=33" in rc, "Touch-pan distance refresh must be throttled to 33 ms"
