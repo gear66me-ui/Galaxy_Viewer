@@ -2686,8 +2686,8 @@ function gvControlPanel(id,title,side){
     const panel=document.createElement('div');
     panel.id=id;
     Object.assign(panel.style,{
-        position:'absolute',[side]:'-4px',top:'calc(50% - 39.5px)',zIndex:'7312',
-        width:'57px',height:'79px',borderRadius:'14px',
+        position:'absolute',[side]:'-4px',top:'calc(50% - 79px)',zIndex:'7312',
+        width:'57px',height:'158px',borderRadius:'18px',
         background:'rgba(0,22,54,.12)',pointerEvents:'auto',touchAction:'none',
         fontFamily:'"GV Space Age","Space Age",Arial,sans-serif',color:'#9eefff',
         filter:'drop-shadow(0 0 10px rgba(76,205,255,.82))'
@@ -2697,8 +2697,8 @@ function gvControlPanel(id,title,side){
     const rail=panel.querySelector('.gv-lab-rail');
     const thumb=panel.querySelector('.gv-lab-thumb');
     const hit=panel.querySelector('.gv-lab-hit');
-    Object.assign(titleNode.style,{position:'absolute',left:side==='left'?'11px':'39px',top:'50%',transform:'translate(-50%,-50%)',height:'54px',display:'flex',alignItems:'center',justifyContent:'center',writingMode:'vertical-rl',textOrientation:'mixed',font:'400 6px/1 "GV Space Age","Space Age",Arial,sans-serif',letterSpacing:'1.5px',color:'#6feaff',textShadow:'0 0 4px rgba(190,250,255,.96),0 0 10px rgba(35,190,255,.9)',userSelect:'none',pointerEvents:'none',whiteSpace:'nowrap'});
-    Object.assign(rail.style,{position:'absolute',left:side==='left'?'27px':'20px',top:'7px',width:'10px',height:'65.5px',borderRadius:'999px',background:'linear-gradient(180deg,rgba(18,187,255,.95),rgba(4,18,58,.82))',boxShadow:'0 0 8px rgba(100,226,255,.88),0 0 18px rgba(18,157,255,.72)',pointerEvents:'none'});
+    Object.assign(titleNode.style,{position:'absolute',left:side==='left'?'11px':'39px',top:'50%',transform:'translate(-50%,-50%)',height:'108px',display:'flex',alignItems:'center',justifyContent:'center',writingMode:'vertical-rl',textOrientation:'mixed',font:'400 6px/1 "GV Space Age","Space Age",Arial,sans-serif',letterSpacing:'1.5px',color:'#6feaff',textShadow:'0 0 4px rgba(190,250,255,.96),0 0 10px rgba(35,190,255,.9)',userSelect:'none',pointerEvents:'none',whiteSpace:'nowrap'});
+    Object.assign(rail.style,{position:'absolute',left:side==='left'?'27px':'20px',top:'14px',width:'10px',height:'131px',borderRadius:'999px',background:'linear-gradient(180deg,rgba(18,187,255,.95),rgba(4,18,58,.82))',boxShadow:'0 0 8px rgba(100,226,255,.88),0 0 18px rgba(18,157,255,.72)',pointerEvents:'none'});
     Object.assign(thumb.style,{position:'absolute',left:side==='left'?'32px':'25px',top:'145px',width:'18px',height:'18px',borderRadius:'50%',transform:'translate(-50%,-50%)',background:'#72e8ff',border:'2px solid rgba(224,255,255,.98)',boxShadow:'0 0 12px rgba(185,250,255,.98),0 0 28px rgba(20,176,255,.82)',pointerEvents:'none'});
     Object.assign(hit.style,{position:'absolute',inset:'0',zIndex:'3',pointerEvents:'auto',touchAction:'none',background:'transparent'});
     document.getElementById('aladin-cosmic-command-test').appendChild(panel);
@@ -2770,7 +2770,13 @@ crossFadeInput.addEventListener('input',applyDirectHdOpacity);
 updateCrossFadeThumb();
 
 const zoomControl=gvControlPanel('gv-spring-zoom','ZOOM','right');
-zoomControl.thumb.style.top='72px';
+// BLD 0191: zoom control visual and interactive travel reduced by 50%; cross-fade control unchanged.
+zoomControl.panel.style.top='calc(50% - 39.5px)';
+zoomControl.panel.style.height='79px';
+zoomControl.panel.style.borderRadius='14px';
+zoomControl.panel.querySelector('.gv-lab-title').style.height='54px';
+Object.assign(zoomControl.rail.style,{top:'7px',height:'65.5px'});
+zoomControl.thumb.style.top='39.5px';
 // ROLL 0062 — ZOOM TOUCH NO-MAN'S-LAND.
 // Extend the zoom control's hit target by 2/3 of its measured height above and below.
 // The shield only arbitrates touches in the corridor; it does not cover the slider's visual UI.
