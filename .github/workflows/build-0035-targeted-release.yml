@@ -1085,6 +1085,8 @@ jobs:
           assert "skybackgrounds/DSSColor" in runtime and "gvStsciDss1Load(presentationDestination,presentationAvmRecord)" not in runtime, "BLD 0191 must retain DSS2 color HiPS without DSS1 cutout overlay"
           assert "gvSetSkyOverlaysEnabled(false);" in runtime and "gvFirstRandomOverlayRevealPending=true;" in runtime, "Constellation zones and wire diagrams must wait for first Random Galaxy"
           assert "gvSetZoomCommand(sliderCommand*0.3333);" in runtime, "BLD 0192 manual zoom speed must be halved in both directions"
+          assert "zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+zoomControl.rail.offsetHeight/2}px`;" in runtime, "Zoom thumb must start centered at rest"
+          assert "GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS=33" in runtime and "now-gvLastZoomFovCommandAt<GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS" in runtime, "Manual zoom FOV writes must be throttled to a single 30 Hz command stream"
           assert "zoomControl.panel.style.height='79px';" not in runtime and "zoomControl.rail.style" not in runtime, "BLD 0192 must preserve original zoom slider dimensions"
           assert "GV_DESTINATION_IMAGE_READY_TIMEOUT_MS=20000" in runtime, "Yellow/loading image timeout must be 20 seconds"
           assert "GV_DESTINATION_LAYER_READY_TIMEOUT_MS=10000" in runtime, "Aladin layer installation must be bounded"
