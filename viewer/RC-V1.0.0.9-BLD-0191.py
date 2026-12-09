@@ -2845,9 +2845,20 @@ setInterval(()=>{if(document.visibilityState==='visible')gvSyncFovReadout()},250
 
 let zoomCommand=0;
 let zoomFrame=0;
+let zoomFrameIsTimeout=false;
 let gvAutoZoom=null;
 let gvLastZoomFovCommandAt=0;
-const GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS=33; // cap manual slider FOV writes at ~30 Hz
+const GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS=500; // manual slider: at most 2 FOV commands/loops per second
+function gvQueueZoomStep(){
+    if(zoomFrame)return;
+    if(gvAutoZoom){zoomFrameIsTimeout=false;zoomFrame=requestAnimationFrame(zoomStep)}
+    else{zoomFrameIsTimeout=true;zoomFrame=setTimeout(()=>zoomStep(performance.now()),GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS)}
+}
+function gvCancelZoomStep(){
+    if(!zoomFrame)return;
+    if(zoomFrameIsTimeout)clearTimeout(zoomFrame);else cancelAnimationFrame(zoomFrame);
+    zoomFrame=0;zoomFrameIsTimeout=false;
+}
 // SINGLE HD TRAVEL AUTHORITY — keep the active raster registered during
 // Random Galaxy travel. Visibility is retired only by the 55° FOV rule below.
 let gvHdTravelHoldAt=0;
@@ -2887,7 +2898,7 @@ function zoomStep(now=performance.now()){
     // One FOV write at most every 33 ms. Pointer events may arrive much faster;
     // they update the requested command, never enqueue parallel FOV commands.
     if(now-gvLastZoomFovCommandAt<GV_MANUAL_ZOOM_COMMAND_INTERVAL_MS){
-        zoomFrame=requestAnimationFrame(zoomStep);
+        gvQueueZoomStep();
         return;
     }
     gvLastZoomFovCommandAt=now;
@@ -2910,7 +2921,7 @@ function zoomStep(now=performance.now()){
             aladin.setFov(Math.max(.0001,Math.min(360,current*Math.exp(-zoomCommand*.018))));
         }
     }catch(error){console.error('GV ZOOM SLIDER FRAME FAILED',{build:GV200001_BUILD,command:zoomCommand,error:String(error)});}
-    zoomFrame=requestAnimationFrame(zoomStep);
+    gvQueueZoomStep();
 }
 function gvSettleAutoZoom(result=false){
     if(!gvAutoZoom)return;
@@ -2924,13 +2935,13 @@ function gvEnergizeZoomJoystick(command,targetFov,{attackMs=500,landingMs=2500,a
     if(!Number.isFinite(start)||start<=0)return Promise.resolve(false);
     gvSettleAutoZoom(false);
     gvZoomInteractionActive=true;
-    return new Promise(resolve=>{gvAutoZoom={target,start,direction,started:performance.now(),attackMs,landingMs,approachMs,linearLanding,onApproach,approachStarted:false,resolve};gvSetZoomCommand(direction*.035);if(!zoomFrame)zoomFrame=requestAnimationFrame(zoomStep)});
+    return new Promise(resolve=>{gvAutoZoom={target,start,direction,started:performance.now(),attackMs,landingMs,approachMs,linearLanding,onApproach,approachStarted:false,resolve};gvSetZoomCommand(direction*.035);gvQueueZoomStep()});
 }
 function gvTimedZoomToTarget(targetFov,{durationMs=null,attackMs=500,releaseMs=500}={}){
     const target=Number(targetFov),raw=aladin.getFov?.(),start=Number(Array.isArray(raw)?raw[0]:raw);
     if(!Number.isFinite(target)||target<=0||!Number.isFinite(start)||start<=0)return Promise.resolve(false);
     gvSettleAutoZoom(false);
-    if(zoomFrame){cancelAnimationFrame(zoomFrame);zoomFrame=0}
+    gvCancelZoomStep()
     const direction=target>start?-1:1,logDistance=Math.abs(Math.log(target/start));
     const naturalMs=(logDistance/(.018*60))*1000+(attackMs+releaseMs)/2;
     const totalMs=Math.max(attackMs+releaseMs+1,Number.isFinite(durationMs)?durationMs:naturalMs);
@@ -2970,7 +2981,7 @@ function setZoomCommandFromY(clientY){
     // BLD 0188: cap manual slider zoom-out at 67% of its former maximum; zoom-in is unchanged.
     // BLD 0192: reduce both manual zoom directions by 50% from the prior 66.66% cap.
     gvSetZoomCommand(sliderCommand*0.3333);
-    if(!zoomFrame)zoomFrame=requestAnimationFrame(zoomStep);
+    gvQueueZoomStep();
 }
 function releaseZoom(){
     gvResumeHiPSAfterManualZoom();
