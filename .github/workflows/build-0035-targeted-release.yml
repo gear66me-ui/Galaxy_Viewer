@@ -996,7 +996,7 @@ jobs:
           assert "gvInstallConstellationHover()" in rc and "aladin.pix2world?.(x,y)" in rc, "Mouse hover must resolve the sky coordinate under the pointer"
           assert "color:'#FFE066'" in rc and 'font:\'400 12.6px/1 "GV Space Age",sans-serif\'' in rc, "Constellation label must use Random Galaxy highlight gold and SELECT SURVEY typography"
           assert "precessB1875ToJ2000" not in rc, "Do not double-precess already aligned GeoJSON"
-          assert "GV_IAU_BOUNDARY_COLOR='#5B8FC4'" in rc and "GV_IAU_BOUNDARY_WIDTH=0.72" in rc and "GV_IAU_BOUNDARY_OPACITY=0.72" in rc, "IAU zone boundaries must use the corrected visible styling"
+          assert "GV_IAU_BOUNDARY_COLOR='#244568'" in rc and "GV_IAU_BOUNDARY_WIDTH=0.72" in rc and "GV_IAU_BOUNDARY_OPACITY=0.72" in rc, "IAU zone boundaries must use the selected darker blue styling"
           assert 'const COLOR = "#8FD8FF", WIDTH = 0.42, HIGHLIGHT_COLOR = "#FFE45C", HIGHLIGHT_WIDTH = 0.95;' in overlay, "BLD 0191 asterisms must use Arctic blue and thick yellow hover highlight"
           assert "closedRingCount<80" in rc and "geometry.type==='Polygon'" in rc
           assert "aladin.addOverlay(overlay)" in rc and "else zones.hide?.()" in rc, "IAU overlay must register and remain hidden before first Random Galaxy"
@@ -1082,11 +1082,13 @@ jobs:
           match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
           assert match, "BLD 0191 JavaScript extraction failed"
           runtime = match.group(1)
-          assert "const GV_IAU_BOUNDARY_COLOR='#5B8FC4';" in runtime, "BLD 0191 IAU zones must use corrected visible ice blue"
+          assert "const GV_IAU_BOUNDARY_COLOR='#244568';" in runtime, "BLD 0191 IAU zones must use selected darker blue"
           assert "const GV_IAU_BOUNDARY_WIDTH=0.72;" in runtime, "BLD 0191 IAU zone boundaries must be clearly visible"
           assert "const GV_IAU_BOUNDARY_OPACITY=0.72;" in runtime, "BLD 0191 IAU zone boundaries must remain visible"
           assert "skybackgrounds/DSSColor" in runtime and "gvStsciDss1Load(presentationDestination,presentationAvmRecord)" not in runtime, "BLD 0191 must retain DSS2 color HiPS without DSS1 cutout overlay"
           assert "gvSetSkyOverlaysEnabled(false);" in runtime and "gvFirstRandomOverlayRevealPending=true;" in runtime, "Constellation zones and wire diagrams must wait for first Random Galaxy"
+assert "gvSetZoomCommand(sliderCommand*0.3333);" in runtime, "BLD 0192 manual zoom speed must be halved in both directions"
+assert "zoomControl.panel.style.height='79px';" not in runtime and "zoomControl.rail.style" not in runtime, "BLD 0192 must preserve original zoom slider dimensions"
           assert "GV_DESTINATION_IMAGE_READY_TIMEOUT_MS=20000" in runtime, "Yellow/loading image timeout must be 20 seconds"
           assert "GV_DESTINATION_LAYER_READY_TIMEOUT_MS=10000" in runtime, "Aladin layer installation must be bounded"
           assert "GV_MONTE_CARLO_SKIP_RESERVE=30" in runtime, "Auto-skip reserve must preserve all 30 Monte Carlo backup candidates"
