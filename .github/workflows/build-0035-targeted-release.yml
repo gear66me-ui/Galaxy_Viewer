@@ -1075,9 +1075,12 @@ jobs:
           import pathlib, re, subprocess
           source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0191.py").read_text()
           compile(source, "RC-V1.0.0.9-BLD-0191.py", "exec")
-          match = re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', source, re.S)
+          match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
           assert match, "BLD 0191 JavaScript extraction failed"
           runtime = match.group(1)
+          assert "const GV_IAU_BOUNDARY_COLOR='#BFEAFF';" in runtime, "BLD 0191 constellation-zone boundaries must use the approved icy blue"
+          assert "const GV_IAU_BOUNDARY_WIDTH=0.45;" in runtime, "BLD 0191 constellation-zone boundaries must use the brighter 0.45 px line"
+          assert "const GV_IAU_BOUNDARY_OPACITY=0.84;" in runtime, "BLD 0191 constellation-zone boundaries must use 0.84 opacity"
           assert "GV_DESTINATION_IMAGE_READY_TIMEOUT_MS=20000" in runtime, "Yellow/loading image timeout must be 20 seconds"
           assert "GV_DESTINATION_LAYER_READY_TIMEOUT_MS=10000" in runtime, "Aladin layer installation must be bounded"
           assert "GV_MONTE_CARLO_SKIP_RESERVE=30" in runtime, "Auto-skip reserve must preserve all 30 Monte Carlo backup candidates"
