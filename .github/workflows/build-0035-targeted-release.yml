@@ -705,7 +705,7 @@ jobs:
           assert "GV_EARTH_BEARING_INTERVAL_MS=25" not in rc, "Do not require the retired 25 ms shared RAF implementation"
           assert rc.count("gvEarthPointerArrivalPresentationReady=true;") == 2, "Both arrival paths must enable the Earth pointer"
           assert rc.count("gvEarthPointerArrivalPresentationReady=true;") == 2, "Both arrival paths must release the 0112 arrival visibility gate"
-          assert "function gvStopReticlePolling(){" in rc and "cancelAnimationFrame(gvReticleRafHandle)" in rc, "Shared Earth pointer/reticle RAF loop must be cancellable when reticle is disabled"
+          assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Earth pointer and reticle polling timers must be cancellable when reticle is disabled"
           assert "gvSyncEarthDistanceToCenter()},250)" in rc, "Visible sky center must have a 50 ms fallback refresh"
           assert "GV_EARTH_DISTANCE_TRAVEL_SYNC_INTERVAL_MS=100" in rc, "Travel distance refresh must be throttled to 100 ms"
           assert "Earth distance requires distanceMly, not redshift" in rc, "Missing redshift must not freeze live Earth distance"
