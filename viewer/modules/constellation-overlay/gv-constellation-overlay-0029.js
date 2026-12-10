@@ -6,7 +6,7 @@
   const VERSION = "0029";
   const LINE_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line.csv";
   const STAR_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line_star.csv";
-  const COLOR = "#315F91", WIDTH = 0.38, GLOW_COLOR = "#B9E8FF", GLOW_WIDTH = 2.8, HIGHLIGHT_COLOR = "#E5F7FF", HIGHLIGHT_WIDTH = 0.58;
+  const COLOR = "#315F91", WIDTH = 0.38, GLOW_COLOR = "#B9E8FF", GLOW_WIDTH = 1.4, HIGHLIGHT_COLOR = "#E5F7FF", HIGHLIGHT_WIDTH = 0.58;
   async function csv(url) { const r=await fetch(url,{cache:"force-cache"}); if(!r.ok)throw Error("CONSTELLATION DATA HTTP "+r.status); return r.text(); }
   function parseStars(text) {
     const map=new Map();
@@ -25,7 +25,7 @@
     if(stars.size<100||segments.length<100)throw Error("CONSTELLATIONS: source data failed validation");
     const overlays=new Map();
     for(const [name,a,b] of segments){
-      let e=overlays.get(name);if(!e){e={name,obj:window.A.graphicOverlay({color:COLOR,lineWidth:WIDTH}),glow:window.A.graphicOverlay({color:GLOW_COLOR,lineWidth:GLOW_WIDTH,opacity:0.38}),highlight:window.A.graphicOverlay({color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}),segments:0,starIds:new Set(),points:[],segmentPairs:[]};aladin.addOverlay(e.obj);aladin.addOverlay(e.glow);aladin.addOverlay(e.highlight);overlays.set(name,e);}
+      let e=overlays.get(name);if(!e){e={name,obj:window.A.graphicOverlay({color:COLOR,lineWidth:WIDTH}),glow:window.A.graphicOverlay({color:GLOW_COLOR,lineWidth:GLOW_WIDTH,opacity:0.19}),highlight:window.A.graphicOverlay({color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}),segments:0,starIds:new Set(),points:[],segmentPairs:[]};aladin.addOverlay(e.obj);aladin.addOverlay(e.glow);aladin.addOverlay(e.highlight);overlays.set(name,e);}
       const p1=stars.get(a),p2=stars.get(b);
       for(const id of [a,b]){const p=stars.get(id);if(p&&!e.starIds.has(id)){e.starIds.add(id);e.points.push(p);}}
       // Fornax and Camelopardalis are rebuilt below from verified IAU chart chains.
@@ -41,7 +41,7 @@
     // The line-source CSV omits principal stars not used by its asterism segments.
     let fornax=[...overlays.values()].find(e=>["FOR","FORNAX"].includes(canon(e.name)));
     if(!fornax){
-      fornax={name:"For",obj:window.A.graphicOverlay({color:COLOR,lineWidth:WIDTH}),glow:window.A.graphicOverlay({color:GLOW_COLOR,lineWidth:GLOW_WIDTH}),highlight:window.A.graphicOverlay({color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}),segments:0,starIds:new Set(),points:[],segmentPairs:[]};
+      fornax={name:"For",obj:window.A.graphicOverlay({color:COLOR,lineWidth:WIDTH}),glow:window.A.graphicOverlay({color:GLOW_COLOR,lineWidth:GLOW_WIDTH,opacity:0.5}),highlight:window.A.graphicOverlay({color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}),segments:0,starIds:new Set(),points:[],segmentPairs:[]};
       aladin.addOverlay(fornax.obj);aladin.addOverlay(fornax.glow);aladin.addOverlay(fornax.highlight);overlays.set(fornax.name,fornax);
     }
     const fornaxPrincipalStars=[
@@ -59,7 +59,7 @@
     fornax.segments=2;
     for(const pair of fornax.segmentPairs){
       fornax.obj.add(window.A.polyline(pair,{color:COLOR,lineWidth:WIDTH}));
-      fornax.glow.add(window.A.polyline(pair,{color:GLOW_COLOR,lineWidth:GLOW_WIDTH,opacity:0.92}));fornax.highlight.add(window.A.polyline(pair,{color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}));
+      fornax.glow.add(window.A.polyline(pair,{color:GLOW_COLOR,lineWidth:GLOW_WIDTH,opacity:0.46}));fornax.highlight.add(window.A.polyline(pair,{color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}));
     }
     console.info("GV CONSTELLATION: Fornax V registered",{stars:fornaxPrincipalStars.map(s=>s.name),edges:2,closed:false});
 
