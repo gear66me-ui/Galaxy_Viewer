@@ -45,13 +45,10 @@ jobs:
           assert match,"JavaScript extraction failed"
           js=match.group(1)
           assert "const GV_MANUAL_ZOOM_TARGET_HZ=90;" in js
-          assert "const zoomOutFactor=zoomCommand<0?0.5:1;" in js
-          assert "Math.exp(-zoomCommand*.018*zoomOutFactor*(dt/(1000/60)))" in js
+          assert "Math.exp(-zoomCommand*.018*(dt/(1000/60)))" in js
+          assert "zoomOutFactor" not in js
           manual=js[js.index("if(gvManualZoomActive){"):js.index("}else{",js.index("if(gvManualZoomActive){"))]
-          assert "zoomOutFactor=zoomCommand<0?0.5:1" in manual
-          assert "zoomCommand*.018*zoomOutFactor" in manual
-          nonmanual=js[js.index("}else{",js.index("if(gvManualZoomActive){")):js.index("}",js.index("}else{",js.index("if(gvManualZoomActive){"))+6)]
-          assert "zoomOutFactor" not in nonmanual
+          assert "Math.exp(-zoomCommand*.018*(dt/(1000/60)))" in manual
           assert "requestAnimationFrame(zoomStep)" in js
           assert "GV BLD 0195 MANUAL ZOOM FRAME DIAGNOSTICS" in js
           assert "slowFramesOverTarget1_5x" in js
@@ -61,7 +58,7 @@ jobs:
           assert "GV_NAV_HIPS_FETCH_SUSPENDED=true" not in js[js.index("function setZoomCommandFromY(clientY)"):js.index("function releaseZoom()")]
           pathlib.Path("/tmp/gv-0195.js").write_text(js)
           subprocess.run(["node","--check","/tmp/gv-0195.js"],check=True)
-          print("BLD 0195 PASS: manual slider zoom-out is scaled to 50%; zoom-in, slider range, RAF cadence, diagnostics, and HiPS debounce are preserved.")
+          print("BLD 0195 PASS: original manual zoom speed restored; 90 Hz elapsed-time scaling, slider range, diagnostics, and HiPS debounce are preserved.")
           PY
 
       - name: Configure GitHub Pages
