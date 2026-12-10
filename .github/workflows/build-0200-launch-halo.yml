@@ -48,10 +48,10 @@ jobs:
           if build=="0201":
               assert "0 0 58px rgba(0,65,255,.88)" in source, "BLD 0201 blue neon underglow missing"
               assert "0 0 42px rgba(0,55,235,.82)" in source, "BLD 0201 reticle-matched blue halo missing"
-          elif build=="0203":
-              assert "0 0 29px rgba(0,65,255,.44)" in source, "BLD 0203 reduced blue banner underglow missing"
-              assert "rawCommand<0?Math.max(rawCommand,-0.32):rawCommand" in js, "BLD 0203 zoom-OUT-only hard stop missing"
-              assert "rawCommand>0?Math.min(rawCommand,0.32):rawCommand" not in js, "BLD 0203 must not clamp zoom-IN"
+          elif build=="0204":
+              assert "0 0 29px rgba(0,65,255,.44)" in source, "BLD 0204 reduced blue banner underglow missing"
+              assert "rawCommand<0?Math.max(rawCommand,-0.66):rawCommand" in js, "BLD 0204 66% zoom-OUT limit missing"
+              assert "rawCommand>0?Math.min(rawCommand" not in js, "BLD 0204 must not clamp zoom-IN"
           elif build=="0200":
               assert 'window.fetch=async function(input,init)' in js
               assert 'abortActiveTileFetches()' in js
