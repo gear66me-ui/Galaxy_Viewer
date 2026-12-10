@@ -6,5 +6,6 @@
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
     "viewer/RC-V1.0.0.9-BLD-0200.py"
-  ]
+  ],
+  "buildLabel": "BLD 0200 — centered launch-artwork blue halo"
 }
