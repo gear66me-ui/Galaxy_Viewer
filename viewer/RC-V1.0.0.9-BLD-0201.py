@@ -2179,8 +2179,9 @@ Object.assign(gvConstellationCenterLabel.style,{
     alignItems:'center',justifyContent:'center',flexDirection:'column',gap:'2px',
     lineHeight:'1.2',color:'#FFFFFF',font:'400 12.6px/1.2 "GV Space Age",sans-serif',letterSpacing:'.7px',
     background:'transparent',border:'0',boxShadow:'none',
-    textShadow:'0 0 1px rgba(255,255,255,1),0 0 3px rgba(255,255,255,1),0 0 5px rgba(0,91,255,1),0 0 9px rgba(0,83,255,1),0 0 16px rgba(0,72,255,.98),0 0 25px rgba(0,58,255,.92)',
-    filter:'drop-shadow(0 0 2px rgba(255,255,255,.98)) drop-shadow(0 0 5px rgba(0,91,255,1)) drop-shadow(0 0 10px rgba(0,80,255,1)) drop-shadow(0 0 18px rgba(0,62,255,.92))',
+    isolation:'isolate',
+    textShadow:'0 0 1px #FFFFFF,0 0 3px #FFFFFF,0 0 5px #FFFFFF,0 0 8px #087BFF,0 0 14px #005BFF,0 0 24px #0055FF,0 0 38px rgba(0,82,255,.98),0 0 58px rgba(0,65,255,.88)',
+    filter:'drop-shadow(0 0 2px rgba(255,255,255,1)) drop-shadow(0 0 6px rgba(0,112,255,1)) drop-shadow(0 0 13px rgba(0,88,255,1)) drop-shadow(0 0 25px rgba(0,70,255,.98)) drop-shadow(0 0 42px rgba(0,55,235,.82))',
     pointerEvents:'none',userSelect:'none'
 });
 document.body.appendChild(gvConstellationCenterLabel);
