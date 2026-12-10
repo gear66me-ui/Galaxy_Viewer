@@ -614,10 +614,12 @@ window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;
         try{
             const observer=new PerformanceObserver(list=>{
                 for(const entry of list.getEntries()){
-                    if(state.isTileURL(entry.name)&&suspended()){
+                    const windowEnd=suspended()?performance.now():state.lastResumeAt;
+                    const overlapsSuspension=state.suspendStartedAt>0&&entry.startTime<=windowEnd&&(entry.startTime+entry.duration)>=state.suspendStartedAt;
+                    if(state.isTileURL(entry.name)&&overlapsSuspension){
                         state.leakedResources++;
                         state.bytesWhileSuspended+=Number(entry.transferSize||0);
-                        state.lastBlocked={transport:'resource-arrived-during-suspension',url:entry.name,at:performance.now(),transferSize:entry.transferSize||0};
+                        state.lastBlocked={transport:'resource-overlapped-suspension',url:entry.name,startedAt:entry.startTime,duration:entry.duration,transferSize:entry.transferSize||0};
                         console.error('GV BLD 0196 HIPS BARRIER LEAK',state.lastBlocked);
                     }
                 }
