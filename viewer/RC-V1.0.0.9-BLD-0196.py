@@ -473,14 +473,16 @@ window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;
             // only after the suspension state has been rechecked.
         }
         if(!state.isTileURL(url))return nativeFetch(input,init);
-        const entry={input,init,url,controller:null,abortForSuspend:false,externalSignal:init?.signal||input?.signal||null};
+        const entry={input,init,url,controller:null,abortForSuspend:false,wasHeld:suspended(),externalSignal:init?.signal||input?.signal||null};
         state.pendingFetch.add(entry);
-        state.blocked++;state.heldFetch++;
-        state.lastBlocked={transport:'fetch-held',url,at:performance.now()};
+        if(entry.wasHeld){state.blocked++;state.heldFetch++;state.lastBlocked={transport:'fetch-held',url,at:performance.now()}}
         try{
             while(true){
                 await waitForResume();
-                if(suspended())continue;
+                if(suspended()){
+                    if(!entry.wasHeld){entry.wasHeld=true;state.blocked++;state.heldFetch++;state.lastBlocked={transport:'fetch-held-at-barrier-close',url,at:performance.now()}}
+                    continue;
+                }
                 const controller=new AbortController();
                 entry.controller=controller;entry.abortForSuspend=false;
                 const external=entry.externalSignal;
@@ -490,13 +492,14 @@ window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;
                 state.pendingFetch.delete(entry);state.inFlight.add(entry);
                 try{
                     const response=await nativeFetch(input,{...(init||{}),signal:controller.signal});
-                    if(suspended()){
-                        // Do not allow a completed tile response to proceed to
-                        // WASM decoding if the barrier closed before resolution.
-                        throw Object.assign(abortError(),{gvSuspensionAbort:true});
-                    }
+                    // fetch() resolves at response headers, not at end of transfer.
+                    // Consume the tile body here so the abort controller remains
+                    // live until every network byte has arrived. Rebuild a fresh
+                    // Response for Aladin/WASM only after the barrier stays open.
+                    const bytes=await response.arrayBuffer();
+                    if(suspended())throw Object.assign(abortError(),{gvSuspensionAbort:true});
                     state.resumedFetch++;
-                    return response;
+                    return new Response(bytes,{status:response.status,statusText:response.statusText,headers:response.headers});
                 }catch(error){
                     if(entry.abortForSuspend||error?.gvSuspensionAbort){
                         state.abortedFetch++;state.blocked++;state.lastBlocked={transport:'fetch-aborted-in-flight',url,at:performance.now()};
