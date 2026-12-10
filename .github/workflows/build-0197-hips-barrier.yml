@@ -5,9 +5,6 @@ on:
     branches: [release]
     paths:
       - 'viewer/RC-V1.0.0.9-BLD-0197.py'
-      - 'viewer/gv-current-viewer.json'
-      - 'release-manifest.json'
-      - '.github/workflows/build-0197-hips-barrier.yml'
   workflow_dispatch:
 
 permissions:
