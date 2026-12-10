@@ -432,7 +432,7 @@ window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;
     if(window.__GV_TRAVEL_HIPS_FETCH_GATE__)return;
     // Aladin Lite 3.8.2 raster tiles use fetch(Request(...)) from its WASM bridge.
     // Match canonical HiPS tile paths independently of file extension/query string.
-    const tilePath=/(?:^|\\/)Norder\\d+\\/Dir\\d+\\/Npix\\d+(?:\\.[a-z0-9]+)?(?:[?#]|$)/i;
+    const tilePath=/(?:^|\/)Norder\d+\/Dir\d+\/Npix\d+(?:\.[a-z0-9]+)?(?:[?#]|$)/i;
     const state=window.__GV_TRAVEL_HIPS_FETCH_GATE__={
         version:"0196",blocked:0,heldFetch:0,abortedFetch:0,resumedFetch:0,
         queuedXHR:0,queuedImages:0,abortedXHR:0,leakedResources:0,
