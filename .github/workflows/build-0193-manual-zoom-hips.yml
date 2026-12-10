@@ -41,7 +41,8 @@ jobs:
           assert pointer["viewer"] == "RC-V1.0.0.9-BLD-0193.py"
           assert manifest["build"] == "0193"
           assert manifest["runtime"] == ["viewer/RC-V1.0.0.9-BLD-0193.py"]
-          source = pathlib.Path(pointer["viewer"]).read_text()
+          runtime_path = pathlib.Path("viewer") / pathlib.Path(pointer["viewer"]).name
+          source = runtime_path.read_text()
           compile(source, pointer["viewer"], "exec")
           match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
           assert match, "BLD 0193 JavaScript extraction failed"
