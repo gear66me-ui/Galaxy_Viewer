@@ -8,9 +8,9 @@ import json
 VIEWER_VERSION = "RC-V1.0.0.9"
 # BUILD 0142 — demand-driven constellation and reticle polling. BUILD 0031 THREE-ROW HUD TRIP PLANNER: minimal transient caches and hidden-page polling suspension; preserve 0027 zoom behavior.
 # BUILD 0167 — preserve AVM image orientation through the HD WCS and Aladin camera handoff.
-BUILD_NUMBER = "0202"
-# BLD 0202 trigger: run the single validated blue-glow / zoom-stop build.
-# BLD 0202 workflow trigger — validate neon banner runtime.
+BUILD_NUMBER = "0203"
+# BLD 0203 trigger: run the single validated blue-glow / zoom-stop build.
+# BLD 0203 workflow trigger — validate neon banner runtime.
 # Build 0022: canonical emission age computed from redshift with one flat-LCDM cosmic-age equation for every galaxy.
 # BUILD 0013 — live Earth-distance match constrained to current field of view
 # ROLLUP 1.0.0.3 / BUILD 0003 — Galaxy Search result simplification
@@ -92,8 +92,8 @@ display(Javascript(r"""
 (async()=>{
 'use strict';
 const VERSION='RC-V1.0.0.9';
-const GV200001_BUILD='0202'
-const GV_RUNTIME='0202';
+const GV200001_BUILD='0203'
+const GV_RUNTIME='0203';
 const fresh=url=>`${url}${url.includes('?')?'&':'?'}v=GV200001-${GV200001_BUILD}-RELEASE-1.0.0.9-BUILD-${GV200001_BUILD}`;
 const requestPortraitLock=()=>{try{const lock=screen?.orientation?.lock;if(typeof lock==='function')Promise.resolve(lock.call(screen.orientation,'portrait-primary')).catch(()=>{})}catch(_){}};
 requestPortraitLock();
@@ -453,7 +453,7 @@ window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;
     let fetchSuspended=!!window.GV_NAV_HIPS_FETCH_SUSPENDED;
     let zoomSuspended=!!window.GV_NAV_HIPS_ZOOM_SUSPENDED;
     const suspended=()=>fetchSuspended||zoomSuspended;
-    const abortError=()=>new DOMException('HiPS tile request held by Galaxy Viewer BLD 0202','AbortError');
+    const abortError=()=>new DOMException('HiPS tile request held by Galaxy Viewer BLD 0203','AbortError');
     const getURL=input=>{try{return typeof input==='string'?input:(input?.url||String(input||''))}catch(_){return ''}};
     let resumeWaiters=[];
     function waitForResume(){
@@ -467,7 +467,7 @@ window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;
     }
     // Queue every new tile fetch. If suspension begins mid-transfer, abort it
     // and transparently retry the same Request after the barrier opens.
-    // BLD 0202: zero-touch native pass-through while the barrier is open.
+    // BLD 0203: zero-touch native pass-through while the barrier is open.
     // Only tile requests made during an active suspension are queued. Never
     // buffer/rebuild normal tile responses: avoid copies and async work on
     // every first-load tile and keep the render path as close to native as possible.
@@ -550,20 +550,20 @@ window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;
             if(entry.xhr.__gvHiPSQueued!==entry)return;
             entry.xhr.__gvHiPSQueued=null;
             try{nativeXhrOpen.apply(entry.xhr,entry.xhr.__gvHiPSOriginalOpenArgs);entry.xhr.__gvHiPSFakeTile=false;nativeXhrSend.apply(entry.xhr,entry.args)}
-            catch(error){console.warn('GV BLD 0202 queued XHR replay failed',error)}
+            catch(error){console.warn('GV BLD 0203 queued XHR replay failed',error)}
         });
         images.forEach(([img,pending])=>{
             if(state.pendingImages.get(img)!==pending)return;
             state.pendingImages.delete(img);
-            try{pending.descriptor.set.call(img,pending.value)}catch(error){console.warn('GV BLD 0202 queued image replay failed',error)}
+            try{pending.descriptor.set.call(img,pending.value)}catch(error){console.warn('GV BLD 0203 queued image replay failed',error)}
         });
         state.lastResumeAt=performance.now();
-        console.info('GV BLD 0202 HIPS BARRIER OPEN',{pendingFetch:state.pendingFetch.size,queuedXHR:xhrs.length,queuedImages:images.length,abortedFetch:state.abortedFetch,blocked:state.blocked,leakedResources:state.leakedResources});
+        console.info('GV BLD 0203 HIPS BARRIER OPEN',{pendingFetch:state.pendingFetch.size,queuedXHR:xhrs.length,queuedImages:images.length,abortedFetch:state.abortedFetch,blocked:state.blocked,leakedResources:state.leakedResources});
     }
     function installFlag(name,initial,onChange){
         let value=!!initial;
         try{Object.defineProperty(window,name,{configurable:true,enumerable:true,get(){return value},set(next){const normalized=!!next;if(normalized===value)return;value=normalized;onChange(normalized)}})}
-        catch(error){console.error('GV BLD 0202 cannot guard '+name,error)}
+        catch(error){console.error('GV BLD 0203 cannot guard '+name,error)}
     }
     const changed=next=>{
         if(next){state.suspendStartedAt=performance.now();abortActiveTileFetches();return}
@@ -590,12 +590,12 @@ window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;
                         state.leakedResources++;
                         state.bytesWhileSuspended+=Number(entry.transferSize||0);
                         state.lastBlocked={transport:'resource-overlapped-suspension',url:entry.name,startedAt:entry.startTime,duration:entry.duration,transferSize:entry.transferSize||0};
-                        console.error('GV BLD 0202 HIPS BARRIER LEAK',state.lastBlocked);
+                        console.error('GV BLD 0203 HIPS BARRIER LEAK',state.lastBlocked);
                     }
                 }
             });
             observer.observe({type:'resource',buffered:true});state.resourceObserver=observer;
-        }catch(error){console.warn('GV BLD 0202 resource observer unavailable',error)}
+        }catch(error){console.warn('GV BLD 0203 resource observer unavailable',error)}
     }
 })();;;
 const updateDirectionalReticle=()=>{
@@ -2910,8 +2910,8 @@ function gvResumeHiPSAfterManualZoom(){
 }
 function gvSetZoomCommand(command){
     const rawCommand=Math.max(-1,Math.min(1,Number(command)||0));
-    // BLD 0202: hard stop zoom-out at 66% of the slider's full vertical travel (command +0.32); zoom-in remains unrestricted.
-    const requested=rawCommand>0?Math.min(rawCommand,0.32):rawCommand;
+    // BLD 0203: cap zoom-OUT only. Negative commands increase FOV (zoom out); positive commands decrease FOV (zoom in).
+    const requested=rawCommand<0?Math.max(rawCommand,-0.32):rawCommand;
     // BUILD 0030: zoom-out is 30% gentler; preserve the full zoom-in range.
     zoomCommand=requested;
     zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+((zoomCommand+1)/2)*zoomControl.rail.offsetHeight}px`;
@@ -2939,7 +2939,7 @@ function zoomStep(now=performance.now()){
                     aladin.setFov(a.target);const done=a.resolve;gvAutoZoom=null;gvSetZoomCommand(0);gvZoomInteractionActive=false;gvScheduleEarthDistanceAfterZoom();done(true);return;
                 }
             }
-            // BLD 0202: manual slider uses elapsed-time scaling, targeting consistent 60-Hz-equivalent zoom speed while rendering at the device's RAF cadence (90 Hz on supported A16 settings).
+            // BLD 0203: manual slider uses elapsed-time scaling, targeting consistent 60-Hz-equivalent zoom speed while rendering at the device's RAF cadence (90 Hz on supported A16 settings).
             if(gvManualZoomActive){
                 const nominalFrameMs=1000/GV_MANUAL_ZOOM_TARGET_HZ;
                 const dt=gvManualZoomLastFrame?Math.max(0,Math.min(100,now-gvManualZoomLastFrame)):nominalFrameMs;
@@ -3023,7 +3023,7 @@ function setZoomCommandFromY(clientY){
 function releaseZoom(){
     if(gvManualZoomActive){
         const stats=gvManualZoomFrameStats;
-        console.info('GV BLD 0202 MANUAL ZOOM FRAME DIAGNOSTICS',{
+        console.info('GV BLD 0203 MANUAL ZOOM FRAME DIAGNOSTICS',{
             targetHz:GV_MANUAL_ZOOM_TARGET_HZ,
             frames:stats.count,
             averageFrameMs:stats.count?stats.totalMs/stats.count:0,
