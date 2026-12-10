@@ -6,9 +6,6 @@ on:
     paths:
       - 'viewer/RC-V1.0.0.9-BLD-0195.py'
       - 'viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js'
-      - 'viewer/gv-current-viewer.json'
-      - 'release-manifest.json'
-      - '.github/workflows/build-0195-manual-zoom-out.yml'
   workflow_dispatch:
 
 permissions:
