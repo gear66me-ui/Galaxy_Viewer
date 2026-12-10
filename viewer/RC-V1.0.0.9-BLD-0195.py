@@ -2909,8 +2909,7 @@ function zoomStep(now=performance.now()){
                 gvManualZoomFrameStats.totalMs+=dt;
                 gvManualZoomFrameStats.maxMs=Math.max(gvManualZoomFrameStats.maxMs,dt);
                 if(dt>nominalFrameMs*1.5)gvManualZoomFrameStats.slowFrames++;
-                const zoomOutFactor=zoomCommand<0?0.5:1;
-                aladin.setFov(Math.max(.0001,Math.min(360,current*Math.exp(-zoomCommand*.018*zoomOutFactor*(dt/(1000/60))))));
+                aladin.setFov(Math.max(.0001,Math.min(360,current*Math.exp(-zoomCommand*.018*(dt/(1000/60))))));
             }else{
                 aladin.setFov(Math.max(.0001,Math.min(360,current*Math.exp(-zoomCommand*.018))));
             }
