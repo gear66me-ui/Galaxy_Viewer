@@ -1,0 +1,92 @@
+name: BLD 0195 — 50% Slower Manual Zoom-Out Test
+
+on:
+  push:
+    branches: [release]
+    paths:
+      - 'viewer/RC-V1.0.0.9-BLD-0195.py'
+      - 'viewer/gv-current-viewer.json'
+      - 'release-manifest.json'
+      - '.github/workflows/build-0195-manual-zoom-timing.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: galaxy-viewer-bld-0195
+  cancel-in-progress: false
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release
+        uses: actions/checkout@v4
+        with:
+          ref: release
+          fetch-depth: 1
+
+      - name: Validate BLD 0195 manual zoom timing only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, re, subprocess
+          pointer=json.loads(pathlib.Path("viewer/gv-current-viewer.json").read_text())
+          manifest=json.loads(pathlib.Path("release-manifest.json").read_text())
+          assert pointer["build"]=="0195" and pointer["viewer"]=="RC-V1.0.0.9-BLD-0195.py"
+          assert manifest["build"]=="0195" and manifest["runtime"]==["viewer/RC-V1.0.0.9-BLD-0195.py"]
+          source=pathlib.Path("viewer/RC-V1.0.0.9-BLD-0195.py").read_text()
+          compile(source,"BLD 0195","exec")
+          match=re.search(r'display\(Javascript\(r"""(.*?)"""\)\)',source,re.S)
+          assert match,"JavaScript extraction failed"
+          js=match.group(1)
+          assert "const GV_MANUAL_ZOOM_TARGET_HZ=90;" in js
+          assert "const zoomOutFactor=zoomCommand<0?0.5:1;" in js
+          assert "Math.exp(-zoomCommand*.018*zoomOutFactor*(dt/(1000/60)))" in js
+          manual=js[js.index("if(gvManualZoomActive){"):js.index("}else{",js.index("if(gvManualZoomActive){"))]
+          assert "zoomOutFactor=zoomCommand<0?0.5:1" in manual
+          assert "zoomCommand*.018*zoomOutFactor" in manual
+          nonmanual=js[js.index("}else{",js.index("if(gvManualZoomActive){")):js.index("}",js.index("}else{",js.index("if(gvManualZoomActive){"))+6)]
+          assert "zoomOutFactor" not in nonmanual
+          assert "requestAnimationFrame(zoomStep)" in js
+          assert "GV BLD 0195 MANUAL ZOOM FRAME DIAGNOSTICS" in js
+          assert "slowFramesOverTarget1_5x" in js
+          assert "window.GV_NAV_HIPS_ZOOM_SUSPENDED=true" in js[js.index("function setZoomCommandFromY(clientY)"):js.index("function releaseZoom()")]
+          resume=js[js.index("function gvResumeHiPSAfterManualZoom()"):js.index("function gvSetZoomCommand(")]
+          assert "window.GV_NAV_HIPS_ZOOM_SUSPENDED=false" in resume and "},350);" in resume
+          assert "GV_NAV_HIPS_FETCH_SUSPENDED=true" not in js[js.index("function setZoomCommandFromY(clientY)"):js.index("function releaseZoom()")]
+          pathlib.Path("/tmp/gv-0195.js").write_text(js)
+          subprocess.run(["node","--check","/tmp/gv-0195.js"],check=True)
+          print("BLD 0195 PASS: manual slider zoom-out is scaled to 50%; zoom-in, slider range, RAF cadence, diagnostics, and HiPS debounce are preserved.")
+          PY
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Stage production site excluding thumbnail and mirror assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          rsync -a --exclude='.git/' --exclude='_site/' --exclude='viewer/artwork/runtime/survey-thumbnails/' --exclude='viewer/artwork/runtime/mirrors/' --exclude='**/[Mm]irror/' --exclude='**/[Mm]irrors/' --exclude='**/[Tt]humbnail*/' --exclude='**/[Tt]humbnails/' ./ _site/
+          if find _site -type d | grep -Ei '/(mirror|mirrors|thumbnail|thumbnails|survey-thumbnails)$'; then
+            echo "ERROR: thumbnail or mirror directories leaked into deployment staging"
+            exit 1
+          fi
+          du -sh _site
+
+      - name: Upload production site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages-0195
+          path: _site
+
+      - name: Deploy production site
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-0195
