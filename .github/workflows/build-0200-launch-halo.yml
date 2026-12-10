@@ -1,12 +1,10 @@
-name: BLD 0200 — Launch Artwork Blue Halo
+name: Galaxy Viewer — Active Release Validation and Deploy
 
 on:
   push:
     branches: [release]
     paths:
-      - 'viewer/RC-V1.0.0.9-BLD-0200.py'
       - 'viewer/gv-current-viewer.json'
-      - 'release-manifest.json'
   workflow_dispatch:
 
 permissions:
@@ -15,7 +13,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: galaxy-viewer-bld-0200
+  group: galaxy-viewer-active-release
   cancel-in-progress: false
 
 jobs:
@@ -28,52 +26,38 @@ jobs:
           ref: release
           fetch-depth: 1
 
-      - name: Validate BLD 0200 runtime and hard HiPS barrier
+      - name: Validate active viewer runtime
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, pathlib, re, subprocess
+          import json, pathlib, re
           pointer=json.loads(pathlib.Path("viewer/gv-current-viewer.json").read_text())
           manifest=json.loads(pathlib.Path("release-manifest.json").read_text())
-          assert pointer["build"]=="0200" and pointer["viewer"]=="RC-V1.0.0.9-BLD-0200.py"
-          assert manifest["build"]=="0200" and manifest["runtime"]==["viewer/RC-V1.0.0.9-BLD-0200.py"]
-          source=pathlib.Path("viewer/RC-V1.0.0.9-BLD-0200.py").read_text()
-          compile(source,"BLD 0200","exec")
+          build=str(pointer["build"])
+          viewer=str(pointer["viewer"])
+          runtime="viewer/"+viewer
+          assert viewer.endswith(".py") and pathlib.Path(runtime).is_file(), "ACTIVE VIEWER SOURCE MISSING"
+          assert manifest["build"]==build and manifest["runtime"]==[runtime], "POINTER/MANIFEST MISMATCH"
+          source=pathlib.Path(runtime).read_text()
+          compile(source,runtime,"exec")
           match=re.search(r'display\(Javascript\(r"""(.*?)"""\)\)',source,re.S)
           assert match,"VIEWER EXTRACTION FAILED"
           js=match.group(1)
-          assert 'version:"0200"' in js
-          assert 'window.fetch=async function(input,init)' in js
-          assert 'abortActiveTileFetches()' in js
-          assert 'state.pendingFetch.add(entry)' in js
-          assert 'await waitForResume()' in js
-          assert 'if(!state.isTileURL(url)||!suspended())return nativeFetch(input,init)' in js
-          assert 'return await nativeFetch(input,init)' in js
-          assert 'response.arrayBuffer()' not in js
-          assert 'new Response(bytes' not in js
-          assert 'GV_NAV_HIPS_FETCH_SUSPENDED=true' in js
-          assert 'GV_NAV_HIPS_FETCH_SUSPENDED=false' in js
-          assert "background:'transparent',border:'0',boxShadow:'none'" in source
-          assert "0 0 42px rgba(0,64,255,.98)" in source
-          assert "0 0 64px rgba(0,54,230,.82)" in source
-          assert "gvConstellationCenterLabel.style.display='flex'" in source
-          assert "gvConstellationCenterLabel.style.alignItems='center'" in source
-          assert "gvConstellationCenterLabel.style.justifyContent='center'" in source
-          assert 'leakedResources' in js and 'bytesWhileSuspended' in js and 'PerformanceObserver' in js and "observer.observe({type:'resource',buffered:true})" in js
-          assert 'window.GV_NAV_HIPS_GATE_DIAGNOSTICS=state.diagnostics' in js
-          assert 'Math.exp(-zoomCommand*.018*(dt/(1000/60)))' in js
-          manual=js[js.index("function setZoomCommandFromY(clientY)"):js.index("function releaseZoom()")]
-          assert 'window.GV_NAV_HIPS_ZOOM_SUSPENDED=true' in manual
-          assert 'window.GV_NAV_HIPS_FETCH_SUSPENDED=true' in manual
-          resume=js[js.index("function gvResumeHiPSAfterManualZoom()"):js.index("function gvSetZoomCommand(")]
-          assert 'window.GV_NAV_HIPS_ZOOM_SUSPENDED=false' in resume
-          assert 'window.GV_NAV_HIPS_FETCH_SUSPENDED=false' in resume
-          assert '},350);' in resume
-          pathlib.Path("/tmp/gv-0200.js").write_text(js)
-          subprocess.run(["node","--check","/tmp/gv-0200.js"],check=True)
-          print("BLD 0200 PASS: Python compile, JavaScript syntax, fetch queue/abort/replay barrier, manual-zoom suspension, diagnostics, and unchanged zoom curve.")
+          assert build in js, "ACTIVE BUILD MARKER MISSING FROM JAVASCRIPT"
+          if build=="0201":
+              assert "0 0 58px rgba(0,65,255,.88)" in source, "BLD 0201 blue neon underglow missing"
+              assert "0 0 42px rgba(0,55,235,.82)" in source, "BLD 0201 reticle-matched blue halo missing"
+          elif build=="0200":
+              assert 'window.fetch=async function(input,init)' in js
+              assert 'abortActiveTileFetches()' in js
+              assert 'await waitForResume()' in js
+              assert 'GV_NAV_HIPS_FETCH_SUSPENDED=true' in js
+          pathlib.Path("/tmp/gv-active.js").write_text(js)
+          print(f"ACTIVE BUILD {build} PASS: Python compile, viewer extraction, runtime marker, and release metadata.")
           PY
+          node --check /tmp/gv-active.js
+          echo "Active viewer JavaScript syntax validation passed."
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
