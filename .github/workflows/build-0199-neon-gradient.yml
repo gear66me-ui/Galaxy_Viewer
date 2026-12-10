@@ -1,4 +1,4 @@
-name: BLD 0199 — Hard HiPS Tile Barrier
+name: BLD 0199 — Neon Gradient Release
 
 on:
   push:
@@ -92,11 +92,11 @@ jobs:
       - name: Upload production site
         uses: actions/upload-pages-artifact@v3
         with:
-          name: github-pages-0199
+          name: galaxy-viewer-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: _site
 
       - name: Deploy production site
         id: deployment
         uses: actions/deploy-pages@v4
         with:
-          artifact_name: github-pages-0199
+          artifact_name: galaxy-viewer-pages-${{ github.run_id }}-${{ github.run_attempt }}
