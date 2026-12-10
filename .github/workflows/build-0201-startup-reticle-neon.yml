@@ -1,0 +1,53 @@
+name: BLD 0201 — Startup Reticle Neon Build
+
+on:
+  push:
+    branches:
+      - fix/0201-startup-blue-neon
+    paths:
+      - 'viewer/RC-V1.0.0.9-BLD-0201.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: galaxy-viewer-bld-0201
+  cancel-in-progress: false
+
+jobs:
+  build-0201:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout BLD 0201
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+
+      - name: Validate Python and extracted viewer JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re
+          source_path=pathlib.Path("viewer/RC-V1.0.0.9-BLD-0201.py")
+          source=source_path.read_text()
+          compile(source, str(source_path), "exec")
+          match=re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', source, re.S)
+          assert match, "VIEWER EXTRACTION FAILED"
+          js=match.group(1)
+          assert "0201" in js, "BLD 0201 runtime marker missing"
+          assert "#2874FF" in source or "0,112,255" in source, "Blue neon banner styling missing"
+          pathlib.Path("/tmp/gv-bld-0201.js").write_text(js)
+          print("BLD 0201 Python compile and viewer extraction passed.")
+          PY
+          node --check /tmp/gv-bld-0201.js
+          echo "BLD 0201 JavaScript syntax validation passed."
+
+      - name: Package validated BLD 0201 source
+        uses: actions/upload-artifact@v4
+        with:
+          name: galaxy-viewer-bld-0201
+          path: viewer/RC-V1.0.0.9-BLD-0201.py
+          if-no-files-found: error
