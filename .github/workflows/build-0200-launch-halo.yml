@@ -7,7 +7,7 @@ on:
       - 'viewer/RC-V1.0.0.9-BLD-0200.py'
       - 'viewer/gv-current-viewer.json'
       - 'release-manifest.json'
-      - '.github/workflows/build-0200-neon-gradient.yml'
+      - '.github/workflows/build-0200-launch-halo.yml'
   workflow_dispatch:
 
 permissions:
@@ -55,10 +55,12 @@ jobs:
           assert 'new Response(bytes' not in js
           assert 'GV_NAV_HIPS_FETCH_SUSPENDED=true' in js
           assert 'GV_NAV_HIPS_FETCH_SUSPENDED=false' in js
-          assert "background:'linear-gradient(90deg,#2874FF 0%,#7FDFFF 42%,#E5FBFF 50%,#00CFFF 58%,#2874FF 100%)'" in source
-          assert "WebkitBackgroundClip:'text'" in source and "WebkitTextFillColor:'transparent'" in source
-          assert "0 0 42px rgba(0,64,255,.98)" in source
           assert "background:'transparent',border:'0',boxShadow:'none'" in source
+          assert "0 0 42px rgba(0,64,255,.98)" in source
+          assert "0 0 64px rgba(0,54,230,.82)" in source
+          assert "gvConstellationCenterLabel.style.display='flex'" in source
+          assert "gvConstellationCenterLabel.style.alignItems='center'" in source
+          assert "gvConstellationCenterLabel.style.justifyContent='center'" in source
           assert 'leakedResources' in js and 'bytesWhileSuspended' in js and 'PerformanceObserver' in js and "observer.observe({type:'resource',buffered:true})" in js
           assert 'window.GV_NAV_HIPS_GATE_DIAGNOSTICS=state.diagnostics' in js
           assert 'Math.exp(-zoomCommand*.018*(dt/(1000/60)))' in js
