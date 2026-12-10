@@ -3,24 +3,6 @@ name: Validate and Deploy RC-V1.0.0.9 (pointer-driven release)
 # Build 0158B: validate restored 0150 first-home trip plus 18-second three-phase standard travel.
 
 on:
-  push:
-    branches: [release]
-    paths-ignore:
-      - 'viewer/RC-V1.0.0.9-BLD-0193.py'
-      - 'viewer/RC-V1.0.0.9-BLD-0194.py'
-      - 'viewer/RC-V1.0.0.9-BLD-0195.py'
-      - 'viewer/gv-current-viewer.json'
-      - 'release-manifest.json'
-      - '.github/workflows/build-0193-manual-zoom-hips.yml'
-      - '.github/workflows/build-0194-manual-zoom-timing.yml'
-      - '.github/workflows/build-0195-manual-zoom-out.yml'
-      - 'viewer/RC-V1.0.0.9-BLD-0196.py'
-      - 'viewer/RC-V1.0.0.9-BLD-0197.py'
-      - 'viewer/RC-V1.0.0.9-BLD-0198.py'
-      - 'viewer/RC-V1.0.0.9-BLD-0199.py'
-      - 'viewer/RC-V1.0.0.9-BLD-0200.py'
-      - 'viewer/RC-V1.0.0.9-BLD-0201.py'
-      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
