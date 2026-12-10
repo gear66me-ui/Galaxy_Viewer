@@ -34,7 +34,7 @@ jobs:
           source_path=pathlib.Path("viewer/RC-V1.0.0.9-BLD-0201.py")
           source=source_path.read_text()
           compile(source, str(source_path), "exec")
-          match=re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', source, re.S)
+          match=re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
           assert match, "VIEWER EXTRACTION FAILED"
           js=match.group(1)
           assert "0201" in js, "BLD 0201 runtime marker missing"
