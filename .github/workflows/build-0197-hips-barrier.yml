@@ -49,8 +49,10 @@ jobs:
           assert 'abortActiveTileFetches()' in js
           assert 'state.pendingFetch.add(entry)' in js
           assert 'await waitForResume()' in js
-          assert 'await response.arrayBuffer()' in js
-          assert 'new Response(bytes,{status:response.status,statusText:response.statusText,headers:response.headers})' in js
+          assert 'if(!state.isTileURL(url)||!suspended())return nativeFetch(input,init)' in js
+          assert 'return await nativeFetch(input,init)' in js
+          assert 'response.arrayBuffer()' not in js
+          assert 'new Response(bytes' not in js
           assert 'GV_NAV_HIPS_FETCH_SUSPENDED=true' in js
           assert 'GV_NAV_HIPS_FETCH_SUSPENDED=false' in js
           assert 'leakedResources' in js and 'bytesWhileSuspended' in js and 'PerformanceObserver' in js and "observer.observe({type:'resource',buffered:true})" in js
