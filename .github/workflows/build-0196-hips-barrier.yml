@@ -53,7 +53,7 @@ jobs:
           assert 'new Response(bytes,{status:response.status,statusText:response.statusText,headers:response.headers})' in js
           assert 'GV_NAV_HIPS_FETCH_SUSPENDED=true' in js
           assert 'GV_NAV_HIPS_FETCH_SUSPENDED=false' in js
-          assert 'resource-arrived-during-suspension' in js
+          assert 'leakedResources' in js and 'bytesWhileSuspended' in js and 'resourceTiming' in js
           assert 'window.GV_NAV_HIPS_GATE_DIAGNOSTICS=state.diagnostics' in js
           assert 'Math.exp(-zoomCommand*.018*(dt/(1000/60)))' in js
           manual=js[js.index("function setZoomCommandFromY(clientY)"):js.index("function releaseZoom()")]
