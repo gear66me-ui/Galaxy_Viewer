@@ -7,9 +7,11 @@ on:
     branches: [release]
     paths-ignore:
       - 'viewer/RC-V1.0.0.9-BLD-0193.py'
+      - 'viewer/RC-V1.0.0.9-BLD-0194.py'
       - 'viewer/gv-current-viewer.json'
       - 'release-manifest.json'
       - '.github/workflows/build-0193-manual-zoom-hips.yml'
+      - '.github/workflows/build-0194-manual-zoom-timing.yml'
   workflow_dispatch:
 
 permissions:
