@@ -2175,13 +2175,11 @@ gvConstellationCenterLabel.setAttribute('aria-live','polite');
 Object.assign(gvConstellationCenterLabel.style,{
     position:'fixed',left:'50%',top:'0px',zIndex:'8800',display:'none',width:'max-content',maxWidth:'calc(100vw - 32px)',boxSizing:'border-box',
     transform:'translateX(-50%)',textAlign:'center',whiteSpace:'normal',overflowWrap:'normal',wordBreak:'normal',textWrap:'balance',
-    minHeight:'42px',padding:'8px 16px 9px',borderRadius:'18px',
+    minHeight:'0',padding:'0',borderRadius:'0',
     alignItems:'center',justifyContent:'center',flexDirection:'column',gap:'2px',
-    lineHeight:'1.16',color:'#F0FCFF',font:'400 12.6px/1.16 "GV Space Age",sans-serif',letterSpacing:'.7px',
-    background:'linear-gradient(180deg,rgba(7,34,82,.88) 0%,rgba(3,14,43,.94) 100%)',
-    border:'1px solid rgba(111,218,255,.9)',
-    boxShadow:'inset 0 1px 2px rgba(235,251,255,.62),inset 0 -3px 8px rgba(0,0,0,.48),0 0 3px rgba(235,251,255,.95),0 0 9px rgba(0,207,255,.95),0 0 20px rgba(0,137,255,.82),0 0 34px rgba(40,116,255,.48)',
-    textShadow:'0 0 2px rgba(255,255,255,1),0 0 5px rgba(235,251,255,.98),0 0 10px rgba(0,207,255,.96),0 0 18px rgba(40,116,255,.92),0 0 28px rgba(40,116,255,.65)',
+    lineHeight:'1.2',color:'#FFFFFF',font:'400 12.6px/1.2 "GV Space Age",sans-serif',letterSpacing:'.7px',
+    background:'transparent',border:'0',boxShadow:'none',
+    textShadow:'0 0 3px rgba(255,255,255,1),0 0 7px rgba(255,255,255,.98),0 0 14px rgba(0,96,255,1),0 0 25px rgba(0,82,255,1),0 0 42px rgba(0,64,255,.98),0 0 64px rgba(0,54,230,.82)',
     pointerEvents:'none',userSelect:'none'
 });
 document.body.appendChild(gvConstellationCenterLabel);
@@ -2338,6 +2336,8 @@ function gvSyncSurveySelectButton(){
     gvConstellationCenterLabel.style.transform='translateX(-50%)';
     gvConstellationCenterLabel.style.textAlign='center';
     gvConstellationCenterLabel.style.display='flex';
+    gvConstellationCenterLabel.style.alignItems='center';
+    gvConstellationCenterLabel.style.justifyContent='center';
     gvSyncConstellationCenterLabel();
     gvSurveySelectGroup.style.width=groupWidth+'px';
     document.documentElement.style.setProperty('--gv-survey-control-width',groupWidth+'px');
