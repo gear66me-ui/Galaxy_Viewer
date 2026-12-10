@@ -1,11 +1,11 @@
 {
-  "release": "RC-V1.0.1.1",
+  "release": "RC-V1.0.1.2",
   "sourceBranch": "release",
-  "sourceCommit": "cf63d3cfee81883ae011672b02cc5264f7a31d23",
-  "build": "0201",
+  "sourceCommit": "4fdcc9fb20058b485be56a5a016829ba7c73040a",
+  "build": "0202",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0201.py"
+    "viewer/RC-V1.0.0.9-BLD-0202.py"
   ],
-  "buildLabel": "BLD 0201 — startup reticle-matched blue neon constellation banner"
+  "buildLabel": "BLD 0202 — reduced blue banner underglow and 66% zoom-out hard stop"
 }
