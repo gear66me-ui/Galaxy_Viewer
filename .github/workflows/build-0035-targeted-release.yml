@@ -12,8 +12,15 @@ on:
       - 'viewer/gv-current-viewer.json'
       - 'release-manifest.json'
       - '.github/workflows/build-0193-manual-zoom-hips.yml'
-      - '.github/workflows/build-0194-manual-zoom-timing.yml
-      - '.github/workflows/build-0195-manual-zoom-out.yml''
+      - '.github/workflows/build-0194-manual-zoom-timing.yml'
+      - '.github/workflows/build-0195-manual-zoom-out.yml'
+      - 'viewer/RC-V1.0.0.9-BLD-0196.py'
+      - 'viewer/RC-V1.0.0.9-BLD-0197.py'
+      - 'viewer/RC-V1.0.0.9-BLD-0198.py'
+      - 'viewer/RC-V1.0.0.9-BLD-0199.py'
+      - 'viewer/RC-V1.0.0.9-BLD-0200.py'
+      - 'viewer/RC-V1.0.0.9-BLD-0201.py'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
