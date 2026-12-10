@@ -1,11 +1,11 @@
 {
-  "release": "RC-V1.0.1.0",
+  "release": "RC-V1.0.1.1",
   "sourceBranch": "release",
-  "sourceCommit": "d3b5d100ad494f9c7b2599ee74a7216334a03cdd",
-  "build": "0200",
+  "sourceCommit": "cf63d3cfee81883ae011672b02cc5264f7a31d23",
+  "build": "0201",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0200.py"
+    "viewer/RC-V1.0.0.9-BLD-0201.py"
   ],
-  "buildLabel": "BLD 0200 — centered launch-artwork blue halo"
+  "buildLabel": "BLD 0201 — startup reticle-matched blue neon constellation banner"
 }
