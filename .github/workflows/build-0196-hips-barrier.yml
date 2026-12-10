@@ -49,6 +49,8 @@ jobs:
           assert 'abortActiveTileFetches()' in js
           assert 'state.pendingFetch.add(entry)' in js
           assert 'await waitForResume()' in js
+          assert 'await response.arrayBuffer()' in js
+          assert 'new Response(bytes,{status:response.status,statusText:response.statusText,headers:response.headers})' in js
           assert 'GV_NAV_HIPS_FETCH_SUSPENDED=true' in js
           assert 'GV_NAV_HIPS_FETCH_SUSPENDED=false' in js
           assert 'resource-arrived-during-suspension' in js
