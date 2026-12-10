@@ -1,11 +1,11 @@
 {
-  "release": "RC-V1.0.1.3",
+  "release": "RC-V1.0.1.4",
   "sourceBranch": "release",
-  "sourceCommit": "4fdcc9fb20058b485be56a5a016829ba7c73040a",
-  "build": "0203",
+  "sourceCommit": "d7ca04878ea37b5615659f7ae8ed7f07ad4be055",
+  "build": "0204",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0203.py"
+    "viewer/RC-V1.0.0.9-BLD-0204.py"
   ],
-  "buildLabel": "BLD 0203 — zoom-out-only hard stop at 32% command; zoom-in unrestricted"
+  "buildLabel": "BLD 0204 — zoom-out capped at 66%; zoom-in unrestricted"
 }
