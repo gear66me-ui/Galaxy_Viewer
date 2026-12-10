@@ -1,10 +1,11 @@
-name: BLD 0195 — 50% Slower Manual Zoom-Out Test
+name: BLD 0195 — Constellation Glow Refinement
 
 on:
   push:
     branches: [release]
     paths:
       - 'viewer/RC-V1.0.0.9-BLD-0195.py'
+      - 'viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js'
       - 'viewer/gv-current-viewer.json'
       - 'release-manifest.json'
       - '.github/workflows/build-0195-manual-zoom-out.yml'
@@ -29,7 +30,7 @@ jobs:
           ref: release
           fetch-depth: 1
 
-      - name: Validate BLD 0195 manual zoom-out speed only
+      - name: Validate BLD 0195 runtime and constellation overlay
         shell: bash
         run: |
           set -euo pipefail
@@ -46,6 +47,10 @@ jobs:
           js=match.group(1)
           assert "const GV_MANUAL_ZOOM_TARGET_HZ=90;" in js
           assert "Math.exp(-zoomCommand*.018*(dt/(1000/60)))" in js
+          overlay=pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js").read_text()
+          assert "GLOW_WIDTH = 1.4" in overlay
+          assert "opacity:0.19" in overlay and "opacity:0.46" in overlay
+          assert "d013f32e26479a4d5f6869cb06e0aa7c291f9141" in source
           assert "zoomOutFactor" not in js
           manual=js[js.index("if(gvManualZoomActive){"):js.index("}else{",js.index("if(gvManualZoomActive){"))]
           assert "Math.exp(-zoomCommand*.018*(dt/(1000/60)))" in manual
