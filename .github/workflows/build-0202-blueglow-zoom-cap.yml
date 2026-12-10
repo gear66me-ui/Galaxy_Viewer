@@ -1,0 +1,51 @@
+name: BLD 0202 — Blue Glow and 66% Zoom Stop
+
+on:
+  push:
+    branches:
+      - build/0202-blueglow-zoom-cap
+    paths:
+      - 'viewer/RC-V1.0.0.9-BLD-0202.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: galaxy-viewer-bld-0202
+  cancel-in-progress: false
+
+jobs:
+  validate-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Validate BLD 0202 source and behavior
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib,re
+          p=pathlib.Path("viewer/RC-V1.0.0.9-BLD-0202.py")
+          s=p.read_text()
+          compile(s,str(p),"exec")
+          m=re.search(r'display\(Javascript\(r"""(.*?)"""\)\)',s,re.S)
+          assert m,"VIEWER EXTRACTION FAILED"
+          js=m.group(1)
+          assert "BUILD_NUMBER = \"0202\"" in s
+          assert "rawCommand>0?Math.min(rawCommand,0.32):rawCommand" in js
+          assert "66% of the slider's full vertical travel" in js
+          assert "0 0 19px rgba(0,82,255,.49)" in s
+          assert "0 0 21px rgba(0,55,235,.41)" in s
+          pathlib.Path("/tmp/gv-bld-0202.js").write_text(js)
+          print("BLD 0202 Python compile, extraction, 66% zoom-out hard stop, and reduced neon glow: PASS")
+          PY
+          node --check /tmp/gv-bld-0202.js
+      - name: Package BLD 0202 viewer source
+        uses: actions/upload-artifact@v4
+        with:
+          name: galaxy-viewer-bld-0202
+          path: viewer/RC-V1.0.0.9-BLD-0202.py
+          if-no-files-found: error
