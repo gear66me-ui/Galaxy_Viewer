@@ -2175,8 +2175,8 @@ gvConstellationCenterLabel.setAttribute('aria-live','polite');
 Object.assign(gvConstellationCenterLabel.style,{
     position:'fixed',left:'50%',top:'0px',zIndex:'8800',display:'none',width:'max-content',maxWidth:'calc(100vw - 32px)',boxSizing:'border-box',
     transform:'translateX(-50%)',textAlign:'center',whiteSpace:'normal',overflowWrap:'normal',wordBreak:'normal',textWrap:'balance',lineHeight:'1.35',
-    color:'#FFE066',font:'400 12.6px/1 "GV Space Age",sans-serif',letterSpacing:'.65px',
-    textShadow:'0 0 4px rgba(255,245,190,.95),0 0 10px rgba(255,224,102,.85)',
+    color:'#2874FF',font:'400 12.6px/1 "GV Space Age",sans-serif',letterSpacing:'.65px',
+    textShadow:'0 0 3px rgba(40,116,255,.98),0 0 7px rgba(40,116,255,.92),0 0 14px rgba(40,116,255,.72),0 0 22px rgba(40,116,255,.42)',
     pointerEvents:'none',userSelect:'none'
 });
 document.body.appendChild(gvConstellationCenterLabel);
