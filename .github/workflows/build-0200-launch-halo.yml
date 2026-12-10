@@ -48,6 +48,9 @@ jobs:
           if build=="0201":
               assert "0 0 58px rgba(0,65,255,.88)" in source, "BLD 0201 blue neon underglow missing"
               assert "0 0 42px rgba(0,55,235,.82)" in source, "BLD 0201 reticle-matched blue halo missing"
+          elif build=="0202":
+              assert "0 0 29px rgba(0,65,255,.44)" in source, "BLD 0202 reduced blue banner underglow missing"
+              assert "Math.min(rawCommand,0.32)" in js, "BLD 0202 66% zoom-out hard stop missing"
           elif build=="0200":
               assert 'window.fetch=async function(input,init)' in js
               assert 'abortActiveTileFetches()' in js
