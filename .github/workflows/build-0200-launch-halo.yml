@@ -7,7 +7,6 @@ on:
       - 'viewer/RC-V1.0.0.9-BLD-0200.py'
       - 'viewer/gv-current-viewer.json'
       - 'release-manifest.json'
-      - '.github/workflows/build-0200-launch-halo.yml'
   workflow_dispatch:
 
 permissions:
