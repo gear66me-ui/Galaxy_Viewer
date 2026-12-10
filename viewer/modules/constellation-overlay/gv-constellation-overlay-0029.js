@@ -1,9 +1,9 @@
-/* Galaxy Viewer constellation overlay module 0017.
+/* Galaxy Viewer constellation overlay module 0030 — Neon Sapphire constellation wires.
  * Fornax uses the verified three-star V; glow layers are made visible after each redraw.
  */
 (() => {
   "use strict";
-  const VERSION = "0029";
+  const VERSION = "0030";
   const LINE_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line.csv";
   const STAR_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line_star.csv";
   const COLOR = "#2874FF", WIDTH = 0.38, GLOW_COLOR = "#2874FF", GLOW_WIDTH = 1.4, HIGHLIGHT_COLOR = "#E5F7FF", HIGHLIGHT_WIDTH = 0.58;
