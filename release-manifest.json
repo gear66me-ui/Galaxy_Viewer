@@ -1,11 +1,11 @@
 {
   "release": "RC-V1.0.1.7",
   "sourceBranch": "release",
-  "sourceCommit": "5e5bdd70a52f9c0d5f1fa90acb835e1848ae8b6c",
-  "build": "0214",
+  "sourceCommit": "c895c13123388bc7add1fd2f40717084d5696baa",
+  "build": "0213",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0214.py"
+    "viewer/RC-V1.0.0.9-BLD-0213.py"
   ],
-  "buildLabel": "BLD 0214 — restore BLD 0178 runtime behavior; apply current constellation-zone and wire-stick colors only; preserve RC-V1.0.0.9 source naming."
+  "buildLabel": "BLD 0213 — active source restored; focus performance investigation on this build."
 }
