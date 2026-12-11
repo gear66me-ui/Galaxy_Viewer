@@ -146,7 +146,7 @@
     const libraEdges = [[6,1],[1,2],[6,2],[2,3],[6,4],[4,5]];
     libra.obj = window.A.graphicOverlay({color:COLOR,lineWidth:WIDTH});
     libra.highlight = null;
-    aladin.addOverlay(libra.obj); aladin.addOverlay(libra.highlight);
+    aladin.addOverlay(libra.obj);
     libra.points = libraStars.map(s=>[s.ra,s.dec]);
     libra.starIds = new Set(libraStars.map(s=>s.id));
     libra.segmentPairs = libraEdges.map(([a,b])=>[libraById.get(a),libraById.get(b)]);
