@@ -1222,7 +1222,7 @@ if(window.GalaxyNavigator?.VERSION!=='013'||typeof window.GalaxyNavigator.mount!
       const ka=coordKey(a),kb=coordKey(b);
       if(ka===kb)return part;
       const key=ka<kb?ka+'|'+kb:kb+'|'+ka;
-      if(seenBoundaryEdges.has(key)){duplicateEdgeCount++;return part;}
+      if(seenBoundaryEdges.has(key)){duplicateEdgeCount++;if(part.length>=2){overlay.add(A.polyline(part,{color:GV_IAU_BOUNDARY_COLOR,lineWidth:GV_IAU_BOUNDARY_WIDTH,opacity:GV_IAU_BOUNDARY_OPACITY}));rendered++;}return [];}
       seenBoundaryEdges.add(key);uniqueEdgeCount++;
       if(part.length&&coordKey(part[part.length-1])===ka)part.push(b);
       else{
