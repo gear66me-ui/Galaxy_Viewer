@@ -6,7 +6,7 @@
   const VERSION = "0023";
   const LINE_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line.csv";
   const STAR_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line_star.csv";
-  const COLOR = "#8EDCFF", WIDTH = 0.5, HIGHLIGHT_COLOR = "#FFE066", HIGHLIGHT_WIDTH = 0.9;
+  const COLOR = "#2874FF", WIDTH = 0.38, HIGHLIGHT_COLOR = "#F2FCFF", HIGHLIGHT_WIDTH = 0.9;
   async function csv(url) { const r=await fetch(url,{cache:"force-cache"}); if(!r.ok)throw Error("CONSTELLATION DATA HTTP "+r.status); return r.text(); }
   function parseStars(text) {
     const map=new Map();
