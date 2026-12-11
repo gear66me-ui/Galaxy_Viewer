@@ -1,4 +1,4 @@
-name: Build Galaxy Viewer Android APK — BLD 0214
+name: Build Galaxy Viewer Android APK — Roll 0177
 
 on:
   push:
@@ -52,9 +52,9 @@ jobs:
         run: |
           set -euo pipefail
           grep -Fq "versionCode 70" android/galaxy-viewer-web-browser/app/build.gradle
-          grep -Fq "versionName 'RC-V1.0.0.9'" android/galaxy-viewer-web-browser/app/build.gradle
-          grep -Fq '"build": "0214"' viewer/gv-current-viewer.json
-          grep -Fq 'BUILD_NUMBER = "0214"' viewer/RC-V1.0.0.9-BLD-0214.py
+          grep -Fq "versionName 'APK 0070'" android/galaxy-viewer-web-browser/app/build.gradle
+          grep -Fq '"build": "0177"' viewer/gv-current-viewer.json
+          grep -Fq 'BUILD_NUMBER = "0177"' viewer/RC-V1.0.0.9-BLD-0177.py
           grep -Fq 'android:appCategory="game"' android/galaxy-viewer-web-browser/app/src/main/AndroidManifest.xml
           grep -Fq 'android:name="android.game_mode_config"' android/galaxy-viewer-web-browser/app/src/main/AndroidManifest.xml
           grep -Fq 'android:supportsPerformanceGameMode="true"' android/galaxy-viewer-web-browser/app/src/main/res/xml/game_mode_config.xml
@@ -66,7 +66,7 @@ jobs:
           grep -Fq 'web.clearCache(true)' android/galaxy-viewer-web-browser/app/src/main/java/com/gear66me/galaxyviewer/webbrowser/MainActivity.java
           grep -Fq 'ROLL 0061: provider identity belongs to openProvider(requestedUrl, icon).' android/galaxy-viewer-web-browser/app/src/main/java/com/gear66me/galaxyviewer/webbrowser/MainActivity.java
           ! grep -Fq 'launchSourceUrl(getIntent())' <(sed -n '/private void fetchPointer()/,/private boolean launchPrewarm/p' android/galaxy-viewer-web-browser/app/src/main/java/com/gear66me/galaxyviewer/webbrowser/MainActivity.java)
-          echo "Galaxy Viewer RC-V1.0.0.9 / BLD 0214 identity, explicit URL priority, and provider no-cache checks passed."
+          echo "Galaxy Viewer APK 0070 identity, explicit URL priority, and provider no-cache checks passed."
 
       - name: Bundle thumbnail lookup index for offline Android UI
         shell: bash
@@ -171,7 +171,7 @@ jobs:
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: Galaxy-Viewer-Android-RC-V1.0.0.9-BLD-0214
+          name: Galaxy-Viewer-Android-APK-0070
           path: android/galaxy-viewer-web-browser/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
