@@ -1,9 +1,9 @@
-/* Galaxy Viewer constellation overlay module 0030 — Static neon ice-blue constellation wires; boundary transitions do not trigger overlay redraws.
+/* Galaxy Viewer constellation overlay module 0031 — Static blue wires with visibility-switched icy-white reticle highlights.
  * Fornax uses the verified three-star V; glow layers are made visible after each redraw.
  */
 (() => {
   "use strict";
-  const VERSION = "0030";
+  const VERSION = "0031";
   const LINE_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line.csv";
   const STAR_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line_star.csv";
   const COLOR = "#2874FF", WIDTH = 0.38, HIGHLIGHT_COLOR = "#F2FCFF";
@@ -127,14 +127,26 @@
       }
     console.info("GV CONSTELLATION: Libra six-star reference pattern registered",{stars:libraStars.map(s=>s.id),edges:libraEdges,segments:libra.segments});
 
-    // Base constellation wires stay blue; only the reticle-selected constellation switches to icy white. No underglow.
-    for(const e of overlays.values()){e.obj.hide();e.glow.hide();e.highlight.hide();}
+    // Keep the blue base wires immutable. Prebuild matching icy-white highlight
+    // geometry once, then switch visibility only; never recolor or rebuild on a zone crossing.
+    for(const e of overlays.values()){
+      e.obj.hide();
+      e.highlight=window.A.graphicOverlay({color:HIGHLIGHT_COLOR,lineWidth:WIDTH});
+      for(const pair of e.segmentPairs)e.highlight.add(window.A.polyline(pair,{color:HIGHLIGHT_COLOR,lineWidth:WIDTH}));
+      aladin.addOverlay(e.highlight);
+      e.highlight.hide();
+    }
     let enabled=false,travelEntry=null,centerEntry=null,travelName=null,centerName=null,travelActive=false;
+    function syncHighlight(entry){
+      if(!entry)return;
+      if(enabled&&(entry===centerEntry||entry===travelEntry))entry.highlight.show();
+      else entry.highlight.hide();
+    }
     function setEnabled(next){
       enabled=!!next;
       for(const e of overlays.values()){
         if(enabled)e.obj.show();else e.obj.hide();
-        e.obj.setColor(e===centerEntry||e===travelEntry?HIGHLIGHT_COLOR:COLOR);
+        syncHighlight(e);
       }
       return enabled;
     }
@@ -171,17 +183,19 @@
     // Reticle and travel highlights are independent channels.
     function setCenterConstellation(name){
       const found=name?findByName(name):null;
-      if(centerEntry&&centerEntry!==found&&centerEntry!==travelEntry)centerEntry.obj.setColor(COLOR);
+      const previous=centerEntry;
       centerEntry=found;centerName=name||null;
-      if(enabled&&centerEntry)centerEntry.obj.setColor(HIGHLIGHT_COLOR);
+      if(previous&&previous!==centerEntry)syncHighlight(previous);
+      if(centerEntry)syncHighlight(centerEntry);
       return !!found;
     }
     function setTravelGlow(name,active){
-      if(travelEntry&&travelEntry!==centerEntry)travelEntry.obj.setColor(COLOR);
-      if(!active||!name){travelEntry=null;travelActive=false;travelName=null;return false;}
+      const previous=travelEntry;
+      if(!active||!name){travelEntry=null;travelActive=false;travelName=null;if(previous)syncHighlight(previous);return false;}
       const found=findByName(name);if(!found)return false;
       travelEntry=found;travelActive=true;travelName=name;
-      if(enabled)travelEntry.obj.setColor(HIGHLIGHT_COLOR);
+      if(previous&&previous!==travelEntry)syncHighlight(previous);
+      syncHighlight(travelEntry);
       return true;
     }
     function setTravelGlowAt(ra,dec,active=true){
