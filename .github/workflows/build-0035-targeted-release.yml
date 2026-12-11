@@ -157,7 +157,7 @@ jobs:
               normalized = replace_once(normalized, 'BUILD_NUMBER = "0216"', 'BUILD_NUMBER = "0178"', "Python build marker")
               normalized = replace_once(normalized, "const GV200001_BUILD='0216'", "const GV200001_BUILD='0178'", "GV200001 build marker")
               normalized = replace_once(normalized, "const GV_RUNTIME='0216';", "const GV_RUNTIME='0178';", "runtime build marker")
-              new_cdn = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@28a0491a9d66d7a1a8dcfc8931de7fe9d6251b50/viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"
+              new_cdn = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@297898296dc5d1b1f2f4931c4c0c2d2d8abe7a24/viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"
               old_cdn = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@4f89b9057a7acf13767a5a5c8c030829b2a8b2c7/viewer/modules/constellation-overlay/gv-constellation-overlay-0023.js"
               new_raw = "https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/28a0491a9d66d7a1a8dcfc8931de7fe9d6251b50/viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"
               old_raw = "https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/4f89b9057a7acf13767a5a5c8c030829b2a8b2c7/viewer/modules/constellation-overlay/gv-constellation-overlay-0023.js"
@@ -188,17 +188,18 @@ jobs:
               subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", pinned_base], check=True)
               original_overlay = subprocess.check_output(["git", "show", f"{pinned_base}:viewer/modules/constellation-overlay/gv-constellation-overlay-0023.js"], text=True)
               normalized_overlay = replace_once(overlay, 'const VERSION = "0024";', 'const VERSION = "0023";', "overlay version")
+              normalized_overlay = replace_once(normalized_overlay, 'HIGHLIGHT_COLOR = "#F2FCFF"', 'HIGHLIGHT_COLOR = "#FFE066"', "active constellation highlight")
               normalized_overlay = replace_once(normalized_overlay, 'const COLOR = "#2874FF", WIDTH = 0.78, HIGHLIGHT_COLOR = "#FFE066", HIGHLIGHT_WIDTH = 0.9;', 'const COLOR = "#8EDCFF", WIDTH = 0.5, HIGHLIGHT_COLOR = "#FFE066", HIGHLIGHT_WIDTH = 0.9;', "wire styling")
               assert normalized_overlay == original_overlay, "Overlay 0024 contains unexplained changes from the exact BLD 0178 overlay source"
               assert 'const VERSION = "0024";' in overlay
-              assert 'const COLOR = "#2874FF", WIDTH = 0.78, HIGHLIGHT_COLOR = "#FFE066", HIGHLIGHT_WIDTH = 0.9;' in overlay
+              assert 'const COLOR = "#2874FF", WIDTH = 0.78, HIGHLIGHT_COLOR = "#F2FCFF", HIGHLIGHT_WIDTH = 0.9;' in overlay
               assert "4f89b9057a7acf13767a5a5c8c030829b2a8b2c7" not in rc.split("constellationOverlayUrl:",1)[1].split(",",1)[0]
               match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
               assert match, "BLD 0216 JavaScript extraction failed"
               pathlib.Path("/tmp/gv-build-0216-runtime.js").write_text(match.group(1))
               subprocess.run(["node", "--check", "/tmp/gv-build-0216-runtime.js"], check=True)
               subprocess.run(["node", "--check", str(overlay_path)], check=True)
-              assert manifest.get("sourceCommit") == "25f8f1b6487ac6c2951d1a03ead9bd246f7f9f0a", manifest
+              assert manifest.get("sourceCommit") == "e3b90ffc3445e9e52e1535a10245bcca39549b77", manifest
               print("BLD 0216 PASSED: byte-identical BLD 0178 functional baseline after reverse-normalizing authorized visual/build changes; overlay 0024 exact baseline comparison; Python/JavaScript syntax; Mollweide; zones; banner.")
               sys.exit(0)
           if build == "0192":
