@@ -1,11 +1,11 @@
 {
   "release": "RC-V1.0.1.4",
   "sourceBranch": "release",
-  "sourceCommit": "d7ca04878ea37b5615659f7ae8ed7f07ad4be055",
-  "build": "0204",
+  "sourceCommit": "2dcbb682b0b364bba891089915607c8674594042",
+  "build": "0205",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0204.py"
+    "viewer/RC-V1.0.0.9-BLD-0205.py"
   ],
-  "buildLabel": "BLD 0204 — zoom-out capped at 66%; zoom-in unrestricted"
+  "buildLabel": "BLD 0205 — lightweight ice-blue constellation rendering; 66% zoom-out cap; zoom-in unrestricted"
 }
