@@ -3,7 +3,7 @@
  */
 (() => {
   "use strict";
-  const VERSION = "0024";
+  const VERSION = "0023";
   const LINE_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line.csv";
   const STAR_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line_star.csv";
   const COLOR = "#2874FF", WIDTH = 0.38, HIGHLIGHT_COLOR = "#F2FCFF", HIGHLIGHT_WIDTH = 0.38;
