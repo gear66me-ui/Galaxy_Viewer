@@ -8,7 +8,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:
 #ver,#bld{visibility:hidden;font:400 clamp(15px,4vw,24px) GV,sans-serif;letter-spacing:.08em;color:#f8fdff;text-shadow:0 0 3px #fff,0 0 9px #075cff,0 0 18px #075cff}
 #ver{margin-top:18px}#bld{margin-top:20px}
 #splash{display:none;position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:100001}
-#error{display:none;position:fixed;inset:0;padding:28px;white-space:pre-wrap;color:#9be5ff;background:#000;font:12px monospace;z-index:99002}
+#error{display:none;position:fixed;inset:0;overflow:auto;padding:28px;box-sizing:border-box;color:#9be5ff;background:#000;font:12px monospace;z-index:99002}#error pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 22px}#repairActions{display:flex;gap:12px;flex-wrap:wrap}#repairActions button{border:1px solid #2874FF;background:#06142b;color:#eaf8ff;border-radius:8px;padding:13px 18px;font:14px GV,Arial,sans-serif;letter-spacing:.04em}#repairStatus{margin-top:16px;color:#b8dfff;white-space:pre-wrap}
 </style></head><body>
 <div id="curtain"><div id="identity"><div id="halo"><img id="target" src="https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/release/viewer/artwork/startup/galaxy-viewer-startup.png"></div><div id="ver">VERSION</div><div id="bld">BUILD</div></div></div>
 <iframe id="splash"></iframe><div id="error"></div>
@@ -161,6 +161,40 @@ try{
  await paint2();
  document.documentElement.dataset.gvSplashComplete='1';window.GalaxyViewerSetSplashComplete?.();splash.remove();curtain.remove();
  if(typeof window.GalaxyViewerStartCosmicReveal==='function')window.GalaxyViewerStartCosmicReveal();
-}catch(e){window.GV_SPLASH_ACTIVE=false;window.GV_NAV_BACKGROUND_SUSPENDED=false;window.GV_NAV_HIPS_FETCH_SUSPENDED=false;curtain?.remove();splash?.remove();error.style.display='block';error.textContent='GALAXY VIEWER FAILED TO LOAD — LAUNCH ROLL 0055\n\n'+String(e&&e.stack||e)}
+}catch(e){
+ window.GV_SPLASH_ACTIVE=false;window.GV_NAV_BACKGROUND_SUSPENDED=false;window.GV_NAV_HIPS_FETCH_SUSPENDED=false;
+ curtain?.remove();splash?.remove();error.style.display='block';
+ error.replaceChildren();
+ const detail=document.createElement('pre');detail.textContent='GALAXY VIEWER FAILED TO LOAD — LAUNCH ROLL 0056\\n\\n'+String(e&&e.stack||e);
+ const actions=document.createElement('div');actions.id='repairActions';
+ const repair=document.createElement('button');repair.type='button';repair.textContent='RUN REPAIR CHECK';
+ const retry=document.createElement('button');retry.type='button';retry.textContent='RETRY LAUNCH';
+ const status=document.createElement('div');status.id='repairStatus';
+ repair.onclick=async()=>{
+   repair.disabled=true;retry.disabled=true;status.textContent='Checking live release pointer, viewer source, and constellation module…';
+   try{
+     const [pointerText,viewerText,moduleText]=await Promise.all([
+       read(BASE+'gv-current-viewer.json?repair='+Date.now()),
+       (async()=>{const p=JSON.parse(await read(BASE+'gv-current-viewer.json?repair='+Date.now()));return {p,src:await read(BASE+p.viewer+'?repair='+Date.now())}})(),
+       read(BASE+'modules/constellation-overlay/gv-constellation-overlay-0031.js?repair='+Date.now())
+     ]);
+     const p=JSON.parse(pointerText);
+     const guard=viewerText.src.match(/GalaxyViewerConstellationOverlay\?\.VERSION\s*!==\s*['"]([^'"]+)['"]/);
+     const moduleVersion=moduleText.match(/const VERSION\s*=\s*['"]([^'"]+)['"]/);
+     const report=['LIVE POINTER: '+p.viewer+' / BUILD '+p.build,'VIEWER GUARD: '+(guard?.[1]||'NOT FOUND'),'OVERLAY MODULE: '+(moduleVersion?.[1]||'VERSION NOT FOUND')];
+     if(!guard||!moduleVersion||guard[1]!==moduleVersion[1]){
+       status.textContent=report.join('\\n')+'\\n\\nREPAIR CHECK FAILED: deployed viewer and overlay versions do not agree.';
+       repair.disabled=false;retry.disabled=false;return;
+     }
+     status.textContent=report.join('\\n')+'\\n\\nVERSIONS AGREE. Reloading with fresh cache keys…';
+     setTimeout(()=>location.replace(location.pathname+'?repair='+Date.now()),500);
+   }catch(checkError){
+     status.textContent='REPAIR CHECK COULD NOT COMPLETE\\n'+String(checkError?.stack||checkError);
+     repair.disabled=false;retry.disabled=false;
+   }
+ };
+ retry.onclick=()=>location.replace(location.pathname+'?retry='+Date.now());
+ actions.append(repair,retry);error.append(detail,actions,status);
+}
 })();
 </script></body></html>
