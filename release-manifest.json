@@ -1,11 +1,11 @@
 {
   "release": "RC-V1.0.1.4",
   "sourceBranch": "release",
-  "sourceCommit": "099123b56f14a94e1d9369aa6a6cc294142a35f6",
-  "build": "0206",
+  "sourceCommit": "f9b55edeeb026152b85c53b18fde15fff681ced1",
+  "build": "0205",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0206.py"
+    "viewer/RC-V1.0.0.9-BLD-0205.py"
   ],
-  "buildLabel": "BLD 0206 — restore BLD 0205 choreography; add exactly 2.0 seconds to Stage 2 only (7.1–19.9s); original zoom/FOV timing retained."
+  "buildLabel": "BLD 0205 — restored unchanged; BLD 0206 bypassed."
 }
