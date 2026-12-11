@@ -692,8 +692,6 @@ function gvUpdateEarthBearingPointer(){
     if(Number.isFinite(a))rotor.style.transform=`rotate(${a}deg)`;
 }
 gvInstallEarthBearingPointer();
-// BLD 0209: start the shared reticle poller during boot; it was previously only started after a manual RETICLE ON command.
-if(gvReticleEnabled)gvStartReticlePolling();
 // Earth-pointer polling is managed by gvStartReticlePolling/gvStopReticlePolling.
 function gvResyncEarthPointerFromAladin(){
     if(!gvReticleEnabled)return;
