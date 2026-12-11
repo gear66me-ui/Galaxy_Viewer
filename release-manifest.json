@@ -1,11 +1,11 @@
 {
   "release": "RC-V1.0.1.4",
   "sourceBranch": "release",
-  "sourceCommit": "f3989cecfc9a76bdc8772505ce09b717032afbe4",
-  "build": "0209",
+  "sourceCommit": "4943f00344c040e94d044011d54ad84db2cefd07",
+  "build": "0210",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0209.py"
+    "viewer/RC-V1.0.0.9-BLD-0210.py"
   ],
-  "buildLabel": "BLD 0209 — Earth pointer visibility gate restored; no navigation timing or artwork changes."
+  "buildLabel": "BLD 0210 — travel constellation sampling interval reduced from 80 ms to 20 ms; no other changes."
 }
