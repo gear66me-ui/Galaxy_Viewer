@@ -1,11 +1,11 @@
 {
   "release": "RC-V1.0.1.4",
   "sourceBranch": "release",
-  "sourceCommit": "29d39142b4b4a2e6d2a587895511e54d4b3d40e1",
-  "build": "0210",
+  "sourceCommit": "256628b3c3a02d31910bc25b59754057f6f28c17",
+  "build": "0211",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0210.py"
+    "viewer/RC-V1.0.0.9-BLD-0211.py"
   ],
-  "buildLabel": "BLD 0210 — 20 ms travel constellation sampling; reset constellation artwork and zone overlays on Random presses after the first trip."
+  "buildLabel": "BLD 0211 — 20 ms travel constellation sampling; reset constellation artwork and zone overlays on every Random press including the first; switch MOL→SIN immediately on the first Random press."
 }
