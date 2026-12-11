@@ -1,11 +1,11 @@
 {
   "release": "RC-V1.0.1.4",
   "sourceBranch": "release",
-  "sourceCommit": "f9b55edeeb026152b85c53b18fde15fff681ced1",
-  "build": "0205",
+  "sourceCommit": "3a55192b44720ee0730c3b4fd9f4d0a484551343",
+  "build": "0207",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0205.py"
+    "viewer/RC-V1.0.0.9-BLD-0207.py"
   ],
-  "buildLabel": "BLD 0205 — restored unchanged; BLD 0206 bypassed."
+  "buildLabel": "BLD 0207 — first-trip translation/rotation stage extended by 2 seconds; BLD 0206 untouched."
 }
