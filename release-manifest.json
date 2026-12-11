@@ -1,11 +1,11 @@
 {
   "release": "RC-V1.0.1.4",
   "sourceBranch": "release",
-  "sourceCommit": "12a4b2553f6220d1c98fbc9800ed07d57250896e",
-  "build": "0208",
+  "sourceCommit": "39000534d7955eb610013bc110a2bc94f05e514d",
+  "build": "0209",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0208.py"
+    "viewer/RC-V1.0.0.9-BLD-0209.py"
   ],
-  "buildLabel": "BLD 0208 — Earth pointer startup polling restored; based on unchanged BLD 0205 navigation timings."
+  "buildLabel": "BLD 0209 — Earth pointer visibility gate restored; no navigation timing or artwork changes."
 }
