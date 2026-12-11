@@ -3437,7 +3437,8 @@ function gvSetTravelConstellationGlow(constellationName,ra,dec,active){
             return;
         }
         gvConstellationPromise=window.GalaxyViewerConstellationOverlay.mount(aladin).then(layer=>{
-            layer.setEnabled(false);
+            // Keep the overlay highlight channel enabled when the user has enabled constellations.
+            layer.setEnabled(!!hamburger.root.__gvConstellationsEnabled);
             return layer;
         }).catch(error=>{
             gvConstellationPromise=null;
@@ -3640,7 +3641,10 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
             }
             if(t<1){requestAnimationFrame(frame);return}
             if(!destinationCenterApplied){gvSetEarthPointerPosition(ra1,dec1,true);aladin.gotoRaDec(ra1,dec1);gvUpdateTravelCoordinate(ra1,dec1,now,true)}
-            aladin.setFov(finalFov);if(!birdseyeSettled)aladin.setRotation(targetRotation);gvHdTravelRetired=false;applyDirectHdOpacity();gvNavigationTravelActive=false;try{onArrival?.()}catch(error){console.error('GV 130H ARRIVAL CALLBACK FAILED',error)}console.info('GV HD CROSSFADE RESTORED AT ARRIVAL');window.GV_NAV_HIPS_FETCH_SUSPENDED=false;window.GV_NAV_BACKGROUND_SUSPENDED=false;resolve(prepared);
+            aladin.setFov(finalFov);if(!birdseyeSettled)aladin.setRotation(targetRotation);gvHdTravelRetired=false;applyDirectHdOpacity();gvNavigationTravelActive=false;
+            // Restore the destination center label/highlight after the travel channel closes.
+            try{gvSetTravelConstellationGlow(constellationName,ra1,dec1,false)}catch(error){console.warn('GV ARRIVAL CONSTELLATION RESTORE FAILED',error)}
+            try{onArrival?.()}catch(error){console.error('GV 130H ARRIVAL CALLBACK FAILED',error)}console.info('GV HD CROSSFADE RESTORED AT ARRIVAL');window.GV_NAV_HIPS_FETCH_SUSPENDED=false;window.GV_NAV_BACKGROUND_SUSPENDED=false;resolve(prepared);
         }catch(error){gvNavigationTravelActive=false;gvSetTravelConstellationGlow(ra1,dec1,false);window.GV_NAV_HIPS_FETCH_SUSPENDED=false;window.GV_NAV_BACKGROUND_SUSPENDED=false;reject(error)}};requestAnimationFrame(frame);
     });
     return prepared;
