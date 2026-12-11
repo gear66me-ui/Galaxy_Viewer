@@ -55,7 +55,7 @@ jobs:
               assert "gv-constellation-overlay-0031.js" in js, "BLD 0205 ice-blue overlay module missing"
               assert "gvInstallConstellationHover" not in js, "BLD 0205 pointer-hover hit-testing must be removed"
               module=pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0031.js").read_text()
-              assert 'const COLOR = "#BFEFFF"' in module, "BLD 0205 ice-blue wire color missing"
+              assert 'const COLOR = "#2874FF"' in module, "BLD 0205 requested blue wire color missing"
               assert 'const VERSION = "0030"' in module, "BLD 0205 constellation module must export compatibility version 0030"
               pathlib.Path("/tmp/gv-constellation-overlay.js").write_text(module)
           elif build=="0200":
