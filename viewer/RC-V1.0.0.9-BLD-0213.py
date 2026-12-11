@@ -8,7 +8,7 @@ import json
 VIEWER_VERSION = "RC-V1.0.0.9"
 # BUILD 0142 — demand-driven constellation and reticle polling. BUILD 0031 THREE-ROW HUD TRIP PLANNER: minimal transient caches and hidden-page polling suspension; preserve 0027 zoom behavior.
 # BUILD 0167 — preserve AVM image orientation through the HD WCS and Aladin camera handoff.
-BUILD_NUMBER = "0213"
+BUILD_NUMBER = "0214"
 # BLD 0205 trigger: run the single validated blue-glow / zoom-stop build.
 # BLD 0205 workflow trigger — validate neon banner runtime.
 # Build 0022: canonical emission age computed from redshift with one flat-LCDM cosmic-age equation for every galaxy.
@@ -92,8 +92,8 @@ display(Javascript(r"""
 (async()=>{
 'use strict';
 const VERSION='RC-V1.0.0.9';
-const GV200001_BUILD='0213'
-const GV_RUNTIME='0213';
+const GV200001_BUILD='0214'
+const GV_RUNTIME='0214';
 const fresh=url=>`${url}${url.includes('?')?'&':'?'}v=GV200001-${GV200001_BUILD}-RELEASE-1.0.0.9-BUILD-${GV200001_BUILD}`;
 const requestPortraitLock=()=>{try{const lock=screen?.orientation?.lock;if(typeof lock==='function')Promise.resolve(lock.call(screen.orientation,'portrait-primary')).catch(()=>{})}catch(_){}};
 requestPortraitLock();
@@ -105,8 +105,8 @@ window.GV_BOOT_CONFIG=Object.freeze({
     aladinJsUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d85d91201ea52aa6524a62394fc81b450b15ac23/viewer/vendor/aladin-lite/3.8.2/aladin.js',
     hamburgerBaseUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@7d19f8cafe8a1428af1d47e9233b03105f9f627a/viewer/modules/hamburger-menu/gv-hamburger-menu-0013.js?v=GV200001-0083-PROJECTIONS-MOLLWEIDE-SPHERICAL',
     hamburgerUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@7d19f8cafe8a1428af1d47e9233b03105f9f627a/viewer/modules/hamburger-menu/gv-hamburger-menu-0013.js?v=GV200001-0083-PROJECTIONS-MOLLWEIDE-SPHERICAL',
-    constellationOverlayUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@6e442d4ce9cfecf361b04a72fca51bb4ac557a70/viewer/modules/constellation-overlay/gv-constellation-overlay-0031.js',
-    constellationOverlayFallbackUrl:'https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/6e442d4ce9cfecf361b04a72fca51bb4ac557a70/viewer/modules/constellation-overlay/gv-constellation-overlay-0031.js',
+    constellationOverlayUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@75c72371369e26cd1002f2db64cfb25865fbff42/viewer/modules/constellation-overlay/gv-constellation-overlay-0031.js',
+    constellationOverlayFallbackUrl:'https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/75c72371369e26cd1002f2db64cfb25865fbff42/viewer/modules/constellation-overlay/gv-constellation-overlay-0031.js',
     coordinateUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d1727ed792761ee56b6e0b1ea8e470ebd2c04658/viewer/modules/coordinate-overlay/gv-coordinate-overlay-0008.js',
     targetUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@7dcd8a191372e112b07bb20d0518a739a7c05865/viewer/modules/target-simbad/gv-target-simbad-0007.js',
     galaxyRouteEngineUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@3f720a71de542f17979161dc7ea2a09b2e66ff88/viewer/modules/galaxy-route-engine/gv-galaxy-route-engine-002.js?v=GV-ROUTE-002-EXPORT-RETRY-4',
@@ -2207,15 +2207,20 @@ Object.assign(gvConstellationCenterLabel.style,{
     pointerEvents:'none',userSelect:'none'
 });
 document.body.appendChild(gvConstellationCenterLabel);
+const gvConstellationPrefix=document.createElement('span');
+const gvConstellationName=document.createElement('span');
+gvConstellationPrefix.textContent='CONSTELLATION ';
+gvConstellationName.textContent='—';
+gvConstellationCenterLabel.replaceChildren(gvConstellationPrefix,gvConstellationName);
 let gvConstellationCenterKey='';
 let gvConstellationCenterName=undefined;
 let gvConstellationLastCheckedCenter=null;
-let gvConstellationCheckTimer=0;
+let gvConstellationFrame=0;
 let gvConstellationSettleTimer=0;
 let gvConstellationsActive=false;
 let gvConstellationArtworkWatchdog=0;
 function gvStopConstellationPolling(){
-    if(gvConstellationCheckTimer){clearTimeout(gvConstellationCheckTimer);gvConstellationCheckTimer=0}
+    if(gvConstellationFrame){cancelAnimationFrame(gvConstellationFrame);gvConstellationFrame=0}
     if(gvConstellationSettleTimer){clearTimeout(gvConstellationSettleTimer);gvConstellationSettleTimer=0}
     if(gvConstellationArtworkWatchdog){clearInterval(gvConstellationArtworkWatchdog);gvConstellationArtworkWatchdog=0}
     gvConstellationCenterLabel.style.display='none';
@@ -2258,25 +2263,27 @@ function gvSyncConstellationCenterLabel(force=false){
         if(labelName===gvConstellationCenterName)return;
         gvConstellationCenterName=labelName;
         const labelLetterCount=[...labelName.replace(/\s/g,'')].length;
-        gvConstellationCenterLabel.replaceChildren();
-        if(labelName&&labelLetterCount>12){
-            const prefix=document.createElement('span');prefix.textContent='CONSTELLATION';prefix.style.display='block';prefix.style.textAlign='center';
-            const constellation=document.createElement('span');constellation.textContent=labelName;constellation.style.display='block';constellation.style.textAlign='center';
-            gvConstellationCenterLabel.append(prefix,constellation);
-        }else{gvConstellationCenterLabel.textContent=labelName?'CONSTELLATION '+labelName:'CONSTELLATION —';}
+        gvConstellationPrefix.textContent='CONSTELLATION'+(labelName&&labelLetterCount>12?'':' ');
+        gvConstellationName.textContent=labelName||'—';
+        gvConstellationPrefix.style.display=labelName&&labelLetterCount>12?'block':'inline';
+        gvConstellationName.style.display=labelName&&labelLetterCount>12?'block':'inline';
+        gvConstellationPrefix.style.textAlign='center';
+        gvConstellationName.style.textAlign='center';
         if(gvConstellationPromise)gvConstellationPromise.then(layer=>layer.setCenterConstellation(name)).catch(error=>console.warn('GV CENTER HIGHLIGHT FAILED',error));
     }catch(error){console.warn('GV CONSTELLATION CENTER LABEL UPDATE FAILED',error)}
 }
 function gvQueueConstellationCenterRefresh(){
     if(!gvConstellationsActive||gvNavigationTravelActive||document.visibilityState!=='visible')return;
-    const center=aladin.getRaDec?.();
-    const ra=Number(Array.isArray(center)?center[0]:(center?.ra??center?.[0]));
-    const dec=Number(Array.isArray(center)?center[1]:(center?.dec??center?.[1]));
-    if(Number.isFinite(ra)&&Number.isFinite(dec)&&gvConstellationAngularMoveDeg(gvConstellationLastCheckedCenter,{ra,dec})>=GV_CONSTELLATION_MOVE_THRESHOLD_DEG&&!gvConstellationCheckTimer){
-        gvConstellationCheckTimer=setTimeout(()=>{gvConstellationCheckTimer=0;gvSyncConstellationCenterLabel(false)},GV_CONSTELLATION_CHECK_DELAY_MS);
-    }
+    // Coalesce positionChanged and zoomChanged bursts into one center check per frame.
+    if(!gvConstellationFrame)gvConstellationFrame=requestAnimationFrame(()=>{
+        gvConstellationFrame=0;
+        if(gvConstellationsActive&&!gvNavigationTravelActive&&document.visibilityState==='visible')gvSyncConstellationCenterLabel(false);
+    });
     if(gvConstellationSettleTimer)clearTimeout(gvConstellationSettleTimer);
-    gvConstellationSettleTimer=setTimeout(()=>{gvConstellationSettleTimer=0;gvSyncConstellationCenterLabel(true)},GV_CONSTELLATION_SETTLE_DELAY_MS);
+    gvConstellationSettleTimer=setTimeout(()=>{
+        gvConstellationSettleTimer=0;
+        if(gvConstellationsActive&&!gvNavigationTravelActive&&document.visibilityState==='visible')gvSyncConstellationCenterLabel(true);
+    },GV_CONSTELLATION_SETTLE_DELAY_MS);
 }
 try{aladin.on('positionChanged',gvQueueConstellationCenterRefresh)}catch(error){console.warn('GV CONSTELLATION CENTER POSITION LISTENER FAILED',error)}
 try{aladin.on('zoomChanged',gvQueueConstellationCenterRefresh)}catch(error){console.warn('GV CONSTELLATION CENTER ZOOM LISTENER FAILED',error)}
