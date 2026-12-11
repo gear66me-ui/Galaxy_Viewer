@@ -1213,7 +1213,27 @@ if(window.GalaxyNavigator?.VERSION!=='013'||typeof window.GalaxyNavigator.mount!
       throw new Error('Bundled IAU boundary dataset failed validation');
     const overlay=A.graphicOverlay({color:GV_IAU_BOUNDARY_COLOR,lineWidth:GV_IAU_BOUNDARY_WIDTH});
     aladin.addOverlay(overlay);
-    let rendered=0,vertices=0,validFeatures=0;
+    let rendered=0,vertices=0,validFeatures=0,uniqueEdgeCount=0,duplicateEdgeCount=0;
+    // Shared IAU zone borders occur in both neighboring polygon rings. Keep one
+    // copy globally, then emit contiguous runs so Aladin draws half the edges.
+    const seenBoundaryEdges=new Set();
+    const coordKey=p=>p[0].toFixed(6)+','+p[1].toFixed(6);
+    const addUniqueEdge=(a,b,part)=>{
+      const ka=coordKey(a),kb=coordKey(b);
+      if(ka===kb)return part;
+      const key=ka<kb?ka+'|'+kb:kb+'|'+ka;
+      if(seenBoundaryEdges.has(key)){duplicateEdgeCount++;return part;}
+      seenBoundaryEdges.add(key);uniqueEdgeCount++;
+      if(part.length&&coordKey(part[part.length-1])===ka)part.push(b);
+      else{
+        if(part.length>=2){
+          overlay.add(A.polyline(part,{color:GV_IAU_BOUNDARY_COLOR,lineWidth:GV_IAU_BOUNDARY_WIDTH,opacity:GV_IAU_BOUNDARY_OPACITY}));
+          rendered++;
+        }
+        part=[a,b];
+      }
+      return part;
+    };
     const addBoundaryLine=line=>{
       let part=[];
       const flush=()=>{
@@ -1223,28 +1243,26 @@ if(window.GalaxyNavigator?.VERSION!=='013'||typeof window.GalaxyNavigator.mount!
         }
         part=[];
       };
+      let previous=null;
       for(const point of line){
         if(!Array.isArray(point)||point.length<2)continue;
         const longitude=Number(point[0]),dec=Number(point[1]);
         if(!Number.isFinite(longitude)||!Number.isFinite(dec)||longitude < -180||longitude > 180||dec < -90||dec > 90)continue;
-        const ra=wrapRa(longitude);
-        if(part.length){
-          const prev=part[part.length-1];
-          const delta=ra-prev[0];
-          if(Math.abs(delta)>180){
-            // Preserve each edge crossing the 0h/24h seam instead of dropping it.
-            const crossesEast=delta < -180;
-            const seam=crossesEast?360:0;
-            const otherSeam=crossesEast?0:360;
-            const adjustedRa=crossesEast?ra+360:ra-360;
-            const fraction=(seam-prev[0])/(adjustedRa-prev[0]);
-            const seamDec=prev[1]+fraction*(dec-prev[1]);
-            part.push([seam,seamDec]);
-            flush();
-            part.push([otherSeam,seamDec],[ra,dec]);
-          }else part.push([ra,dec]);
-        }else part.push([ra,dec]);
+        const current=[wrapRa(longitude),dec];
         vertices++;
+        if(previous){
+          const delta=current[0]-previous[0];
+          if(Math.abs(delta)>180){
+            const crossesEast=delta < -180,seam=crossesEast?360:0,otherSeam=crossesEast?0:360;
+            const adjustedRa=crossesEast?current[0]+360:current[0]-360;
+            const fraction=(seam-previous[0])/(adjustedRa-previous[0]);
+            const seamDec=previous[1]+fraction*(current[1]-previous[1]);
+            part=addUniqueEdge(previous,[seam,seamDec],part);
+            flush();
+            part=addUniqueEdge([otherSeam,seamDec],current,part);
+          }else part=addUniqueEdge(previous,current,part);
+        }
+        previous=current;
       }
       flush();
     };
