@@ -1184,12 +1184,33 @@ if(window.GalaxyNavigator?.VERSION!=='013'||typeof window.GalaxyNavigator.mount!
     const overlay=A.graphicOverlay({color:GV_IAU_BOUNDARY_COLOR,lineWidth:GV_IAU_BOUNDARY_WIDTH});
     aladin.addOverlay(overlay);
     let rendered=0,vertices=0,validFeatures=0;
+    const boundaryEdges=new Set();
     const addBoundaryLine=line=>{
       let part=[];
       const flush=()=>{
         if(part.length>=2){
-          overlay.add(A.polyline(part,{color:GV_IAU_BOUNDARY_COLOR,lineWidth:GV_IAU_BOUNDARY_WIDTH,opacity:GV_IAU_BOUNDARY_OPACITY}));
-          rendered++;
+          let run=[];
+          const flushRun=()=>{
+            if(run.length>=2){
+              overlay.add(A.polyline(run,{color:GV_IAU_BOUNDARY_COLOR,lineWidth:GV_IAU_BOUNDARY_WIDTH,opacity:GV_IAU_BOUNDARY_OPACITY}));
+              rendered++;
+            }
+            run=[];
+          };
+          for(let i=1;i<part.length;i++){
+            const a=part[i-1],b=part[i];
+            const ka=a[0].toFixed(7)+","+a[1].toFixed(7),kb=b[0].toFixed(7)+","+b[1].toFixed(7);
+            const edge=ka<kb?ka+"|"+kb:kb+"|"+ka;
+            if(boundaryEdges.has(edge)){flushRun();continue;}
+            boundaryEdges.add(edge);
+            if(!run.length)run.push(a);
+            else{
+              const last=run[run.length-1];
+              if(Math.abs(last[0]-a[0])>1e-7||Math.abs(last[1]-a[1])>1e-7){flushRun();run.push(a);}
+            }
+            run.push(b);
+          }
+          flushRun();
         }
         part=[];
       };
