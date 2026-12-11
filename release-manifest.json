@@ -1,11 +1,11 @@
 {
   "release": "RC-V1.0.1.4",
   "sourceBranch": "release",
-  "sourceCommit": "217e1b53bdb6fd6e1f50b42937ef76a81f1bfb83",
+  "sourceCommit": "29d39142b4b4a2e6d2a587895511e54d4b3d40e1",
   "build": "0210",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
     "viewer/RC-V1.0.0.9-BLD-0210.py"
   ],
-  "buildLabel": "BLD 0210 — travel constellation sampling interval reduced from 80 ms to 20 ms; no other changes."
+  "buildLabel": "BLD 0210 — 20 ms travel constellation sampling; reset constellation artwork and zone overlays on Random presses after the first trip."
 }
