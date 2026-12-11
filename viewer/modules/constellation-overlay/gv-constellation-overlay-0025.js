@@ -19,6 +19,31 @@
   }
   function parseLines(text){const rows=[];for(const line of text.split(/\r?\n/)){const c=line.trim().split(",");if(c.length>=3&&c[0]&&Number.isFinite(Number(c[1]))&&Number.isFinite(Number(c[2])))rows.push([c[0],Number(c[1]),Number(c[2])]);}return rows;}
   const canon=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  function buildChains(pairs){
+    const nodes=new Map(),edges=[];
+    const key=p=>Number(p[0]).toFixed(8)+","+Number(p[1]).toFixed(8);
+    for(const pair of pairs){
+      if(!Array.isArray(pair)||pair.length!==2||!pair[0]||!pair[1])continue;
+      const a=key(pair[0]),b=key(pair[1]);if(a===b)continue;
+      const i=edges.length;edges.push({a,b,used:false});
+      if(!nodes.has(a))nodes.set(a,[]);if(!nodes.has(b))nodes.set(b,[]);
+      nodes.get(a).push(i);nodes.get(b).push(i);
+    }
+    const chains=[];
+    function walk(start,edgeIndex){
+      const path=[start];let node=start,edge=edgeIndex;
+      while(edge!==undefined&&!edges[edge].used){
+        const e=edges[edge];e.used=true;node=e.a===node?e.b:e.a;path.push(node);
+        const next=(nodes.get(node)||[]).filter(i=>!edges[i].used);
+        if(next.length!==1)break;edge=next[0];
+      }
+      return path;
+    }
+    for(const [node,adj] of nodes)if(adj.length!==2)for(const edge of adj)if(!edges[edge].used)chains.push(walk(node,edge));
+    for(let i=0;i<edges.length;i++)if(!edges[i].used)chains.push(walk(edges[i].a,i));
+    const coords=new Map();for(const pair of pairs)for(const point of pair)coords.set(key(point),point);
+    return chains.map(path=>path.map(k=>coords.get(k))).filter(path=>path.length>=2);
+  }
   async function mount(aladin) {
     if(!aladin||typeof aladin.addOverlay!=="function"||!window.A?.graphicOverlay||!window.A?.polyline)throw Error("CONSTELLATIONS: Aladin overlay API unavailable");
     const [lt,st]=await Promise.all([csv(LINE_URL),csv(STAR_URL)]),stars=parseStars(st),segments=parseLines(lt);
@@ -31,7 +56,7 @@
       // Fornax and Camelopardalis are rebuilt below from verified IAU chart chains.
       // Ignore upstream edges for both so they cannot distort the corrected figures.
       if(!["FOR","FORNAX","CAM","CAMELOPARDALIS","LIB","LIBRA"].includes(canon(name))&&p1&&p2){
-        e.obj.add(window.A.polyline([p1,p2]));
+        
         
         e.segmentPairs.push([p1,p2]);e.segments++;
       } else if(!["FOR","FORNAX","CAM","CAMELOPARDALIS","LIB","LIBRA"].includes(canon(name))) {
@@ -58,7 +83,7 @@
     ];
     fornax.segments=2;
     for(const pair of fornax.segmentPairs){
-      fornax.obj.add(window.A.polyline(pair,{color:COLOR,lineWidth:WIDTH}));
+      
       
     }
     console.info("GV CONSTELLATION: Fornax V registered",{stars:fornaxPrincipalStars.map(s=>s.name),edges:2,closed:false});
@@ -97,7 +122,7 @@
     cam.highlight = null;
     aladin.addOverlay(cam.obj);
     for (const pair of cam.segmentPairs) {
-      cam.obj.add(window.A.polyline(pair,{color:COLOR,lineWidth:WIDTH}));
+      
       
     }
     console.info("GV CONSTELLATION: IAU Camelopardalis chains registered",{stars:camelopardalisStars.map(s=>s.hip),edges:cam.segments,closed:false});
@@ -127,11 +152,17 @@
     libra.segmentPairs = libraEdges.map(([a,b])=>[libraById.get(a),libraById.get(b)]);
     libra.segments = libra.segmentPairs.length;
     for (const pair of libra.segmentPairs) {
-      libra.obj.add(window.A.polyline(pair,{color:COLOR,lineWidth:WIDTH}));
+      
       
     }
     console.info("GV CONSTELLATION: Libra six-star reference pattern registered",{stars:libraStars.map(s=>s.id),edges:libraEdges,segments:libra.segments});
 
+    // Batch connected wire-stick edges into the fewest independent polylines.
+    // Disconnected chains remain separate; no artificial connector edges are introduced.
+    for(const e of overlays.values()){
+      e.chains=buildChains(e.segmentPairs);
+      for(const chain of e.chains)e.obj.add(window.A.polyline(chain,{color:COLOR,lineWidth:WIDTH}));
+    }
     // Static line highlight only: no star circles, glow layers, timers, or animation.
     for(const e of overlays.values()){e.obj.hide();if(e.highlight)e.highlight.hide();}
     let enabled=false,travelEntry=null,centerEntry=null,travelName=null,centerName=null,travelActive=false;
@@ -139,7 +170,7 @@
       if(!e.highlight){
         e.highlight=window.A.graphicOverlay({color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH});
         aladin.addOverlay(e.highlight);
-        for(const pair of e.segmentPairs)e.highlight.add(window.A.polyline(pair,{color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}));
+        for(const chain of e.chains)e.highlight.add(window.A.polyline(chain,{color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}));
       }
       return e.highlight;
     }
