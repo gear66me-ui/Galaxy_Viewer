@@ -1,11 +1,11 @@
 {
-  "release": "RC-V1.0.1.6",
+  "release": "RC-V1.0.1.7",
   "sourceBranch": "release",
-  "sourceCommit": "d2d62dfe065c196ee6ca38240b2f5c0e75b6593e",
-  "build": "0213",
+  "sourceCommit": "5e5bdd70a52f9c0d5f1fa90acb835e1848ae8b6c",
+  "build": "0214",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0213.py"
+    "viewer/RC-V1.0.0.9-BLD-0214.py"
   ],
-  "buildLabel": "BLD 0213 — restore constellation name label visibility whenever constellation polling restarts after overlay reset; preserve BLD 0212 projection behavior and all other functionality."
+  "buildLabel": "BLD 0214 — restore BLD 0178 runtime behavior; apply current constellation-zone and wire-stick colors only; preserve RC-V1.0.0.9 source naming."
 }
