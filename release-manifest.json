@@ -1,11 +1,11 @@
 {
   "release": "RC-V1.0.1.7",
   "sourceBranch": "release",
-  "sourceCommit": "d2d62dfe065c196ee6ca38240b2f5c0e75b6593e",
-  "build": "0213",
+  "sourceCommit": "c43aaf7b740e2f6fb7e323a754fbccc09b95a456",
+  "build": "0214",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
     "viewer/RC-V1.0.0.9-BLD-0213.py"
   ],
-  "buildLabel": "BLD 0213 — active source restored; focus performance investigation on this build."
+  "buildLabel": "BLD 0214 — optimize constellation-zone transitions only; preserve source filename and all other runtime behavior."
 }
