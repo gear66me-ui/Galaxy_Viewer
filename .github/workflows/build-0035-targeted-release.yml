@@ -146,6 +146,61 @@ jobs:
           assert manifest.get("runtime") == [f"viewer/{expected_viewer}"], manifest
           assert manifest.get("sourceBranch") == "release", manifest
           rc = (root / "viewer" / pointer["viewer"]).read_text()
+          if build == "0216":
+              import subprocess
+              def replace_once(text, old, new, label):
+                  count = text.count(old)
+                  assert count == 1, f"{label}: expected one occurrence, found {count}"
+                  return text.replace(old, new, 1)
+              baseline = (root / "viewer/RC-V1.0.0.9-BLD-0178.py").read_text()
+              normalized = rc
+              normalized = replace_once(normalized, 'BUILD_NUMBER = "0216"', 'BUILD_NUMBER = "0178"', "Python build marker")
+              normalized = replace_once(normalized, "const GV200001_BUILD='0216'", "const GV200001_BUILD='0178'", "GV200001 build marker")
+              normalized = replace_once(normalized, "const GV_RUNTIME='0216';", "const GV_RUNTIME='0178';", "runtime build marker")
+              new_cdn = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@28a0491a9d66d7a1a8dcfc8931de7fe9d6251b50/viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"
+              old_cdn = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@4f89b9057a7acf13767a5a5c8c030829b2a8b2c7/viewer/modules/constellation-overlay/gv-constellation-overlay-0023.js"
+              new_raw = "https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/28a0491a9d66d7a1a8dcfc8931de7fe9d6251b50/viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"
+              old_raw = "https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/4f89b9057a7acf13767a5a5c8c030829b2a8b2c7/viewer/modules/constellation-overlay/gv-constellation-overlay-0023.js"
+              normalized = replace_once(normalized, new_cdn, old_cdn, "CDN module pin")
+              normalized = replace_once(normalized, new_raw, old_raw, "fallback module pin")
+              normalized = replace_once(normalized, "VERSION!=='0024'", "VERSION!=='0023'", "module version check")
+              normalized = replace_once(normalized, "const GV_IAU_BOUNDARY_COLOR='#0B3D66';", "const GV_IAU_BOUNDARY_COLOR='#ff0000';", "zone color")
+              normalized = replace_once(normalized, "const GV_IAU_BOUNDARY_WIDTH=0.78;", "const GV_IAU_BOUNDARY_WIDTH=0.5;", "zone width")
+              normalized = replace_once(normalized, "const GV_IAU_BOUNDARY_OPACITY=0.88;", "const GV_IAU_BOUNDARY_OPACITY=0.58;", "zone opacity")
+              banner_start = "const gvConstellationCenterLabel=document.createElement('div');"
+              banner_end = "document.body.appendChild(gvConstellationCenterLabel);"
+              bi = normalized.index(banner_start)
+              bj = normalized.index(banner_end, bi) + len(banner_end)
+              banner = normalized[bi:bj]
+              banner = replace_once(banner, "color:'#FFFFFF'", "color:'#FFE066'", "banner text color")
+              new_glow = "textShadow:'0 0 1px #FFFFFF, 0 0 3px #FFFFFF, 0 0 5px #FFFFFF, 0 0 8px #087BFF, 0 0 14px #005BFF, 0 0 24px #0055FF, 0 0 19px rgba(0,82,255,.49), 0 0 29px rgba(0,65,255,.44)',\n    filter:'drop-shadow(0 0 1px rgba(255,255,255,1)) drop-shadow(0 0 3px rgba(0,112,255,.5)) drop-shadow(0 0 7px rgba(0,88,255,.5)) drop-shadow(0 0 13px rgba(0,70,255,.49)) drop-shadow(0 0 21px rgba(0,55,235,.41))',"
+              old_glow = "textShadow:'0 0 4px rgba(255,245,190,.95),0 0 10px rgba(255,224,102,.85)',"
+              banner = replace_once(banner, new_glow, old_glow, "banner glow")
+              normalized = normalized[:bi] + banner + normalized[bj:]
+              assert normalized == baseline, "BLD 0216 contains unexplained runtime differences from BLD 0178"
+              assert "projection:'MOL'" in rc, "BLD 0216 must start in Mollweide projection"
+              assert "const GV_IAU_BOUNDARY_COLOR='#0B3D66';" in rc
+              assert "const GV_IAU_BOUNDARY_WIDTH=0.78;" in rc and "const GV_IAU_BOUNDARY_OPACITY=0.88;" in rc
+              assert "color:'#FFFFFF'" in rc and new_glow in rc[rc.index(banner_start):rc.index(banner_end,rc.index(banner_start))+len(banner_end)]
+              overlay_path = root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"
+              overlay = overlay_path.read_text()
+              pinned_base = "4f89b9057a7acf13767a5a5c8c030829b2a8b2c7"
+              subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", pinned_base], check=True)
+              original_overlay = subprocess.check_output(["git", "show", f"{pinned_base}:viewer/modules/constellation-overlay/gv-constellation-overlay-0023.js"], text=True)
+              normalized_overlay = replace_once(overlay, 'const VERSION = "0024";', 'const VERSION = "0023";', "overlay version")
+              normalized_overlay = replace_once(normalized_overlay, 'const COLOR = "#2874FF", WIDTH = 0.78, HIGHLIGHT_COLOR = "#FFE066", HIGHLIGHT_WIDTH = 0.9;', 'const COLOR = "#8EDCFF", WIDTH = 0.5, HIGHLIGHT_COLOR = "#FFE066", HIGHLIGHT_WIDTH = 0.9;', "wire styling")
+              assert normalized_overlay == original_overlay, "Overlay 0024 contains unexplained changes from the exact BLD 0178 overlay source"
+              assert 'const VERSION = "0024";' in overlay
+              assert 'const COLOR = "#2874FF", WIDTH = 0.78, HIGHLIGHT_COLOR = "#FFE066", HIGHLIGHT_WIDTH = 0.9;' in overlay
+              assert "4f89b9057a7acf13767a5a5c8c030829b2a8b2c7" not in rc.split("constellationOverlayUrl:",1)[1].split(",",1)[0]
+              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
+              assert match, "BLD 0216 JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0216-runtime.js").write_text(match.group(1))
+              subprocess.run(["node", "--check", "/tmp/gv-build-0216-runtime.js"], check=True)
+              subprocess.run(["node", "--check", str(overlay_path)], check=True)
+              assert manifest.get("sourceCommit") == "25f8f1b6487ac6c2951d1a03ead9bd246f7f9f0a", manifest
+              print("BLD 0216 PASSED: byte-identical BLD 0178 functional baseline after reverse-normalizing authorized visual/build changes; overlay 0024 exact baseline comparison; Python/JavaScript syntax; Mollweide; zones; banner.")
+              sys.exit(0)
           if build == "0192":
               compile(rc, expected_viewer, "exec")
               assert 'BUILD_NUMBER = "0192"' in rc
@@ -1122,31 +1177,54 @@ jobs:
           print("BLD 0191 PYTHON/JS SYNTAX, 20s IMAGE TIMEOUT, 10s LAYER TIMEOUT, AND 30-CANDIDATE AUTO-SKIP VERIFIED")
           PY
 
-      - name: Independently validate BLD 0192 thin translucent ice-white constellation glow and preserved zoom baseline
+      - name: Independently validate active runtime and immutable baseline
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import json, pathlib, re, subprocess
           pointer = json.loads(pathlib.Path("viewer/gv-current-viewer.json").read_text())
-          assert pointer["build"] == "0192" and pointer["viewer"] == "RC-V1.0.0.9-BLD-0192.py", "Release pointer must select BLD 0192"
-          source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0192.py").read_text()
-          compile(source, "RC-V1.0.0.9-BLD-0192.py", "exec")
-          match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
-          assert match, "BLD 0192 JavaScript extraction failed"
-          runtime = match.group(1)
-          assert "gv-constellation-overlay-0029.js" in runtime and "ea50bcf550af161859e3b7eb80fba51212ba279b" in runtime, "BLD 0192 must pin overlay 0029 immutably"
-          assert "zoomStep()" in runtime and "zoomControl.thumb.style" in runtime, "BLD 0192 must preserve the restored 0178 zoom slider"
-          pathlib.Path("/tmp/gv-build-0192-runtime.js").write_text(runtime)
-          overlay = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js").read_text()
-          assert 'const VERSION = "0029"' in overlay, "Constellation overlay 0029 missing"
-          assert 'COLOR = "#315F91"' in overlay and 'GLOW_COLOR = "#B9E8FF"' in overlay and 'HIGHLIGHT_COLOR = "#E5F7FF"' in overlay, "Dark-blue stick diagram and blue neon underglow palette missing"
-          assert ".glow.add(" in overlay and ".glow.show(" in overlay and ".glow.hide(" in overlay, "Layered constellation underglow behavior missing"
-          assert 'GLOW_WIDTH = 2.8' in overlay and 'opacity:0.38' in overlay and 'HIGHLIGHT_WIDTH = 0.58' in overlay, "Thin translucent ice-white glow settings missing"
-          assert "const GV_IAU_BOUNDARY_COLOR='#0B3D66';" in runtime and "GV_IAU_BOUNDARY_OPACITY=0.88" in runtime, "Constellation zone borders must use their distinct deep-blue palette"
-          subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
-          subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
-          print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          if pointer["build"] == "0216":
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0216.py").read_text()
+              compile(source, "RC-V1.0.0.9-BLD-0216.py", "exec")
+              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
+              assert match, "BLD 0216 JavaScript extraction failed"
+              runtime = match.group(1)
+              assert "gv-constellation-overlay-0024.js" in runtime
+              assert "28a0491a9d66d7a1a8dcfc8931de7fe9d6251b50" in runtime
+              assert "projection:'MOL'" in runtime
+              assert "const GV_IAU_BOUNDARY_COLOR='#0B3D66';" in runtime
+              assert "const GV_IAU_BOUNDARY_WIDTH=0.78;" in runtime
+              assert "const GV_IAU_BOUNDARY_OPACITY=0.88;" in runtime
+              assert "color:'#FFFFFF'" in runtime
+              assert "drop-shadow(0 0 21px rgba(0,55,235,.41))" in runtime
+              overlay = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js").read_text()
+              assert 'const VERSION = "0024";' in overlay
+              assert 'const COLOR = "#2874FF", WIDTH = 0.78, HIGHLIGHT_COLOR = "#FFE066", HIGHLIGHT_WIDTH = 0.9;' in overlay
+              pathlib.Path("/tmp/gv-build-0216-runtime.js").write_text(runtime)
+              subprocess.run(["node", "--check", "/tmp/gv-build-0216-runtime.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
+              print("BLD 0216 independent syntax, module pin, Mollweide, zone styling, and banner styling verified.")
+          elif pointer["build"] == "0192":
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0192.py").read_text()
+              compile(source, "RC-V1.0.0.9-BLD-0192.py", "exec")
+              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
+              assert match, "BLD 0192 JavaScript extraction failed"
+              runtime = match.group(1)
+              assert "gv-constellation-overlay-0029.js" in runtime and "ea50bcf550af161859e3b7eb80fba51212ba279b" in runtime, "BLD 0192 must pin overlay 0029 immutably"
+              assert "zoomStep()" in runtime and "zoomControl.thumb.style" in runtime, "BLD 0192 must preserve the restored 0178 zoom slider"
+              pathlib.Path("/tmp/gv-build-0192-runtime.js").write_text(runtime)
+              overlay = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js").read_text()
+              assert 'const VERSION = "0029"' in overlay, "Constellation overlay 0029 missing"
+              assert 'COLOR = "#315F91"' in overlay and 'GLOW_COLOR = "#B9E8FF"' in overlay and 'HIGHLIGHT_COLOR = "#E5F7FF"' in overlay, "Dark-blue stick diagram and blue neon underglow palette missing"
+              assert ".glow.add(" in overlay and ".glow.show(" in overlay and ".glow.hide(" in overlay, "Layered constellation underglow behavior missing"
+              assert 'GLOW_WIDTH = 2.8' in overlay and 'opacity:0.38' in overlay and 'HIGHLIGHT_WIDTH = 0.58' in overlay, "Thin translucent ice-white glow settings missing"
+              assert "const GV_IAU_BOUNDARY_COLOR='#0B3D66';" in runtime and "GV_IAU_BOUNDARY_OPACITY=0.88" in runtime, "Constellation zone borders must use their distinct deep-blue palette"
+              subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
+              print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          else:
+              raise AssertionError(f"Unsupported active build for this independent release check: {pointer['build']}")
           PY
 
       - name: Configure GitHub Pages
