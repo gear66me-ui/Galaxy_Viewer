@@ -31,15 +31,25 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, pathlib, re
-          pointer=json.loads(pathlib.Path("viewer/gv-current-viewer.json").read_text())
-          manifest=json.loads(pathlib.Path("release-manifest.json").read_text())
-          build=str(pointer["build"])
+          import json, pathlib, re, subprocess, time
+          # A release activation updates source, manifest, and pointer in separate commits.
+          # Re-sync to the newest release head until the pointer/manifest pair is consistent.
+          for attempt in range(12):
+              subprocess.run(["git","fetch","origin","release"],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              subprocess.run(["git","reset","--hard","origin/release"],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              pointer=json.loads(pathlib.Path("viewer/gv-current-viewer.json").read_text())
+              manifest=json.loads(pathlib.Path("release-manifest.json").read_text())
+              build=str(pointer["build"])
+              viewer=str(pointer["viewer"])
+              runtime="viewer/"+viewer
+              source_exists=viewer.endswith(".py") and pathlib.Path(runtime).is_file()
+              metadata_matches=manifest["build"]==build and manifest["runtime"]==[runtime]
+              if source_exists and metadata_matches:
+                  break
+              if attempt==11:
+                  raise AssertionError("ACTIVE RELEASE DID NOT SETTLE: pointer, manifest, or source mismatch")
+              time.sleep(5)
           with open("/tmp/gv-build", "w") as out: out.write(build)
-          viewer=str(pointer["viewer"])
-          runtime="viewer/"+viewer
-          assert viewer.endswith(".py") and pathlib.Path(runtime).is_file(), "ACTIVE VIEWER SOURCE MISSING"
-          assert manifest["build"]==build and manifest["runtime"]==[runtime], "POINTER/MANIFEST MISMATCH"
           source=pathlib.Path(runtime).read_text()
           compile(source,runtime,"exec")
           match=re.search(r'display\(Javascript\(r"""(.*?)"""\)\)',source,re.S)
