@@ -6,7 +6,8 @@
   const VERSION = "0030";
   const LINE_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line.csv";
   const STAR_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line_star.csv";
-  const COLOR = "#BFEFFF", WIDTH = 0.38, GLOW_COLOR = "#BFEFFF", GLOW_WIDTH = 0, HIGHLIGHT_COLOR = "#BFEFFF", HIGHLIGHT_WIDTH = 0;\n  const inertOverlay=Object.freeze({add(){},hide(){},show(){}});
+  const COLOR = "#BFEFFF", WIDTH = 0.38, GLOW_COLOR = "#BFEFFF", GLOW_WIDTH = 0, HIGHLIGHT_COLOR = "#BFEFFF", HIGHLIGHT_WIDTH = 0;
+  const inertOverlay=Object.freeze({add(){},hide(){},show(){}});
   async function csv(url) { const r=await fetch(url,{cache:"force-cache"}); if(!r.ok)throw Error("CONSTELLATION DATA HTTP "+r.status); return r.text(); }
   function parseStars(text) {
     const map=new Map();
@@ -167,7 +168,17 @@
       return null;
     }
     // Reticle and travel highlights are independent channels.
-    function setCenterConstellation(name){\n      const found=name?findByName(name):null;\n      centerEntry=found;centerName=name||null;\n      return !!found;\n    }\n    function setTravelGlow(name,active){\n      if(!active||!name){travelEntry=null;travelActive=false;travelName=null;return false;}\n      const found=findByName(name);if(!found)return false;\n      travelEntry=found;travelActive=true;travelName=name;return true;\n    }\n    function setTravelGlowAt(ra,dec,active=true){
+    function setCenterConstellation(name){
+      const found=name?findByName(name):null;
+      centerEntry=found;centerName=name||null;
+      return !!found;
+    }
+    function setTravelGlow(name,active){
+      if(!active||!name){travelEntry=null;travelActive=false;travelName=null;return false;}
+      const found=findByName(name);if(!found)return false;
+      travelEntry=found;travelActive=true;travelName=name;return true;
+    }
+    function setTravelGlowAt(ra,dec,active=true){
       const targetRa=Number(ra),targetDec=Number(dec);
       if(!active||!Number.isFinite(targetRa)||!Number.isFinite(targetDec))return setTravelGlow(null,false);
       const rad=Math.PI/180;let best=null,bestDot=-Infinity;
@@ -175,7 +186,9 @@
       return best?setTravelGlow(best.name,true):false;
     }
     let hoverEntry=null,hoverName=null;
-    function setHoverConstellation(name){return !!(enabled&&name&&findByName(name));}\n    function clearHoverConstellation(){return true;}\n    function setTravelGlowByName(name,active=true){return setTravelGlow(name,active);}
+    function setHoverConstellation(name){return !!(enabled&&name&&findByName(name));}
+    function clearHoverConstellation(){return true;}
+    function setTravelGlowByName(name,active=true){return setTravelGlow(name,active);}
     function clearTravelGlow(){return setTravelGlow(null,false);}
     const result=Object.freeze({VERSION,get enabled(){return enabled;},setEnabled,setCenterConstellation,setHoverConstellation,clearHoverConstellation,setTravelGlow,setTravelGlowAt,setTravelGlowByName,clearTravelGlow,toggle(){return setEnabled(!enabled);},get centerConstellation(){return centerName;},get travelConstellation(){return travelName;},constellationCount:overlays.size,segmentCount:[...overlays.values()].reduce((n,e)=>n+e.segments,0)});
     window.GalaxyViewerConstellations=result;return result;
