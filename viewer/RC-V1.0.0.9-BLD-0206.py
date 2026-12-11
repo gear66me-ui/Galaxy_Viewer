@@ -3327,7 +3327,7 @@ function gvFlightGreatCirclePosition(ra1,dec1,ra2,dec2,progress){
 }
 function gvFlightLogLerp(a,b,u){const x=Math.max(Number(a),1e-12),y=Math.max(Number(b),1e-12),t=gvFlightClamp01(u);return Math.exp(Math.log(x)+(Math.log(y)-Math.log(x))*t)}
 function gvFlightStateAt(sec,{firstHomeTrip,startFov,finalFov,maxFov,startRotation,targetRotation}){
-    const duration=firstHomeTrip?7.5:25,elapsed=Math.max(0,Number(sec)||0),t=gvFlightClamp01(elapsed/25);
+    const duration=firstHomeTrip?7.5:25,elapsed=Math.max(0,Number(sec)||0),t=gvFlightClamp01(elapsed/duration);
     if(firstHomeTrip){
         const translateStart=.305,translationComplete=.695;
         let translation;if(t<=translateStart)translation=0;else if(t>=translationComplete)translation=1;else translation=gvFlightNavigationSmootherstep((t-translateStart)/(translationComplete-translateStart));
