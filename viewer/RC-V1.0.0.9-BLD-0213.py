@@ -259,7 +259,6 @@ await A.init;
 const aladin=A.aladin('#aladin-cosmic-command-test',{
     backgroundColor:'rgb(5, 22, 52)',
     survey:'https://stpubdata.s3.us-east-1.amazonaws.com/mast/skybackgrounds/DSSColor', // DSS2 color all-sky HiPS
-    projection:'MOL',
     fov:360,
     showReticle:false,
     showZoomControl:false,
@@ -281,6 +280,9 @@ const aladin=A.aladin('#aladin-cosmic-command-test',{
     showCatalog:false,
     showCooGrid:false
 });
+// Apply the initial projection only after A.aladin has completed construction.
+// Passing projection in the constructor can reach setProjection before the view exists.
+if(typeof aladin.setProjection==='function')aladin.setProjection('MOL');
 
 // Aladin 3.8.2 dispatches background changes to the WASM renderer asynchronously.
 // Re-apply after construction and after renderer startup so the first background
