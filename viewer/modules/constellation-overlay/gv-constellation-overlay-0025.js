@@ -3,10 +3,10 @@
  */
 (() => {
   "use strict";
-  const VERSION = "0025";
+  const VERSION = "0023";
   const LINE_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line.csv";
   const STAR_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line_star.csv";
-  const COLOR = "#8FD8FF", WIDTH = 0.35, HIGHLIGHT_COLOR = "#FFE066", HIGHLIGHT_WIDTH = 0.30;
+  const COLOR = "#2874FF", WIDTH = 0.78, HIGHLIGHT_COLOR = "#F2FCFF", HIGHLIGHT_WIDTH = 0.78;
   async function csv(url) { const r=await fetch(url,{cache:"force-cache"}); if(!r.ok)throw Error("CONSTELLATION DATA HTTP "+r.status); return r.text(); }
   function parseStars(text) {
     const map=new Map();
@@ -25,14 +25,14 @@
     if(stars.size<100||segments.length<100)throw Error("CONSTELLATIONS: source data failed validation");
     const overlays=new Map();
     for(const [name,a,b] of segments){
-      let e=overlays.get(name);if(!e){e={name,obj:window.A.graphicOverlay({color:COLOR,lineWidth:WIDTH}),highlight:window.A.graphicOverlay({color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}),segments:0,starIds:new Set(),points:[],segmentPairs:[]};aladin.addOverlay(e.obj);aladin.addOverlay(e.highlight);overlays.set(name,e);}
+      let e=overlays.get(name);if(!e){e={name,obj:window.A.graphicOverlay({color:COLOR,lineWidth:WIDTH}),highlight:null,segments:0,starIds:new Set(),points:[],segmentPairs:[]};aladin.addOverlay(e.obj);overlays.set(name,e);}
       const p1=stars.get(a),p2=stars.get(b);
       for(const id of [a,b]){const p=stars.get(id);if(p&&!e.starIds.has(id)){e.starIds.add(id);e.points.push(p);}}
       // Fornax and Camelopardalis are rebuilt below from verified IAU chart chains.
       // Ignore upstream edges for both so they cannot distort the corrected figures.
       if(!["FOR","FORNAX","CAM","CAMELOPARDALIS","LIB","LIBRA"].includes(canon(name))&&p1&&p2){
         e.obj.add(window.A.polyline([p1,p2]));
-        e.highlight.add(window.A.polyline([p1,p2],{color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}));
+        
         e.segmentPairs.push([p1,p2]);e.segments++;
       } else if(!["FOR","FORNAX","CAM","CAMELOPARDALIS","LIB","LIBRA"].includes(canon(name))) {
         console.warn("GV CONSTELLATION: skipped segment with missing star coordinate",{constellation:name,start:a,end:b,hasStart:!!p1,hasEnd:!!p2});
@@ -41,8 +41,8 @@
     // The line-source CSV omits principal stars not used by its asterism segments.
     let fornax=[...overlays.values()].find(e=>["FOR","FORNAX"].includes(canon(e.name)));
     if(!fornax){
-      fornax={name:"For",obj:window.A.graphicOverlay({color:COLOR,lineWidth:WIDTH}),highlight:window.A.graphicOverlay({color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}),segments:0,starIds:new Set(),points:[],segmentPairs:[]};
-      aladin.addOverlay(fornax.obj);aladin.addOverlay(fornax.highlight);overlays.set(fornax.name,fornax);
+      fornax={name:"For",obj:window.A.graphicOverlay({color:COLOR,lineWidth:WIDTH}),highlight:null,segments:0,starIds:new Set(),points:[],segmentPairs:[]};
+      aladin.addOverlay(fornax.obj);overlays.set(fornax.name,fornax);
     }
     const fornaxPrincipalStars=[
       {name:"Dalim (Alpha Fornacis)",ra:48.018875,dec:-28.9876111111},
@@ -59,7 +59,7 @@
     fornax.segments=2;
     for(const pair of fornax.segmentPairs){
       fornax.obj.add(window.A.polyline(pair,{color:COLOR,lineWidth:WIDTH}));
-      fornax.highlight.add(window.A.polyline(pair,{color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}));
+      
     }
     console.info("GV CONSTELLATION: Fornax V registered",{stars:fornaxPrincipalStars.map(s=>s.name),edges:2,closed:false});
 
@@ -81,8 +81,8 @@
     ];
     let cam = [...overlays.values()].find(e => ["CAM","CAMELOPARDALIS"].includes(canon(e.name)));
     if (!cam) {
-      cam = {name:"Cam",obj:window.A.graphicOverlay({color:COLOR,lineWidth:WIDTH}),highlight:window.A.graphicOverlay({color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}),segments:0,starIds:new Set(),points:[],segmentPairs:[]};
-      aladin.addOverlay(cam.obj); aladin.addOverlay(cam.highlight); overlays.set(cam.name,cam);
+      cam = {name:"Cam",obj:window.A.graphicOverlay({color:COLOR,lineWidth:WIDTH}),highlight:null,segments:0,starIds:new Set(),points:[],segmentPairs:[]};
+      aladin.addOverlay(cam.obj); overlays.set(cam.name,cam);
     }
     cam.points = camelopardalisStars.map(s => [s.ra,s.dec]);
     cam.starIds = new Set(camelopardalisStars.map(s => s.hip));
@@ -94,11 +94,11 @@
     cam.segments = cam.segmentPairs.length;
     // Rebuild the object overlays so no upstream CAM segments remain visible.
     cam.obj = window.A.graphicOverlay({color:COLOR,lineWidth:WIDTH});
-    cam.highlight = window.A.graphicOverlay({color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH});
-    aladin.addOverlay(cam.obj); aladin.addOverlay(cam.highlight);
+    cam.highlight = null;
+    aladin.addOverlay(cam.obj);
     for (const pair of cam.segmentPairs) {
       cam.obj.add(window.A.polyline(pair,{color:COLOR,lineWidth:WIDTH}));
-      cam.highlight.add(window.A.polyline(pair,{color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}));
+      
     }
     console.info("GV CONSTELLATION: IAU Camelopardalis chains registered",{stars:camelopardalisStars.map(s=>s.hip),edges:cam.segments,closed:false});
 
@@ -106,8 +106,8 @@
     // Replace upstream Libra edges so the intended crossbar and lower chains are explicit.
     let libra = [...overlays.values()].find(e => ["LIB","LIBRA"].includes(canon(e.name)));
     if (!libra) {
-      libra = {name:"Lib",obj:window.A.graphicOverlay({color:COLOR,lineWidth:WIDTH}),highlight:window.A.graphicOverlay({color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}),segments:0,starIds:new Set(),points:[],segmentPairs:[]};
-      aladin.addOverlay(libra.obj); aladin.addOverlay(libra.highlight); overlays.set(libra.name,libra);
+      libra = {name:"Lib",obj:window.A.graphicOverlay({color:COLOR,lineWidth:WIDTH}),highlight:null,segments:0,starIds:new Set(),points:[],segmentPairs:[]};
+      aladin.addOverlay(libra.obj); overlays.set(libra.name,libra);
     }
     const libraStars = [
       {id:1,ra:225.2967,dec:-8.5197},    // Delta Librae
@@ -120,7 +120,7 @@
     const libraById = new Map(libraStars.map(s=>[s.id,[s.ra,s.dec]]));
     const libraEdges = [[6,1],[1,2],[6,2],[2,3],[6,4],[4,5]];
     libra.obj = window.A.graphicOverlay({color:COLOR,lineWidth:WIDTH});
-    libra.highlight = window.A.graphicOverlay({color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH});
+    libra.highlight = null;
     aladin.addOverlay(libra.obj); aladin.addOverlay(libra.highlight);
     libra.points = libraStars.map(s=>[s.ra,s.dec]);
     libra.starIds = new Set(libraStars.map(s=>s.id));
@@ -128,17 +128,25 @@
     libra.segments = libra.segmentPairs.length;
     for (const pair of libra.segmentPairs) {
       libra.obj.add(window.A.polyline(pair,{color:COLOR,lineWidth:WIDTH}));
-      libra.highlight.add(window.A.polyline(pair,{color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}));
+      
     }
     console.info("GV CONSTELLATION: Libra six-star reference pattern registered",{stars:libraStars.map(s=>s.id),edges:libraEdges,segments:libra.segments});
 
     // Static line highlight only: no star circles, glow layers, timers, or animation.
-    for(const e of overlays.values()){e.obj.hide();e.highlight.hide();}
+    for(const e of overlays.values()){e.obj.hide();if(e.highlight)e.highlight.hide();}
     let enabled=false,travelEntry=null,centerEntry=null,travelName=null,centerName=null,travelActive=false;
+    function ensureHighlight(e){
+      if(!e.highlight){
+        e.highlight=window.A.graphicOverlay({color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH});
+        aladin.addOverlay(e.highlight);
+        for(const pair of e.segmentPairs)e.highlight.add(window.A.polyline(pair,{color:HIGHLIGHT_COLOR,lineWidth:HIGHLIGHT_WIDTH}));
+      }
+      return e.highlight;
+    }
     function setEnabled(next){
       enabled=!!next;
-      for(const e of overlays.values()){if(enabled)e.obj.show();else e.obj.hide();e.highlight.hide();}
-      if(enabled){if(centerEntry){centerEntry.obj.show();centerEntry.highlight.show();}if(travelActive&&travelEntry){travelEntry.obj.show();travelEntry.highlight.show();}}
+      for(const e of overlays.values()){if(enabled)e.obj.show();else e.obj.hide();if(e.highlight)e.highlight.hide();}
+      if(enabled){if(centerEntry){centerEntry.obj.show();ensureHighlight(centerEntry).show();}if(travelActive&&travelEntry){travelEntry.obj.show();ensureHighlight(travelEntry).show();}}
       return enabled;
     }
     const NAME_ALIASES=Object.freeze({
@@ -175,16 +183,16 @@
     function setCenterConstellation(name){
       const found=name?findByName(name):null;
       if(centerEntry===found&&centerName===(name||null))return !!found;
-      if(centerEntry&&centerEntry!==found)centerEntry.highlight.hide();
+      if(centerEntry&&centerEntry!==found&&centerEntry.highlight)centerEntry.highlight.hide();
       centerEntry=found;centerName=name||null;
-      if(found&&enabled){found.obj.show();found.highlight.show();}
+      if(found&&enabled){found.obj.show();ensureHighlight(found).show();}
       return !!found;
     }
     function setTravelGlow(name,active){
-      if(!active||!name){if(travelEntry)travelEntry.highlight.hide();travelEntry=null;travelActive=false;travelName=null;if(centerEntry&&enabled){centerEntry.obj.show();centerEntry.highlight.show();}return false;}
+      if(!active||!name){if(travelEntry&&travelEntry.highlight)travelEntry.highlight.hide();travelEntry=null;travelActive=false;travelName=null;if(centerEntry&&enabled){centerEntry.obj.show();ensureHighlight(centerEntry).show();}return false;}
       const found=findByName(name);if(!found)return false;
-      if(travelEntry&&travelEntry!==found)travelEntry.highlight.hide();
-      travelEntry=found;travelActive=true;travelName=name;found.obj.show();found.highlight.show();return true;
+      if(travelEntry&&travelEntry!==found&&travelEntry.highlight)travelEntry.highlight.hide();
+      travelEntry=found;travelActive=true;travelName=name;found.obj.show();if(enabled)ensureHighlight(found).show();return true;
     }
     function setTravelGlowAt(ra,dec,active=true){
       const targetRa=Number(ra),targetDec=Number(dec);
