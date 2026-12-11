@@ -1,4 +1,5 @@
 Galaxy Viewer Release RC-V1.0.0.8 — BUILD 0009 deployment retry after clearing stale GitHub Pages deployment lock.
+Galaxy Viewer Release RC-V1.0.0.8 — BUILD 0009 deployment retry after clearing stale GitHub Pages deployment lock.
 Retry Build 0009 after correcting Pages deployment cancellation to use the numeric deployment ID.
 Retry Build 0009 using the documented Pages deployment cancellation endpoint, addressed by stale deployment SHA.
 Retry Build 0009 after adding cancellation retries and lock-settle delay.
@@ -23,3 +24,5 @@ RESTORE BUILD 0124: active pointer and release manifest target RC-V1.0.0.9-BLD-0
 Build 0125: 0124 flight choreography function unchanged; 21s total; +2s to 0-30% and 70-100% physical windows, 30-70% translation/rotation still 6.8s. Time-remap original 17s animation without pauses.
 
 Build 0125 clean deployment run: start a fresh workflow run after duplicate github-pages artifacts were created by retrying the prior deployment job; runtime unchanged.
+
+Roll 0206: extend only translation/rotation interpolation by +2.0s (8.1s–18.9s); retain 7.1s zoom-out and 7.1s zoom-in timing, all other behavior unchanged.
