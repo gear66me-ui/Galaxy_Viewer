@@ -2234,7 +2234,6 @@ function gvStartConstellationPolling(){
     gvSyncConstellationCenterLabel(true);
 }
 const GV_CONSTELLATION_MOVE_THRESHOLD_DEG=1;
-const GV_CONSTELLATION_CHECK_DELAY_MS=250;
 const GV_CONSTELLATION_SETTLE_DELAY_MS=350;
 function gvConstellationAngularMoveDeg(a,b){
     if(!a||!b)return Infinity;
@@ -3375,12 +3374,12 @@ function gvRenderTravelConstellationLabel(name){
     const labelName=String(name||'').trim().toUpperCase();
     gvConstellationCenterName=labelName;
     const letterCount=[...labelName.replace(/\\s/g,'')].length;
-    gvConstellationCenterLabel.replaceChildren();
-    if(labelName&&letterCount>12){
-        const prefix=document.createElement('span');prefix.textContent='CONSTELLATION';prefix.style.display='block';prefix.style.textAlign='center';
-        const constellation=document.createElement('span');constellation.textContent=labelName;constellation.style.display='block';constellation.style.textAlign='center';
-        gvConstellationCenterLabel.append(prefix,constellation);
-    }else gvConstellationCenterLabel.textContent=labelName?'CONSTELLATION '+labelName:'CONSTELLATION —';
+    gvConstellationPrefix.textContent='CONSTELLATION'+(labelName&&letterCount>12?'':' ');
+    gvConstellationName.textContent=labelName||'—';
+    gvConstellationPrefix.style.display=labelName&&letterCount>12?'block':'inline';
+    gvConstellationName.style.display=labelName&&letterCount>12?'block':'inline';
+    gvConstellationPrefix.style.textAlign='center';
+    gvConstellationName.style.textAlign='center';
 }
 function gvUpdateTravelConstellationAt(ra,dec,force=false){
     if(!gvNavigationTravelActive)return;
