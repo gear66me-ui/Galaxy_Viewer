@@ -1,6 +1,6 @@
 {
   "version": "RC-V1.0.1.4",
-  "viewer": "viewer/RC-V1.0.0.9-BLD-0209.py",
+  "viewer": "RC-V1.0.0.9-BLD-0209.py",
   "build": "0209",
   "deploymentRevision": "0209-earth-pointer-visibility-20261211"
 }
