@@ -1,11 +1,11 @@
 {
-  "release": "RC-V1.0.1.5",
+  "release": "RC-V1.0.1.6",
   "sourceBranch": "release",
-  "sourceCommit": "c85937899f1c8e908dcccc92ff898d791e3af0aa",
-  "build": "0212",
+  "sourceCommit": "d2d62dfe065c196ee6ca38240b2f5c0e75b6593e",
+  "build": "0213",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0212.py"
+    "viewer/RC-V1.0.0.9-BLD-0213.py"
   ],
-  "buildLabel": "BLD 0212 — retain BLD 0211 constellation overlay reset on every Random press including the first; restore the original Mollweide→spherical transition at the first-trip apex."
+  "buildLabel": "BLD 0213 — restore constellation name label visibility whenever constellation polling restarts after overlay reset; preserve BLD 0212 projection behavior and all other functionality."
 }
