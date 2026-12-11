@@ -1429,6 +1429,26 @@ function gvSetSkyOverlaysEnabled(enabled){
         else zones.hide?.();
     }catch(error){console.error('GV IAU ZONE TOGGLE FAILED',error)}
 }
+function gvResetSkyOverlaysForRandomTrip(){
+    if(!gvConstellationsActive)return Promise.resolve();
+    return (gvConstellationPromise||Promise.resolve(null)).then(async layer=>{
+        // Reset only after the first Random trip; keep the overlay off briefly to flush its render state.
+        gvStopConstellationPolling();
+        layer?.setEnabled(false);
+        const zones=window.GalaxyViewerConstellationRegions?.overlay;
+        zones?.hide?.();
+        await new Promise(resolve=>setTimeout(resolve,150));
+        layer?.setEnabled(true);
+        const center=aladin.getRaDec?.();
+        const ra=Number(Array.isArray(center)?center[0]:(center?.ra??center?.[0]));
+        const dec=Number(Array.isArray(center)?center[1]:(center?.dec??center?.[1]));
+        const name=Number.isFinite(ra)&&Number.isFinite(dec)?window.GalaxyViewerConstellationRegions?.getConstellationAt?.(ra,dec):null;
+        layer?.setCenterConstellation(name||null);
+        zones?.show?.();
+        gvStartConstellationPolling();
+    }).catch(error=>console.error('GV RANDOM-TRIP CONSTELLATION RESET FAILED',error));
+}
+
 const hamburger=window.GalaxyViewerHamburgerMenu.init({
     host:hosts.hamburger,
     onMenuAction(action){
@@ -4508,6 +4528,7 @@ async function gvNavigateSurveyIndex(nextIndex){
 // ECO: GV200-001
 // ============================================================================
 async function navigateRandom(){
+    const isFirstRandomTrip=gvFirstRandomOverlayRevealPending;
     // Reveal both sky-overlay systems on the first Random Galaxy trip only.
     // A manual toggle before that trip takes precedence over this automatic reveal.
     if(gvFirstRandomOverlayRevealPending){
@@ -4519,6 +4540,8 @@ async function navigateRandom(){
             gvSetSkyOverlaysEnabled(true);
         }
     }
+    // On later Random presses, reset enabled constellation layers before starting travel.
+    if(!isFirstRandomTrip&&gvConstellationsActive)await gvResetSkyOverlaysForRandomTrip();
     if(gvSurveyMode){
         if(navigationInFlight)return;
         if(gvSurveyMode.index<0)return gvNavigateSurveyIndex(Number.isInteger(gvSurveyMode.pendingIndex)?gvSurveyMode.pendingIndex:0);
