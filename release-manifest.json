@@ -1,11 +1,11 @@
 {
-  "release": "RC-V1.0.1.4",
+  "release": "RC-V1.0.1.5",
   "sourceBranch": "release",
-  "sourceCommit": "256628b3c3a02d31910bc25b59754057f6f28c17",
-  "build": "0211",
+  "sourceCommit": "c85937899f1c8e908dcccc92ff898d791e3af0aa",
+  "build": "0212",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0211.py"
+    "viewer/RC-V1.0.0.9-BLD-0212.py"
   ],
-  "buildLabel": "BLD 0211 — 20 ms travel constellation sampling; reset constellation artwork and zone overlays on every Random press including the first; switch MOL→SIN immediately on the first Random press."
+  "buildLabel": "BLD 0212 — retain BLD 0211 constellation overlay reset on every Random press including the first; restore the original Mollweide→spherical transition at the first-trip apex."
 }
