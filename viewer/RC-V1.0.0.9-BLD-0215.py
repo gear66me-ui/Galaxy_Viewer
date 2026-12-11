@@ -2200,13 +2200,14 @@ function gvSyncConstellationCenterLabel(force=false){
         const dec=Number(Array.isArray(center)?center[1]:(center?.dec??center?.[1]));
         if(!Number.isFinite(ra)||!Number.isFinite(dec))return;
         const current={ra,dec};
-        if(!force&&gvConstellationAngularMoveDeg(gvConstellationLastCheckedCenter,current)<GV_CONSTELLATION_MOVE_THRESHOLD_DEG)return;
-        gvConstellationLastCheckedCenter=current;
-        const key=Math.round(ra*100)+':'+Math.round(dec*100);
-        if(key===gvConstellationCenterKey)return;
-        gvConstellationCenterKey=key;
         const name=window.GalaxyViewerConstellationRegions?.getConstellationAt?.(ra,dec)||null;
         const labelName=String(name||'').trim().toUpperCase();
+        const moved=gvConstellationAngularMoveDeg(gvConstellationLastCheckedCenter,current);
+        if(!force&&moved<GV_CONSTELLATION_MOVE_THRESHOLD_DEG&&labelName===gvConstellationCenterName)return;
+        gvConstellationLastCheckedCenter=current;
+        const key=Math.round(ra*10000)+':'+Math.round(dec*10000);
+        if(key===gvConstellationCenterKey&&labelName===gvConstellationCenterName)return;
+        gvConstellationCenterKey=key;
         // Do not redraw/reapply the overlay when the center remains in the same constellation.
         if(labelName===gvConstellationCenterName)return;
         gvConstellationCenterName=labelName;
@@ -2225,8 +2226,13 @@ function gvQueueConstellationCenterRefresh(){
     const center=aladin.getRaDec?.();
     const ra=Number(Array.isArray(center)?center[0]:(center?.ra??center?.[0]));
     const dec=Number(Array.isArray(center)?center[1]:(center?.dec??center?.[1]));
-    if(Number.isFinite(ra)&&Number.isFinite(dec)&&gvConstellationAngularMoveDeg(gvConstellationLastCheckedCenter,{ra,dec})>=GV_CONSTELLATION_MOVE_THRESHOLD_DEG&&!gvConstellationCheckTimer){
-        gvConstellationCheckTimer=setTimeout(()=>{gvConstellationCheckTimer=0;gvSyncConstellationCenterLabel(false)},GV_CONSTELLATION_CHECK_DELAY_MS);
+    if(Number.isFinite(ra)&&Number.isFinite(dec)){
+        const currentName=String(window.GalaxyViewerConstellationRegions?.getConstellationAt?.(ra,dec)||'').trim().toUpperCase();
+        const crossedBoundary=currentName!==gvConstellationCenterName;
+        const moved=gvConstellationAngularMoveDeg(gvConstellationLastCheckedCenter,{ra,dec})>=GV_CONSTELLATION_MOVE_THRESHOLD_DEG;
+        if((crossedBoundary||moved)&&!gvConstellationCheckTimer){
+            gvConstellationCheckTimer=setTimeout(()=>{gvConstellationCheckTimer=0;gvSyncConstellationCenterLabel(false)},GV_CONSTELLATION_CHECK_DELAY_MS);
+        }
     }
     if(gvConstellationSettleTimer)clearTimeout(gvConstellationSettleTimer);
     gvConstellationSettleTimer=setTimeout(()=>{gvConstellationSettleTimer=0;gvSyncConstellationCenterLabel(true)},GV_CONSTELLATION_SETTLE_DELAY_MS);
@@ -3312,8 +3318,15 @@ function gvUpdateTravelConstellationAt(ra,dec,force=false){
     }).catch(error=>console.warn('GV TRAVEL CONSTELLATION UPDATE FAILED',error));
 }
 function gvSetTravelConstellationGlow(constellationName,ra,dec,active){
+    // Do not allocate or draw constellation overlays at startup. The first
+    // Random Galaxy trip is the first point at which this travel channel mounts.
+    if(!active&&!gvConstellationPromise){
+        gvTravelConstellationLastName=null;
+        gvTravelConstellationLastCheck=0;
+        return;
+    }
     // Travel beacons do not depend on the user opening the CONSTELLATIONS menu.
-    // Mount once, clear the old reticle highlight, then follow the moving center.
+    // Mount once on an active trip, clear the old reticle highlight, then follow the moving center.
     if(!gvConstellationPromise){
         if(!window.GalaxyViewerConstellationOverlay?.mount){
             console.error('GV CONSTELLATION TRAVEL GLOW UNAVAILABLE: overlay export missing');
