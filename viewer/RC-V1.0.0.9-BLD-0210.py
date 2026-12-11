@@ -8,7 +8,7 @@ import json
 VIEWER_VERSION = "RC-V1.0.0.9"
 # BUILD 0142 — demand-driven constellation and reticle polling. BUILD 0031 THREE-ROW HUD TRIP PLANNER: minimal transient caches and hidden-page polling suspension; preserve 0027 zoom behavior.
 # BUILD 0167 — preserve AVM image orientation through the HD WCS and Aladin camera handoff.
-BUILD_NUMBER = "0209"
+BUILD_NUMBER = "0210"
 # BLD 0205 trigger: run the single validated blue-glow / zoom-stop build.
 # BLD 0205 workflow trigger — validate neon banner runtime.
 # Build 0022: canonical emission age computed from redshift with one flat-LCDM cosmic-age equation for every galaxy.
@@ -92,8 +92,8 @@ display(Javascript(r"""
 (async()=>{
 'use strict';
 const VERSION='RC-V1.0.0.9';
-const GV200001_BUILD='0209'
-const GV_RUNTIME='0209';
+const GV200001_BUILD='0210'
+const GV_RUNTIME='0210';
 const fresh=url=>`${url}${url.includes('?')?'&':'?'}v=GV200001-${GV200001_BUILD}-RELEASE-1.0.0.9-BUILD-${GV200001_BUILD}`;
 const requestPortraitLock=()=>{try{const lock=screen?.orientation?.lock;if(typeof lock==='function')Promise.resolve(lock.call(screen.orientation,'portrait-primary')).catch(()=>{})}catch(_){}};
 requestPortraitLock();
