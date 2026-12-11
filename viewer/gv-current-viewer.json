@@ -1,6 +1,6 @@
 {
-  "version": "RC-V1.0.1.5",
-  "viewer": "RC-V1.0.0.9-BLD-0212.py",
-  "build": "0212",
-  "deploymentRevision": "0212-restore-original-mollweide-spherical-apex-transition-20261211"
+  "version": "RC-V1.0.1.6",
+  "viewer": "RC-V1.0.0.9-BLD-0213.py",
+  "build": "0213",
+  "deploymentRevision": "0213-restore-constellation-name-after-overlay-reset-20261211"
 }
