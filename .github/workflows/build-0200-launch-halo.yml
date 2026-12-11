@@ -53,7 +53,10 @@ jobs:
               assert "rawCommand>0?Math.min(rawCommand" not in js, "BLD 0205 must not clamp zoom-IN"
               assert "gv-constellation-overlay-0031.js" in js, "BLD 0205 ice-blue overlay module missing"
               assert "gvInstallConstellationHover" not in js, "BLD 0205 pointer-hover hit-testing must be removed"
-              assert 'const COLOR = "#BFEFFF"' in open("viewer/modules/constellation-overlay/gv-constellation-overlay-0031.js").read(), "BLD 0205 ice-blue wire color missing"
+              module=pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0031.js").read_text()
+              assert 'const COLOR = "#BFEFFF"' in module, "BLD 0205 ice-blue wire color missing"
+              assert 'const VERSION = "0030"' in module, "BLD 0205 constellation module must export compatibility version 0030"
+              pathlib.Path("/tmp/gv-constellation-overlay.js").write_text(module)
           elif build=="0200":
               assert 'window.fetch=async function(input,init)' in js
               assert 'abortActiveTileFetches()' in js
@@ -63,7 +66,8 @@ jobs:
           print(f"ACTIVE BUILD {build} PASS: Python compile, viewer extraction, runtime marker, and release metadata.")
           PY
           node --check /tmp/gv-active.js
-          echo "Active viewer JavaScript syntax validation passed."
+          if [[ "${build}" == "0205" ]]; then node --check /tmp/gv-constellation-overlay.js; fi
+          echo "Active viewer and constellation module JavaScript syntax validation passed."
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
