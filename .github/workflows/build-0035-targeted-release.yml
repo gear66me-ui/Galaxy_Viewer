@@ -4,6 +4,9 @@ name: Validate and Deploy RC-V1.0.0.9 (pointer-driven release)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - release
 
 permissions:
   contents: read
