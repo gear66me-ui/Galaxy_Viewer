@@ -9,7 +9,7 @@ VIEWER_VERSION = "RC-V1.0.0.9"
 # BUILD 0142 — demand-driven constellation and reticle polling. BUILD 0031 THREE-ROW HUD TRIP PLANNER: minimal transient caches and hidden-page polling suspension; preserve 0027 zoom behavior.
 # BUILD 0167 — preserve AVM image orientation through the HD WCS and Aladin camera handoff.
 BUILD_NUMBER = "0206"
-# BLD 0206 — add exactly 2.0 seconds to translation/rotation interpolation only; preserve zoom timing and all other behavior.
+# BLD 0206 — restore BLD 0205 choreography; extend Stage 2 by exactly 2.0 seconds only.
 # BLD 0205 workflow trigger — validate neon banner runtime.
 # Build 0022: canonical emission age computed from redshift with one flat-LCDM cosmic-age equation for every galaxy.
 # BUILD 0013 — live Earth-distance match constrained to current field of view
@@ -92,8 +92,8 @@ display(Javascript(r"""
 (async()=>{
 'use strict';
 const VERSION='RC-V1.0.0.9';
-const GV200001_BUILD='0206'
-const GV_RUNTIME='0206';
+const GV200001_BUILD='0205'
+const GV_RUNTIME='0205';
 const fresh=url=>`${url}${url.includes('?')?'&':'?'}v=GV200001-${GV200001_BUILD}-RELEASE-1.0.0.9-BUILD-${GV200001_BUILD}`;
 const requestPortraitLock=()=>{try{const lock=screen?.orientation?.lock;if(typeof lock==='function')Promise.resolve(lock.call(screen.orientation,'portrait-primary')).catch(()=>{})}catch(_){}};
 requestPortraitLock();
@@ -3327,15 +3327,15 @@ function gvFlightGreatCirclePosition(ra1,dec1,ra2,dec2,progress){
 }
 function gvFlightLogLerp(a,b,u){const x=Math.max(Number(a),1e-12),y=Math.max(Number(b),1e-12),t=gvFlightClamp01(u);return Math.exp(Math.log(x)+(Math.log(y)-Math.log(x))*t)}
 function gvFlightStateAt(sec,{firstHomeTrip,startFov,finalFov,maxFov,startRotation,targetRotation}){
-    const duration=firstHomeTrip?7.5:27,elapsed=Math.max(0,Number(sec)||0),t=gvFlightClamp01(elapsed/(firstHomeTrip?7.5:25));
+    const duration=firstHomeTrip?7.5:25,elapsed=Math.max(0,Number(sec)||0),t=gvFlightClamp01(elapsed/25);
     if(firstHomeTrip){
         const translateStart=.305,translationComplete=.695;
         let translation;if(t<=translateStart)translation=0;else if(t>=translationComplete)translation=1;else translation=gvFlightNavigationSmootherstep((t-translateStart)/(translationComplete-translateStart));
         let fov;if(t<=.50){const p=gvFlightNavigationSmootherstep(t/.50);fov=gvFlightLogLerp(startFov,maxFov,p)}else{const p=gvFlightNavigationSmootherstep((t-.50)/.50);fov=gvFlightLogLerp(maxFov,finalFov,p)}
         return {translation,fov,rotation:startRotation+gvFlightNormalizeRotationDelta(targetRotation-startRotation)*translation};
     }
-    const translationStartSeconds=8.1,translationCompleteSeconds=18.9;
-    const translation=gvFlightNavigationSmootherstep((elapsed-translationStartSeconds)/(translationCompleteSeconds-translationStartSeconds));
+    const translateStart=8.1,translationComplete=18.9;
+    let translation;if(elapsed<=translateStart)translation=0;else if(elapsed>=translationComplete)translation=1;else translation=gvFlightNavigationSmootherstep((elapsed-translateStart)/(translationComplete-translateStart));
     let fov;if(t<=.44){const p=gvFlightNavigationSmootherstep(t/.44);fov=gvFlightLogLerp(startFov,maxFov,p)}else if(t>=.56){const p=gvFlightNavigationSmootherstep((t-.56)/.44);fov=gvFlightLogLerp(maxFov,finalFov,p)}else{fov=maxFov}
     return {translation,fov,rotation:startRotation+gvFlightNormalizeRotationDelta(targetRotation-startRotation)*translation};
 }
@@ -3561,13 +3561,13 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
                 }catch(error){console.error('GV 130H ZOOM-IN CALLBACK FAILED',error)}
             }
             if(t<1&&sample!==lastSample){
-                const state=gvFlightStateAt(t*durationSeconds,{firstHomeTrip:false,startFov,finalFov,maxFov:40,startRotation,targetRotation});
+                const state=gvFlightStateAt(elapsedMs/1000,{firstHomeTrip:false,startFov,finalFov,maxFov:40,startRotation,targetRotation});
                 if(elapsedMs<7100){
-                    // BLD 0206: Phase 1 (0–7.1s): preserve existing zoom-out timing exactly.
+                    // BLD 0206: Stage 1 unchanged (0–7.1s); original zoom/FOV choreography retained.
                     aladin.setFov(state.fov);
                     lastSample=sample;
                 }else if(elapsedMs>=19900){
-                    // BLD 0206: Phase 3 (19.9–27.0s): preserve zoom-in curve; settle bird's-eye view once.
+                    // BLD 0206: Stage 3 unchanged in behavior (19.9–27.0s); settle once, then FOV only.
                     if(!birdseyeSettled){
                         gvSetEarthPointerPosition(ra1,dec1,true);
                         aladin.gotoRaDec(ra1,dec1);
@@ -3579,7 +3579,7 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
                     aladin.setFov(state.fov);
                     lastSample=sample;
                 }else{
-                    // BLD 0206: Phase 2 (7.1–19.9s): 12.8s window; translation/rotation interpolation extended by exactly 2.0s (8.1–18.9s).
+                    // BLD 0206: Stage 2 extended by exactly 2.0s (7.1–19.9s); no other stage retimed.
                     if(t<=zoomInThreshold&&state.fov>=GV_HD_RETIRE_FOV&&!gvHdTravelRetired){gvHdTravelRetired=true;applyDirectHdOpacity();console.info('GV HD RETIRED — 50° FOV THRESHOLD',{fov:Number(state.fov.toFixed(2))});}
                     aladin.setFov(state.fov);
                     if(state.translation>0&&state.translation<1){const pos=gvFlightGreatCirclePosition(ra0,dec0,ra1,dec1,state.translation);gvSetEarthPointerPosition(pos[0],pos[1],true);aladin.gotoRaDec(pos[0],pos[1]);gvUpdateTravelCoordinate(pos[0],pos[1],now);gvUpdateTravelConstellationAt(pos[0],pos[1]);if(now-gvEarthDistanceLastTravelSyncAt>=GV_EARTH_DISTANCE_TRAVEL_SYNC_INTERVAL_MS){gvEarthDistanceLastTravelSyncAt=now;gvSyncEarthDistanceToCenter(true)}}
