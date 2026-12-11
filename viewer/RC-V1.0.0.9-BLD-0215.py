@@ -257,7 +257,7 @@ await A.init;
 const aladin=A.aladin('#aladin-cosmic-command-test',{
     backgroundColor:'rgb(5, 22, 52)',
     survey:'https://stpubdata.s3.us-east-1.amazonaws.com/mast/skybackgrounds/DSSColor',
-    projection:'MOL',
+    projection:'AITOFF',
     fov:360,
     showReticle:false,
     showZoomControl:false,
