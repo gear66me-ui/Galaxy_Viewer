@@ -2,5 +2,5 @@
   "version": "RC-V1.0.1.4",
   "viewer": "RC-V1.0.0.9-BLD-0210.py",
   "build": "0210",
-  "deploymentRevision": "0210-constellation-sampling-20ms-20261211"
+  "deploymentRevision": "0210-random-navigation-overlay-reset-after-first-trip-20261211"
 }
