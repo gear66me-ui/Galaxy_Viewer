@@ -1402,6 +1402,23 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
               print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          elif pointer["build"] == "0224":
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0224.py").read_text()
+              compile(source, "RC-V1.0.0.9-BLD-0224.py", "exec")
+              assert 'BUILD_NUMBER = "0224"' in source
+              assert "const GV200001_BUILD='0224'" in source and "const GV_RUNTIME='0224';" in source
+              assert "gv-destination-route-panel" in source
+              assert "zIndex:'8801',display:'none',flexDirection:'column'" in source
+              assert "panel.style.zIndex='8901'" in source
+              assert ".gv-heads-up-display{top:128px!important}" in source
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0224 JavaScript extraction failed"
+              runtime = source[js_start:js_end]
+              pathlib.Path("/tmp/gv-build-0224-runtime.js").write_text(runtime)
+              subprocess.run(["node", "--check", "/tmp/gv-build-0224-runtime.js"], check=True)
+              print("BLD 0224 survey-dropdown layering and runtime syntax verified.")
           elif pointer["build"] == "0223":
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0223.py").read_text()
               compile(source, "RC-V1.0.0.9-BLD-0223.py", "exec")
