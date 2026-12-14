@@ -880,6 +880,23 @@ jobs:
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
               print("BLD 0217 VERIFIED: unique-edge IAU zone chain optimization, unchanged zone styling and wire-stick module, Python/JavaScript syntax.")
               sys.exit(0)
+          if build == "0226":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0226"' in rc
+              assert "const GV200001_BUILD='0226'" in rc and "const GV_RUNTIME='0226';" in rc
+              assert ".gv-heads-up-display{top:198px!important}" in rc, "Complete trip HUD/LED rows must move down an additional 50px from BLD 0225"
+              assert "top:'185px'" in rc and "top:'201px'" in rc, "TRIP title and chevron cue must move down an additional 50px"
+              assert "zIndex:'8801',display:'none',flexDirection:'column'" in rc and "panel.style.zIndex='8901'" in rc
+              assert "flex:0 0 auto;color:#9EDCFF" in rc
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0226-active.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0226-active.js"], check=True)
+              print("BLD 0226 active runtime syntax and complete trip planner geometry verified.")
+              sys.exit(0)
           if build == "0225":
               import subprocess
               compile(rc, expected_viewer, "exec")
@@ -1416,6 +1433,22 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
               print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          elif pointer["build"] == "0226":
+              import subprocess
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0226.py").read_text()
+              compile(source, "RC-V1.0.0.9-BLD-0226.py", "exec")
+              assert 'BUILD_NUMBER = "0226"' in source
+              assert "const GV200001_BUILD='0226'" in source and "const GV_RUNTIME='0226';" in source
+              assert ".gv-heads-up-display{top:198px!important}" in source
+              assert "top:'185px'" in source and "top:'201px'" in source
+              assert "zIndex:'8801',display:'none',flexDirection:'column'" in source and "panel.style.zIndex='8901'" in source
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0226-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0226-independent.js"], check=True)
+              print("BLD 0226 independently verified: +50px trip planner movement, prior dropdown layering, Python/JavaScript syntax.")
           elif pointer["build"] == "0225":
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0225.py").read_text()
               compile(source, "RC-V1.0.0.9-BLD-0225.py", "exec")
