@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "BLD-0224: destination constellation/galaxy banner z-index lowered behind survey dropdown",
-  "build": "0224",
+  "sourceCommit": "BLD-0225: complete trip planner moved down 20px; survey dropdown layering and destination label spacing preserved",
+  "build": "0225",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0224.py"
+    "viewer/RC-V1.0.0.9-BLD-0225.py"
   ]
 }
