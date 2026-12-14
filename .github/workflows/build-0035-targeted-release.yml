@@ -209,6 +209,27 @@ jobs:
               assert "gvNavigationTravelActive=false;gvConstellationPollingSuspended=false;" in flight, "BLD 0219 must resume polling on all flight exit paths"
               print("BLD 0219 VERIFIED: unique-edge IAU zone chain optimization, unchanged zone styling and wire-stick module, Python/JavaScript syntax.")
               sys.exit(0)
+          if build == "0222":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0222"' in rc
+              assert "const GV200001_BUILD='0222'" in rc and "const GV_RUNTIME='0222';" in rc
+              assert "gv-destination-route-panel" in rc and "gvSetDestinationRouteIndicator" in rc
+              assert "gvDestinationConstellationRow" in rc and "gvDestinationGalaxyRow" in rc
+              assert "gvSetDestinationRouteIndicator(destination,true)" in rc
+              assert "gvSetDestinationRouteIndicator(presentationDestination,false)" in rc
+              assert "gv028TripChevron1 2000ms" in rc and "gv028TripChevron2 2000ms" in rc and "gv028TripChevron3 2000ms" in rc
+              assert "const durationSeconds=25" in rc and "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-9/durationSeconds));" in rc
+              assert "constellationLabelThreshold" not in rc
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0222 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0222-runtime.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0222-runtime.js"], check=True)
+              print("BLD 0222 VERIFIED: destination constellation and galaxy tridents, arrival freeze, original travel choreography, Python/JavaScript syntax.")
+              sys.exit(0)
+
           if build == "0221":
               import subprocess
               compile(rc, expected_viewer, "exec")
@@ -1343,6 +1364,26 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
               print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          elif pointer["build"] == "0222":
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0222.py").read_text()
+              compile(source, "RC-V1.0.0.9-BLD-0222.py", "exec")
+              assert 'BUILD_NUMBER = "0222"' in source
+              assert "const GV200001_BUILD='0222'" in source and "const GV_RUNTIME='0222';" in source
+              assert "gv-destination-route-panel" in source and "gvSetDestinationRouteIndicator" in source
+              assert "gvDestinationConstellationRow" in source and "gvDestinationGalaxyRow" in source
+              assert "gvSetDestinationRouteIndicator(destination,true)" in source
+              assert "gvSetDestinationRouteIndicator(presentationDestination,false)" in source
+              assert "const durationSeconds=25" in source
+              assert "constellationLabelThreshold" not in source
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0222 JavaScript extraction failed"
+              runtime = source[js_start:js_end]
+              pathlib.Path("/tmp/gv-build-0222-runtime.js").write_text(runtime)
+              subprocess.run(["node", "--check", "/tmp/gv-build-0222-runtime.js"], check=True)
+              print("BLD 0222 destination route indicators and runtime syntax verified.")
+
           elif pointer["build"] == "0221":
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0221.py").read_text()
               compile(source, "RC-V1.0.0.9-BLD-0221.py", "exec")
