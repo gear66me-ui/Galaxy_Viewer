@@ -1249,6 +1249,24 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0216-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
               print("BLD 0216 independent syntax, module pin, Mollweide, zone styling, and banner styling verified.")
+          elif pointer["build"] == "0217":
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0217.py").read_text()
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0217.py", "exec")
+              assert 'BUILD_NUMBER = "0217"' in source and "const GV200001_BUILD='0217'" in source and "const GV_RUNTIME='0217';" in source
+              assert "const boundaryEdges=[],boundaryEdgeKeys=new Set(),boundaryAdjacency=new Map(),boundaryPoints=new Map();" in source
+              assert "const renderBoundaryChains=()=>{" in source and "const emitPath=(start,edge)=>{" in source
+              assert "const GV_IAU_BOUNDARY_COLOR='#0B3D66';" in source and "const GV_IAU_BOUNDARY_WIDTH=0.78;" in source and "const GV_IAU_BOUNDARY_OPACITY=0.88;" in source
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0217 JavaScript extraction failed in independent release validation"
+              pathlib.Path("/tmp/gv-build-0217-runtime.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0217-runtime.js"], check=True)
+              overlay = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js").read_text()
+              assert 'const VERSION = "0024";' in overlay
+              assert 'const COLOR = "#2874FF", WIDTH = 0.78' in overlay, "BLD 0217 must not alter constellation wire-stick styling"
+              subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
+              print("BLD 0217 independent runtime, zone optimization, and unchanged constellation overlay verified.")
           elif pointer["build"] == "0192":
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0192.py").read_text()
               compile(source, "RC-V1.0.0.9-BLD-0192.py", "exec")
