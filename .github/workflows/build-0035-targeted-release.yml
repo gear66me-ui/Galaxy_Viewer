@@ -742,6 +742,25 @@ jobs:
               subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
               print("BUILD 0186 RELEASE VALIDATION PASSED: reduced HUD/pointer polling, throttled coordinate overlay, duplicate pointer read removed, navigation choreography and HiPS suspension preserved, Python and JavaScript syntax verified.")
               sys.exit(0)
+          if build == "0217":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0217"' in rc and "const GV200001_BUILD='0217'" in rc and "const GV_RUNTIME='0217';" in rc, "BLD 0217 runtime identity markers mismatch"
+              assert "const boundaryEdges=[],boundaryEdgeKeys=new Set(),boundaryAdjacency=new Map(),boundaryPoints=new Map();" in rc, "BLD 0217 unique-edge graph missing"
+              assert "const renderBoundaryChains=()=>{" in rc and "const emitPath=(start,firstEdge)=>{" in rc, "BLD 0217 boundary-chain stitching missing"
+              assert "boundaryAdjacency.get(node)||[]).filter(i=>!boundaryEdges[i].used" in rc, "BLD 0217 must stitch through unused adjacent edges"
+              assert "overlay.add(A.polyline(path,{color:GV_IAU_BOUNDARY_COLOR,lineWidth:GV_IAU_BOUNDARY_WIDTH,opacity:GV_IAU_BOUNDARY_OPACITY}));" in rc, "BLD 0217 must render stitched paths with unchanged zone styling"
+              assert "const GV_IAU_BOUNDARY_COLOR='#0B3D66';" in rc and "const GV_IAU_BOUNDARY_WIDTH=0.78;" in rc and "const GV_IAU_BOUNDARY_OPACITY=0.88;" in rc, "BLD 0217 must preserve IAU zone styling"
+              overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js").read_text()
+              assert 'const COLOR = "#2874FF", WIDTH = 0.78' in overlay, "BLD 0217 must leave constellation wire-stick styling untouched"
+              assert "gv-constellation-overlay-0024.js" in rc and "297898296dc5d1b1f2f4931c4c0c2d2d8abe7a24" in rc, "BLD 0217 overlay dependency pin mismatch"
+              match = re.search(r'display\\(Javascript\\(r\"\"\"(.*?)\"\"\"\\)\\)', rc, re.S)
+              assert match, "BLD 0217 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0217-runtime.js").write_text(match.group(1))
+              subprocess.run(["node", "--check", "/tmp/gv-build-0217-runtime.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
+              print("BLD 0217 VERIFIED: unique-edge IAU zone chain optimization, unchanged zone styling and wire-stick module, Python/JavaScript syntax.")
+              sys.exit(0)
           assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Reticle OFF must stop both active polling intervals"
           assert "function gvStartReticlePolling(){" in rc and "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')updateDirectionalReticle()},500)" in rc and "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "Reticle and Earth pointer must use the current visibility-gated polling cadences"
           assert "if(gvReticleEnabled){gvResyncEarthPointerFromAladin();updateDirectionalReticle();gvStartReticlePolling()}" in rc and "else{gvStopReticlePolling();" in rc, "Reticle toggle must start and stop both polling intervals"
