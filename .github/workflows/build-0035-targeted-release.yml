@@ -209,6 +209,25 @@ jobs:
               assert "gvNavigationTravelActive=false;gvConstellationPollingSuspended=false;" in flight, "BLD 0219 must resume polling on all flight exit paths"
               print("BLD 0219 VERIFIED: unique-edge IAU zone chain optimization, unchanged zone styling and wire-stick module, Python/JavaScript syntax.")
               sys.exit(0)
+          if build == "0223":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0223"' in rc
+              assert "const GV200001_BUILD='0223'" in rc and "const GV_RUNTIME='0223';" in rc
+              assert "gv-destination-route-panel" in rc and "gvSetDestinationRouteIndicator" in rc
+              assert ".gv-heads-up-display{top:128px!important}" in rc, "BLD 0223 trip LED rows must move down exactly 10px"
+              assert "top:'115px'" in rc and "top:'131px'" in rc, "BLD 0223 TRIP callout and cue must move down exactly 10px"
+              assert "flex:0 0 auto;color:#9EDCFF" in rc, "BLD 0223 destination name must sit directly after its label"
+              assert "const durationSeconds=25" in rc and "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-9/durationSeconds));" in rc
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0223 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0223-runtime.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0223-runtime.js"], check=True)
+              print("BLD 0223 VERIFIED: trip planner shifted down 10px, destination label spacing tightened, original travel choreography preserved, Python/JavaScript syntax.")
+              sys.exit(0)
+
           if build == "0222":
               import subprocess
               compile(rc, expected_viewer, "exec")
