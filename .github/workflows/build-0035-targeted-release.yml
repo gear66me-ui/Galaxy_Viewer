@@ -880,6 +880,25 @@ jobs:
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
               print("BLD 0217 VERIFIED: unique-edge IAU zone chain optimization, unchanged zone styling and wire-stick module, Python/JavaScript syntax.")
               sys.exit(0)
+          if build == "0232":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0232"' in rc
+              assert "const GV200001_BUILD='0232'" in rc and "const GV_RUNTIME='0232';" in rc
+              assert "font:400 9.75px/1.2" in rc and "font:400 10.8px/1.2" in rc
+              assert "flex-direction:column;justify-content:center;align-items:center" in rc
+              assert "white-space:normal;overflow-wrap:anywhere" in rc
+              assert "gv-route-trident" not in rc[rc.index("gvDestinationRouteStyle.textContent='"):rc.index("';",rc.index("gvDestinationRouteStyle.textContent='"))]
+              assert "row.append(title,name)" in rc
+              assert "gvDestinationGalaxyRow.row.style.display=(labelName===gvDestinationRouteState?.constellation)?'flex':'none';" in rc
+              js_start_marker = 'display(Javascript(r\"\"\"'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('\"\"\"))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0232-active.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0232-active.js"], check=True)
+              print("BLD 0232 verified: centered +50% constellation typography, two-line wrapping, no trident arrows.")
+              sys.exit(0)
           if build == "0231":
               import subprocess
               compile(rc, expected_viewer, "exec")
@@ -1517,6 +1536,24 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
               print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          elif pointer["build"] == "0232":
+              import subprocess
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0232.py").read_text()
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0232.py", "exec")
+              assert 'BUILD_NUMBER = "0232"' in source
+              assert "const GV200001_BUILD='0232'" in source and "const GV_RUNTIME='0232';" in source
+              assert "font:400 9.75px/1.2" in source and "font:400 10.8px/1.2" in source
+              assert "flex-direction:column;justify-content:center;align-items:center" in source
+              assert "white-space:normal;overflow-wrap:anywhere" in source
+              assert "gv-route-trident" not in source[source.index("gvDestinationRouteStyle.textContent='"):source.index("';",source.index("gvDestinationRouteStyle.textContent='"))]
+              assert "row.append(title,name)" in source
+              js_start_marker = 'display(Javascript(r\"\"\"'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('\"\"\"))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0232-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0232-independent.js"], check=True)
+              print("BLD 0232 independently verified: centered larger two-line constellation tile, no tridents.")
           elif pointer["build"] == "0231":
               import subprocess
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0231.py").read_text()
