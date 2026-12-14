@@ -3923,7 +3923,7 @@ function gvPreloadConstellationArtwork(name){
     };
     return attempt(0);
 }
-const gvFirstDestinationPreloadKick=gvStartFirstDestinationPreload().catch(error=>{console.error('GV FIRST DESTINATION PRELOAD FAILED',error);throw error});
+const gvFirstDestinationPreloadKick=gvStartFirstDestinationPreload().catch(error=>{console.warn('GV FIRST DESTINATION PRELOAD DEFERRED; viewer will retry during first trip',error);return null});
 
 // ROLL 0025 — release transient renderer resources when Android backgrounds the viewer.
 // This does not pretend to clear Android's private HTTP cache. It releases live resources
