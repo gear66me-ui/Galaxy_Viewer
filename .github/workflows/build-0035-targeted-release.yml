@@ -209,6 +209,25 @@ jobs:
               assert "gvNavigationTravelActive=false;gvConstellationPollingSuspended=false;" in flight, "BLD 0219 must resume polling on all flight exit paths"
               print("BLD 0219 VERIFIED: unique-edge IAU zone chain optimization, unchanged zone styling and wire-stick module, Python/JavaScript syntax.")
               sys.exit(0)
+          if build == "0224":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0224"' in rc
+              assert "const GV200001_BUILD='0224'" in rc and "const GV_RUNTIME='0224';" in rc
+              assert "gv-destination-route-panel" in rc
+              assert "zIndex:'8801',display:'none',flexDirection:'column'" in rc, "Destination banner must sit behind the survey dropdown"
+              assert "panel.style.zIndex='8901'" in rc, "Survey dropdown must remain above destination banner"
+              assert ".gv-heads-up-display{top:128px!important}" in rc
+              assert "flex:0 0 auto;color:#9EDCFF" in rc
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0224 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0224-runtime.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0224-runtime.js"], check=True)
+              print("BLD 0224 VERIFIED: destination banner behind survey dropdown; Python/JavaScript syntax and prior layout changes preserved.")
+              sys.exit(0)
+
           if build == "0223":
               import subprocess
               compile(rc, expected_viewer, "exec")
