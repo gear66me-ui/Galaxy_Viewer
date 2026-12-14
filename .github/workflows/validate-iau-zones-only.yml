@@ -1,0 +1,94 @@
+name: Galaxy Viewer — IAU Constellation Zones Only
+
+on:
+  pull_request:
+    branches: [release]
+    paths:
+      - "viewer/RC-V1.0.0.9-BLD-0217.py"
+      - ".github/workflows/validate-iau-zones-only.yml"
+  push:
+    branches:
+      - "optimize/iau-zones-only-bld0217"
+    paths:
+      - "viewer/RC-V1.0.0.9-BLD-0217.py"
+      - ".github/workflows/validate-iau-zones-only.yml"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or commit to validate"
+        required: true
+        default: "optimize/iau-zones-only-bld0217"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iau-zones-only-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-iau-zones:
+    name: Validate isolated IAU zone change
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout requested change (never release)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Confirm this workflow cannot build or publish a release
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF_NAME}" != "release"
+          echo "Validation-only run; no release pointer, APK, deployment, or release branch writes."
+
+      - name: Verify change scope
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git diff --name-only "$BASE_SHA...$HEAD_SHA" | sort > /tmp/changed-files.txt
+          cat /tmp/changed-files.txt
+          if grep -Ev '^(viewer/RC-V1.0.0.9-BLD-0217.py|\.github/workflows/validate-iau-zones-only.yml)$' /tmp/changed-files.txt; then
+            echo "Unexpected file outside the IAU-zone change scope."
+            exit 1
+          fi
+
+      - name: Validate Python source syntax
+        run: python -m py_compile viewer/RC-V1.0.0.9-BLD-0217.py
+
+      - name: Extract embedded application JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          source = Path("viewer/RC-V1.0.0.9-BLD-0217.py").read_text(encoding="utf-8")
+          match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
+          if not match:
+              raise SystemExit("Embedded JavaScript block not found")
+          Path("/tmp/galaxy-viewer-embedded.js").write_text(match.group(1), encoding="utf-8")
+          print(f"Extracted {len(match.group(1)):,} characters of embedded JavaScript")
+          PY
+
+      - name: Validate embedded JavaScript syntax
+        run: |
+          set -euo pipefail
+          node --check /tmp/galaxy-viewer-embedded.js
+
+      - name: Publish validation source artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IAU-Zones-Only-Validation-Source
+          path: |
+            viewer/RC-V1.0.0.9-BLD-0217.py
+            /tmp/galaxy-viewer-embedded.js
+          if-no-files-found: error
+          retention-days: 14
