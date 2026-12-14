@@ -880,6 +880,22 @@ jobs:
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
               print("BLD 0217 VERIFIED: unique-edge IAU zone chain optimization, unchanged zone styling and wire-stick module, Python/JavaScript syntax.")
               sys.exit(0)
+          if build == "0235":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0235"' in rc
+              assert "const GV200001_BUILD='0235'" in rc and "const GV_RUNTIME='0235';" in rc
+              assert "border:'1px solid rgba(40,116,255,.90)'" in rc
+              assert "0 0 5px rgba(40,116,255,.42)" in rc
+              assert "width:'236px'" in rc and "height:26px;min-height:26px;max-height:26px" in rc
+              js_start_marker = 'display(Javascript(r\"\"\"'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('\"\"\"))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0235-active.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0235-active.js"], check=True)
+              print("BLD 0235 verified: destination banner edge uses wire-stick blue #2874FF; dimensions and behavior preserved.")
+              sys.exit(0)
           if build == "0234":
               import subprocess
               compile(rc, expected_viewer, "exec")
@@ -1576,6 +1592,22 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
               print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          elif pointer["build"] == "0235":
+              import subprocess
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0235.py").read_text()
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0235.py", "exec")
+              assert 'BUILD_NUMBER = "0235"' in source
+              assert "const GV200001_BUILD='0235'" in source and "const GV_RUNTIME='0235';" in source
+              assert "border:'1px solid rgba(40,116,255,.90)'" in source
+              assert "0 0 5px rgba(40,116,255,.42)" in source
+              assert "width:'236px'" in source and "height:26px;min-height:26px;max-height:26px" in source
+              js_start_marker = 'display(Javascript(r\"\"\"'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('\"\"\"))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0235-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0235-independent.js"], check=True)
+              print("BLD 0235 independently verified: blue wire-stick border, original banner dimensions retained.")
           elif pointer["build"] == "0234":
               import subprocess
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0234.py").read_text()
