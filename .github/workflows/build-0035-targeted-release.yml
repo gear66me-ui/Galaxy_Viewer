@@ -161,9 +161,11 @@ jobs:
               assert "const GV_IAU_BOUNDARY_COLOR='#0B3D66';" in rc and "const GV_IAU_BOUNDARY_WIDTH=0.78;" in rc and "const GV_IAU_BOUNDARY_OPACITY=0.88;" in rc, "BLD 0217 must preserve IAU zone color, width, and opacity"
               assert "const COLOR = \"#2874FF\", WIDTH = 0.78" in (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js").read_text(), "BLD 0217 must leave constellation wire-stick styling untouched"
               assert "gv-constellation-overlay-0024.js" in rc and "297898296dc5d1b1f2f4931c4c0c2d2d8abe7a24" in rc, "BLD 0217 overlay dependency pin mismatch"
-              match = re.search(r'display\\(Javascript\\(r\"\"\"(.*?)\"\"\"\\)\\)', rc, re.S)
-              assert match, "BLD 0217 embedded JavaScript extraction failed"
-              pathlib.Path("/tmp/gv-build-0217-runtime.js").write_text(match.group(1))
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0217 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0217-runtime.js").write_text(rc[js_start:js_end])
               subprocess.run(["node", "--check", "/tmp/gv-build-0217-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
               print("BLD 0217 VERIFIED: unique-edge IAU zone chain optimization, unchanged zone styling and wire-stick module, Python/JavaScript syntax.")
