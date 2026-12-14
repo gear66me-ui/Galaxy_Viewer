@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "BLD-0233: restore fixed-size two-line constellation tile and remove unsafe trident DOM access",
-  "build": "0233",
+  "sourceCommit": "BLD-0234: 1.25x animated travel trident; solid white arrival and manual-pan state; banner dimensions unchanged",
+  "build": "0234",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0233.py"
+    "viewer/RC-V1.0.0.9-BLD-0234.py"
   ]
 }
