@@ -155,7 +155,7 @@ jobs:
               compile(rc, expected_viewer, "exec")
               assert 'BUILD_NUMBER = "0217"' in rc and "const GV200001_BUILD='0217'" in rc and "const GV_RUNTIME='0217';" in rc, "BLD 0217 runtime identity markers mismatch"
               assert "const boundaryEdges=[],boundaryEdgeKeys=new Set(),boundaryAdjacency=new Map(),boundaryPoints=new Map();" in rc, "BLD 0217 unique-edge graph missing"
-              assert "const renderBoundaryChains=()=>{" in rc and "const emitPath=(start,firstEdge)=>{" in rc, "BLD 0217 boundary-chain stitching missing"
+              assert "const renderBoundaryChains=()=>{" in rc and "const emitPath=(start,edge)=>{" in rc, "BLD 0217 boundary-chain stitching missing"
               assert "boundaryAdjacency.get(node)||[]).filter(i=>!boundaryEdges[i].used" in rc, "BLD 0217 must stitch through unused adjacent edges"
               assert "overlay.add(A.polyline(path,{color:GV_IAU_BOUNDARY_COLOR,lineWidth:GV_IAU_BOUNDARY_WIDTH,opacity:GV_IAU_BOUNDARY_OPACITY}));" in rc, "BLD 0217 must render stitched paths with unchanged zone styling"
               assert "const GV_IAU_BOUNDARY_COLOR='#0B3D66';" in rc and "const GV_IAU_BOUNDARY_WIDTH=0.78;" in rc and "const GV_IAU_BOUNDARY_OPACITY=0.88;" in rc, "BLD 0217 must preserve IAU zone color, width, and opacity"
