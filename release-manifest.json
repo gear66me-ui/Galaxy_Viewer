@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "BLD-0219 restore constellation polling suspension during travel",
-  "build": "0219",
+  "sourceCommit": "BLD-0220 constellation banner phase-two visibility and white destination highlight",
+  "build": "0220",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0219.py"
+    "viewer/RC-V1.0.0.9-BLD-0220.py"
   ]
 }
