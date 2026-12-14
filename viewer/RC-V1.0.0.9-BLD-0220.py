@@ -4452,6 +4452,7 @@ async function navigateRandom(){
             gvFirstDestinationPreload.then(warm=>{if(warm?.destination===destination)console.info('GV FIRST DESTINATION PRELOAD READY FOR ACTIVE TRIP')}).catch(error=>console.error('GV FIRST DESTINATION PRELOAD UNAVAILABLE',error));
         }
         if(randomAttempt!==gvRandomNavigationGeneration)return;
+        gvSetTravelConstellationGlow(destination?.constellation,Number(destination?.ra),Number(destination?.dec),true);
         if(historyIndex<history.length-1)history.splice(historyIndex+1);
         history.push(destination);if(history.length>130)history.shift();
         historyIndex=history.length-1;
