@@ -1442,8 +1442,6 @@ function gvSetSkyOverlaysEnabled(enabled){
     const zones=window.GalaxyViewerConstellationRegions?.overlay;
     try{if(on)zones?.show?.();else zones?.hide?.()}catch(error){console.warn('GV IAU ZONE TOGGLE FAILED',error)}
 }
-// Start with both IAU zones and constellation diagrams hidden until the first Random Galaxy.
-gvSetSkyOverlaysEnabled(false);
 const hamburger=window.GalaxyViewerHamburgerMenu.init({
     host:hosts.hamburger,
     onMenuAction(action){
