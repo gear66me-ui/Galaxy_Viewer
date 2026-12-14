@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "BLD-0232: constellation tile text +50%, vertically/horizontally centered, wraps long names, trident arrows removed",
-  "build": "0232",
+  "sourceCommit": "BLD-0233: restore fixed-size two-line constellation tile and remove unsafe trident DOM access",
+  "build": "0233",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0232.py"
+    "viewer/RC-V1.0.0.9-BLD-0233.py"
   ]
 }
