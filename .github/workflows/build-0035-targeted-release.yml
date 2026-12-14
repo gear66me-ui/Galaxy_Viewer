@@ -880,6 +880,28 @@ jobs:
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
               print("BLD 0217 VERIFIED: unique-edge IAU zone chain optimization, unchanged zone styling and wire-stick module, Python/JavaScript syntax.")
               sys.exit(0)
+          if build == "0234":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0234"' in rc
+              assert "const GV200001_BUILD='0234'" in rc and "const GV_RUNTIME='0234';" in rc
+              assert "width:'236px'" in rc and "height:26px;min-height:26px;max-height:26px" in rc
+              assert "width:22.5px;height:15px" in rc
+              assert "animation:gv028TripChevron1 2000ms ease-in-out infinite" in rc
+              assert "animation:gv028TripChevron2 2000ms ease-in-out infinite" in rc
+              assert "animation:gv028TripChevron3 2000ms ease-in-out infinite" in rc
+              assert "trident.classList.toggle('gv-traveling',Boolean(traveling))" in rc
+              assert "trident.classList.toggle('gv-arrived',!traveling)" in rc
+              assert "gvDestinationConstellationRow.trident.classList.add('gv-arrived')" in rc
+              assert "gvDestinationGalaxyRow.row.style.display='none'" in rc
+              js_start_marker = 'display(Javascript(r\"\"\"'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('\"\"\"))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0234-active.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0234-active.js"], check=True)
+              print("BLD 0234 verified: animated trip trident, solid arrival/manual-pan trident, 1.25x size, unchanged banner dimensions.")
+              sys.exit(0)
           if build == "0233":
               import subprocess
               compile(rc, expected_viewer, "exec")
@@ -1554,6 +1576,27 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
               print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          elif pointer["build"] == "0234":
+              import subprocess
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0234.py").read_text()
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0234.py", "exec")
+              assert 'BUILD_NUMBER = "0234"' in source
+              assert "const GV200001_BUILD='0234'" in source and "const GV_RUNTIME='0234';" in source
+              assert "width:'236px'" in source and "height:26px;min-height:26px;max-height:26px" in source
+              assert "width:22.5px;height:15px" in source
+              assert "animation:gv028TripChevron1 2000ms ease-in-out infinite" in source
+              assert "animation:gv028TripChevron2 2000ms ease-in-out infinite" in source
+              assert "animation:gv028TripChevron3 2000ms ease-in-out infinite" in source
+              assert "trident.classList.toggle('gv-traveling',Boolean(traveling))" in source
+              assert "gvDestinationConstellationRow.trident.classList.add('gv-arrived')" in source
+              assert "gvDestinationGalaxyRow.row.style.display='none'" in source
+              js_start_marker = 'display(Javascript(r\"\"\"'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('\"\"\"))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0234-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0234-independent.js"], check=True)
+              print("BLD 0234 independently verified: travel animation, solid arrival/manual pan state, unchanged banner size.")
           elif pointer["build"] == "0233":
               import subprocess
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0233.py").read_text()
