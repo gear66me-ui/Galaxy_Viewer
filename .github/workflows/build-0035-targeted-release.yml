@@ -881,6 +881,7 @@ jobs:
               print("BLD 0217 VERIFIED: unique-edge IAU zone chain optimization, unchanged zone styling and wire-stick module, Python/JavaScript syntax.")
               sys.exit(0)
           if build == "0225":
+              import subprocess
               compile(rc, expected_viewer, "exec")
               assert 'BUILD_NUMBER = "0225"' in rc and "const GV200001_BUILD='0225'" in rc and "const GV_RUNTIME='0225';" in rc
               assert ".gv-heads-up-display{top:148px!important}" in rc
