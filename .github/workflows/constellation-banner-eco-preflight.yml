@@ -1,0 +1,99 @@
+name: Galaxy Viewer Constellation Banner ECO Preflight
+
+on:
+  push:
+    branches:
+      - beta
+    paths:
+      - .github/workflows/constellation-banner-eco-preflight.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: constellation-banner-eco-preflight-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  read-only-preflight:
+    name: Read-only baseline and integration-point inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact triggering commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Record baseline identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Repository: ${GITHUB_REPOSITORY}"
+          echo "Branch: ${GITHUB_REF_NAME}"
+          echo "Commit: $(git rev-parse HEAD)"
+          echo "This workflow performs read-only inspection only."
+
+      - name: Inventory existing banner and destination-highlight integration points
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 <<'PY'
+          import pathlib, re, subprocess, sys
+
+          patterns = {
+              "banner": re.compile(r"constellation.{0,100}banner|banner.{0,100}constellation", re.I),
+              "destination": re.compile(r"destination.{0,100}constellation|constellation.{0,100}destination", re.I),
+              "highlight": re.compile(r"constellation.{0,100}highlight|highlight.{0,100}constellation", re.I),
+              "phase_two": re.compile(r"phase.?two|phase2|phase_2", re.I),
+              "random_galaxy": re.compile(r"random.?galaxy", re.I),
+          }
+          excluded = {".git", ".github", "node_modules", "vendor", "dist", "build", "__pycache__"}
+          files = subprocess.check_output(["git", "ls-files", "-z"], text=True).split("\0")
+          counts = {key: 0 for key in patterns}
+          findings = []
+          for name in filter(None, files):
+              path = pathlib.Path(name)
+              if any(part in excluded for part in path.parts):
+                  continue
+              try:
+                  data = path.read_bytes()
+                  if b"\0" in data or len(data) > 2_000_000:
+                      continue
+                  text = data.decode("utf-8")
+              except (OSError, UnicodeDecodeError):
+                  continue
+              for lineno, line in enumerate(text.splitlines(), 1):
+                  matched = [key for key, rx in patterns.items() if rx.search(line)]
+                  for key in matched:
+                      counts[key] += 1
+                  if matched:
+                      findings.append((name, lineno, ",".join(matched), line.strip()[:240]))
+          print("=== READ-ONLY ECO PREFLIGHT INVENTORY ===")
+          for key, count in counts.items():
+              print(f"{key}: {count} matching lines")
+          print("\n=== CANDIDATE SOURCE LOCATIONS ===")
+          for name, lineno, tags, line in findings:
+              print(f"{name}:{lineno} [{tags}] {line}")
+          if not findings:
+              print("No textual candidates found; manual source inspection is required.")
+          print("\nNo source files were modified.")
+          PY
+
+      - name: Publish inventory report
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Constellation Banner ECO Preflight"
+            echo
+            echo "- Commit: ${GITHUB_SHA}"
+            echo "- Branch: ${GITHUB_REF_NAME}"
+            echo "- Mode: read-only inventory"
+            echo "- Scope: banner, destination constellation, highlight, Phase Two, Random Galaxy"
+            echo
+            echo "Detailed candidate locations are available in the job log."
+            echo "No application source was modified; no implementation or deployment was performed."
+          } >> "$GITHUB_STEP_SUMMARY"
