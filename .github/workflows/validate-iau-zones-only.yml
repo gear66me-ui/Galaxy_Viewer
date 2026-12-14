@@ -4,13 +4,13 @@ on:
   pull_request:
     branches: [release]
     paths:
-      - "viewer/RC-V1.0.0.9-BLD-0216.py"
+      - "viewer/RC-V1.0.0.9-BLD-0217.py"
       - ".github/workflows/validate-iau-zones-only.yml"
   push:
     branches:
       - "optimize/iau-zones-only-bld0217"
     paths:
-      - "viewer/RC-V1.0.0.9-BLD-0216.py"
+      - "viewer/RC-V1.0.0.9-BLD-0217.py"
       - ".github/workflows/validate-iau-zones-only.yml"
   workflow_dispatch:
     inputs:
@@ -55,13 +55,13 @@ jobs:
           set -euo pipefail
           git diff --name-only "$BASE_SHA...$HEAD_SHA" | sort > /tmp/changed-files.txt
           cat /tmp/changed-files.txt
-          if grep -Ev '^(viewer/RC-V1.0.0.9-BLD-0216.py|\.github/workflows/validate-iau-zones-only.yml)$' /tmp/changed-files.txt; then
+          if grep -Ev '^(viewer/RC-V1.0.0.9-BLD-0217.py|\.github/workflows/validate-iau-zones-only.yml)$' /tmp/changed-files.txt; then
             echo "Unexpected file outside the IAU-zone change scope."
             exit 1
           fi
 
       - name: Validate Python source syntax
-        run: python -m py_compile viewer/RC-V1.0.0.9-BLD-0216.py
+        run: python -m py_compile viewer/RC-V1.0.0.9-BLD-0217.py
 
       - name: Extract embedded application JavaScript
         shell: bash
@@ -70,7 +70,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import re
-          source = Path("viewer/RC-V1.0.0.9-BLD-0216.py").read_text(encoding="utf-8")
+          source = Path("viewer/RC-V1.0.0.9-BLD-0217.py").read_text(encoding="utf-8")
           match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
           if not match:
               raise SystemExit("Embedded JavaScript block not found")
@@ -88,7 +88,7 @@ jobs:
         with:
           name: IAU-Zones-Only-Validation-Source
           path: |
-            viewer/RC-V1.0.0.9-BLD-0216.py
+            viewer/RC-V1.0.0.9-BLD-0217.py
             /tmp/galaxy-viewer-embedded.js
           if-no-files-found: error
           retention-days: 14
