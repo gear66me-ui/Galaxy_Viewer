@@ -1324,6 +1324,24 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
               print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          elif pointer["build"] == "0221":
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0221.py").read_text()
+              compile(source, "RC-V1.0.0.9-BLD-0221.py", "exec")
+              assert 'BUILD_NUMBER = "0221"' in source
+              assert "const GV200001_BUILD='0221'" in source and "const GV_RUNTIME='0221';" in source
+              assert "const durationSeconds=25" in source
+              assert "constellationLabelThreshold=.716-2/durationSeconds" in source
+              assert "if(!phaseTwoCompleted&&t>=constellationLabelThreshold)" in source
+              assert "if(!phaseTwoCompleted&&t>=.716)" not in source
+              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-9/durationSeconds));" in source
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0221 JavaScript extraction failed"
+              runtime = source[js_start:js_end]
+              pathlib.Path("/tmp/gv-build-0221-runtime.js").write_text(runtime)
+              subprocess.run(["node", "--check", "/tmp/gv-build-0221-runtime.js"], check=True)
+              print("BLD 0221 VERIFIED: two-second-earlier constellation banner, unchanged 25-second travel and HiPS suspension, Python/JavaScript syntax.")
           else:
               raise AssertionError(f"Unsupported active build for this independent release check: {pointer['build']}")
           PY
