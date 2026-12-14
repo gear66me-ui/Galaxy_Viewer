@@ -2312,7 +2312,7 @@ function gvSyncSurveySelectButton(){
     gvConstellationCenterLabel.style.left=center+'px';
     gvConstellationCenterLabel.style.transform='translateX(-50%)';
     gvConstellationCenterLabel.style.textAlign='center';
-    gvConstellationCenterLabel.style.display='block';
+    gvConstellationCenterLabel.style.display='none';
     gvSyncConstellationCenterLabel();
     gvSurveySelectGroup.style.width=groupWidth+'px';
     document.documentElement.style.setProperty('--gv-survey-control-width',groupWidth+'px');
