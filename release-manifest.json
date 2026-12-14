@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "BLD-0228: centered two-line icy constellation pointer banner; BLD 0227 behavior preserved",
-  "build": "0228",
+  "sourceCommit": "BLD-0229: pointer-driven top banner switches to centered constellation-only display on pan; icy white neon-blue glow",
+  "build": "0229",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0228.py"
+    "viewer/RC-V1.0.0.9-BLD-0229.py"
   ]
 }
