@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "BLD-0218 label-only travel crossing experiment",
-  "build": "0218",
+  "sourceCommit": "BLD-0219 restore constellation polling suspension during travel",
+  "build": "0219",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0218.py"
+    "viewer/RC-V1.0.0.9-BLD-0219.py"
   ]
 }
