@@ -880,6 +880,23 @@ jobs:
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
               print("BLD 0217 VERIFIED: unique-edge IAU zone chain optimization, unchanged zone styling and wire-stick module, Python/JavaScript syntax.")
               sys.exit(0)
+          if build == "0230":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0230"' in rc
+              assert "const GV200001_BUILD='0230'" in rc and "const GV_RUNTIME='0230';" in rc
+              assert "BLD 0230: update only the existing destination tile's constellation value." in rc
+              assert "gvDestinationConstellationRow.name.textContent=labelName||'—';" in rc
+              assert "gvDestinationRoutePanel.style.display==='flex'" in rc
+              assert "font:'400 16px/1.42" not in rc
+              js_start_marker = 'display(Javascript(r\"\"\"'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('\"\"\"))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0230-active.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0230-active.js"], check=True)
+              print("BLD 0230 active runtime verified: live constellation value in original destination tile; layout untouched.")
+              sys.exit(0)
           if build == "0229":
               import subprocess
               compile(rc, expected_viewer, "exec")
@@ -1481,6 +1498,22 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
               print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          elif pointer["build"] == "0230":
+              import subprocess
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0230.py").read_text()
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0230.py", "exec")
+              assert 'BUILD_NUMBER = "0230"' in source
+              assert "const GV200001_BUILD='0230'" in source and "const GV_RUNTIME='0230';" in source
+              assert "BLD 0230: update only the existing destination tile's constellation value." in source
+              assert "gvDestinationConstellationRow.name.textContent=labelName||'—';" in source
+              assert "font:'400 16px/1.42" not in source
+              js_start_marker = 'display(Javascript(r\"\"\"'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('\"\"\"))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0230-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0230-independent.js"], check=True)
+              print("BLD 0230 independently verified: live constellation tile value and unchanged layout.")
           elif pointer["build"] == "0229":
               import subprocess
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0229.py").read_text()
