@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "a54a5645d8d9cdd5214b9df88da38e71c138aa31",
-  "build": "0217",
+  "sourceCommit": "BLD-0218 label-only travel crossing experiment",
+  "build": "0218",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0217.py"
+    "viewer/RC-V1.0.0.9-BLD-0218.py"
   ]
 }
