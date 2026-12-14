@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "BLD-0222 destination constellation and galaxy trident indicators",
-  "build": "0222",
+  "sourceCommit": "BLD-0223 trip planner moved down 10px and destination label spacing tightened",
+  "build": "0223",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0222.py"
+    "viewer/RC-V1.0.0.9-BLD-0223.py"
   ]
 }
