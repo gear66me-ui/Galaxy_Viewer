@@ -1183,29 +1183,14 @@ if(window.GalaxyNavigator?.VERSION!=='013'||typeof window.GalaxyNavigator.mount!
       throw new Error('Bundled IAU boundary dataset failed validation');
     const overlay=A.graphicOverlay({color:GV_IAU_BOUNDARY_COLOR,lineWidth:GV_IAU_BOUNDARY_WIDTH});
     aladin.addOverlay(overlay);
-    // Collect unique boundary edges first, then stitch degree-2 vertices into
-    // longer paths. This reduces Aladin polyline objects without simplifying
-    // or moving any IAU boundary coordinate.
-    let rendered=0,vertices=0,validFeatures=0,closedRingCount=0,openRingCount=0;
-    const boundaryEdges=[],boundaryEdgeKeys=new Set(),boundaryAdjacency=new Map(),boundaryPoints=new Map();
-    const pointKey=p=>Number(p[0]).toFixed(6)+","+Number(p[1]).toFixed(6);
-    const addEdge=(a,b)=>{
-      const ka=pointKey(a),kb=pointKey(b);
-      if(ka===kb)return;
-      const key=ka<kb?ka+"|"+kb:kb+"|"+ka;
-      if(boundaryEdgeKeys.has(key))return;
-      boundaryEdgeKeys.add(key);
-      boundaryPoints.set(ka,a);boundaryPoints.set(kb,b);
-      const index=boundaryEdges.length;
-      boundaryEdges.push({a:ka,b:kb,used:false});
-      if(!boundaryAdjacency.has(ka))boundaryAdjacency.set(ka,[]);
-      if(!boundaryAdjacency.has(kb))boundaryAdjacency.set(kb,[]);
-      boundaryAdjacency.get(ka).push(index);boundaryAdjacency.get(kb).push(index);
-    };
+    let rendered=0,vertices=0,validFeatures=0;
     const addBoundaryLine=line=>{
       let part=[];
       const flush=()=>{
-        for(let i=1;i<part.length;i++)addEdge(part[i-1],part[i]);
+        if(part.length>=2){
+          overlay.add(A.polyline(part,{color:GV_IAU_BOUNDARY_COLOR,lineWidth:GV_IAU_BOUNDARY_WIDTH,opacity:GV_IAU_BOUNDARY_OPACITY}));
+          rendered++;
+        }
         part=[];
       };
       for(const point of line){
@@ -1217,14 +1202,15 @@ if(window.GalaxyNavigator?.VERSION!=='013'||typeof window.GalaxyNavigator.mount!
           const prev=part[part.length-1];
           const delta=ra-prev[0];
           if(Math.abs(delta)>180){
-            // Keep the 0h/24h seam split exactly as in the original renderer.
+            // Preserve each edge crossing the 0h/24h seam instead of dropping it.
             const crossesEast=delta < -180;
             const seam=crossesEast?360:0;
             const otherSeam=crossesEast?0:360;
             const adjustedRa=crossesEast?ra+360:ra-360;
             const fraction=(seam-prev[0])/(adjustedRa-prev[0]);
             const seamDec=prev[1]+fraction*(dec-prev[1]);
-            part.push([seam,seamDec]);flush();
+            part.push([seam,seamDec]);
+            flush();
             part.push([otherSeam,seamDec],[ra,dec]);
           }else part.push([ra,dec]);
         }else part.push([ra,dec]);
@@ -1232,37 +1218,7 @@ if(window.GalaxyNavigator?.VERSION!=='013'||typeof window.GalaxyNavigator.mount!
       }
       flush();
     };
-    const renderBoundaryChains=()=>{
-      const walk=(start,firstEdge)=>{
-        const path=[start];let node=start,edgeIndex=firstEdge;
-        while(edgeIndex!==undefined&&!boundaryEdges[edgeIndex].used){
-          const edge=boundaryEdges[edgeIndex];edge.used=true;
-          node=edge.a===node?edge.b:edge.a;
-          path.push(node);
-          const available=(boundaryAdjacency.get(node)||[]).filter(i=>!boundaryEdges[i].used);
-          if(!available.length)break;
-          // Continue through junctions along an unused edge: every source edge
-          // is emitted once, with no synthetic connector or repeated segment.
-          edgeIndex=available[0];
-        }
-        return path;
-      };
-      const emitPath=(start,edge)=>{
-        const path=walk(start,edge).map(key=>boundaryPoints.get(key));
-        if(path.length>=2){
-          overlay.add(A.polyline(path,{color:GV_IAU_BOUNDARY_COLOR,lineWidth:GV_IAU_BOUNDARY_WIDTH,opacity:GV_IAU_BOUNDARY_OPACITY}));
-          rendered++;
-        }
-      };
-      // Start trails at odd-degree vertices to minimize path fragmentation.
-      for(const [node,edges] of boundaryAdjacency){
-        if(edges.length%2===0)continue;
-        for(const edge of edges)if(!boundaryEdges[edge].used)emitPath(node,edge);
-      }
-      // Any remaining edges belong to closed components.
-      for(let i=0;i<boundaryEdges.length;i++)if(!boundaryEdges[i].used)emitPath(boundaryEdges[i].a,i);
-    };
-    let acceptedRingCount=0;
+    let closedRingCount=0,openRingCount=0;
     const addClosedRing=ring=>{
       if(!Array.isArray(ring)||ring.length<4)return;
       const first=ring[0],last=ring[ring.length-1];
@@ -1271,22 +1227,21 @@ if(window.GalaxyNavigator?.VERSION!=='013'||typeof window.GalaxyNavigator.mount!
       if(isClosed)closedRingCount++;else openRingCount++;
       const closed=ring.slice();
       if(!isClosed)closed.push(first);
-      addBoundaryLine(closed);acceptedRingCount++;
+      addBoundaryLine(closed);
     };
     for(const feature of data.features){
       const geometry=feature&&feature.geometry;
       if(!geometry||!Array.isArray(geometry.coordinates))continue;
       if(geometry.type==='Polygon'){
-        const before=acceptedRingCount;
+        const before=rendered;
         geometry.coordinates.forEach(addClosedRing);
-        if(acceptedRingCount>before)validFeatures++;
+        if(rendered>before)validFeatures++;
       }else if(geometry.type==='MultiPolygon'){
-        const before=acceptedRingCount;
+        const before=rendered;
         geometry.coordinates.forEach(poly=>Array.isArray(poly)&&poly.forEach(addClosedRing));
-        if(acceptedRingCount>before)validFeatures++;
+        if(rendered>before)validFeatures++;
       }
     }
-    renderBoundaryChains();
     if(rendered<80||vertices<1000||validFeatures<80||closedRingCount<80)
       throw new Error('IAU constellation polygons failed closure/geometry validation: segments='+rendered+', vertices='+vertices+', features='+validFeatures+', closedRings='+closedRingCount);
     // Startup Mollweide is a clean sky map; enable IAU zone boundaries on first Random Galaxy.
