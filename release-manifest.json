@@ -1,7 +1,7 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "BLD-0223 trip planner moved down 10px and destination label spacing tightened",
+  "sourceCommit": "BLD-0223 trip planner moved down 10px; galaxy label spacing tightened; active release validator updated",
   "build": "0223",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
