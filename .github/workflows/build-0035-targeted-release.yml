@@ -1328,6 +1328,15 @@ jobs:
               raise AssertionError(f"Unsupported active build for this independent release check: {pointer['build']}")
           PY
 
+  stage-and-upload-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release for Pages publication
+        uses: actions/checkout@v4
+        with:
+          ref: release
+          fetch-depth: 1
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
@@ -1350,9 +1359,8 @@ jobs:
           name: github-pages-${{ github.run_attempt }}
           path: _site
 
-
   deploy-release:
-    needs: validate-and-deploy
+    needs: stage-and-upload-pages
     runs-on: ubuntu-latest
     permissions:
       pages: write
