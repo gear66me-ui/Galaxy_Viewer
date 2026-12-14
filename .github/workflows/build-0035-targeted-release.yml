@@ -880,6 +880,24 @@ jobs:
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
               print("BLD 0217 VERIFIED: unique-edge IAU zone chain optimization, unchanged zone styling and wire-stick module, Python/JavaScript syntax.")
               sys.exit(0)
+          if build == "0233":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0233"' in rc
+              assert "const GV200001_BUILD='0233'" in rc and "const GV_RUNTIME='0233';" in rc
+              assert ".gv-destination-route-row:first-child{height:26px;min-height:26px;max-height:26px" in rc
+              assert "font:400 9.75px/11px" in rc and "font:400 10.8px/14px" in rc
+              assert ".gv-destination-route-row:nth-child(2){display:none!important}" in rc
+              assert "item.trident.classList" not in rc
+              assert "row.append(title,name)" in rc
+              js_start_marker = 'display(Javascript(r\"\"\"'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('\"\"\"))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0233-active.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0233-active.js"], check=True)
+              print("BLD 0233 verified: fixed original banner dimensions, two centered lines, larger name, safe navigation without trident DOM.")
+              sys.exit(0)
           if build == "0232":
               import subprocess
               compile(rc, expected_viewer, "exec")
@@ -1536,6 +1554,23 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
               print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          elif pointer["build"] == "0233":
+              import subprocess
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0233.py").read_text()
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0233.py", "exec")
+              assert 'BUILD_NUMBER = "0233"' in source
+              assert "const GV200001_BUILD='0233'" in source and "const GV_RUNTIME='0233';" in source
+              assert ".gv-destination-route-row:first-child{height:26px;min-height:26px;max-height:26px" in source
+              assert "font:400 9.75px/11px" in source and "font:400 10.8px/14px" in source
+              assert ".gv-destination-route-row:nth-child(2){display:none!important}" in source
+              assert "item.trident.classList" not in source
+              js_start_marker = 'display(Javascript(r\"\"\"'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('\"\"\"))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0233-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0233-independent.js"], check=True)
+              print("BLD 0233 verified: unchanged banner size, centered two-line constellation label, no unsafe trident access.")
           elif pointer["build"] == "0232":
               import subprocess
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0232.py").read_text()
