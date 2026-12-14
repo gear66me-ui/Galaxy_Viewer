@@ -176,7 +176,7 @@ try{
      const [pointerText,viewerText,moduleText]=await Promise.all([
        read(BASE+'gv-current-viewer.json?repair='+Date.now()),
        (async()=>{const p=JSON.parse(await read(BASE+'gv-current-viewer.json?repair='+Date.now()));return {p,src:await read(BASE+p.viewer+'?repair='+Date.now())}})(),
-       read(BASE+'modules/constellation-overlay/gv-constellation-overlay-0031.js?repair='+Date.now())
+       read(BASE+'modules/constellation-overlay/gv-constellation-overlay-0033.js?repair='+Date.now())
      ]);
      const p=JSON.parse(pointerText);
      const guard=viewerText.src.match(/GalaxyViewerConstellationOverlay\?\.VERSION\s*!==\s*['"]([^'"]+)['"]/);
