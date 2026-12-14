@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "BLD-0227: trip planner moved up 20px; all BLD 0226 behavior preserved",
-  "build": "0227",
+  "sourceCommit": "BLD-0228: centered two-line icy constellation pointer banner; BLD 0227 behavior preserved",
+  "build": "0228",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0227.py"
+    "viewer/RC-V1.0.0.9-BLD-0228.py"
   ]
 }
