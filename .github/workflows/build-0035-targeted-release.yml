@@ -194,7 +194,7 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0219-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
               travel_start = rc.index("function gvUpdateTravelConstellationAt(")
-              travel_end = rc.index("\\nfunction gvSetTravelConstellationGlow(", travel_start)
+              travel_end = rc.index("\nfunction gvSetTravelConstellationGlow(", travel_start)
               travel_update = rc[travel_start:travel_end]
               assert "gvRenderTravelConstellationLabel(name);" in travel_update, "BLD 0219 must keep the live constellation banner"
               assert "setTravelGlow" not in travel_update and "setCenterConstellation" not in travel_update and "clearTravelGlow" not in travel_update, "BLD 0219 crossing handler must not mutate Aladin overlays during camera travel"
