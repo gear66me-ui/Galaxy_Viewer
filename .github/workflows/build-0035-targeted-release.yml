@@ -1364,6 +1364,23 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
               print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          elif pointer["build"] == "0223":
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0223.py").read_text()
+              compile(source, "RC-V1.0.0.9-BLD-0223.py", "exec")
+              assert 'BUILD_NUMBER = "0223"' in source
+              assert "const GV200001_BUILD='0223'" in source and "const GV_RUNTIME='0223';" in source
+              assert ".gv-heads-up-display{top:128px!important}" in source, "Trip LED rows must move down exactly 10px"
+              assert "top:'115px'" in source and "top:'131px'" in source, "TRIP callout and chevron cue must move down exactly 10px"
+              assert "flex:0 0 auto;color:#9EDCFF" in source, "Destination name must sit directly after its GALAXY label"
+              assert "gv-destination-route-panel" in source and "gvSetDestinationRouteIndicator" in source
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0223 JavaScript extraction failed"
+              runtime = source[js_start:js_end]
+              pathlib.Path("/tmp/gv-build-0223-runtime.js").write_text(runtime)
+              subprocess.run(["node", "--check", "/tmp/gv-build-0223-runtime.js"], check=True)
+              print("BLD 0223 VERIFIED: trip planner moved down 10px, destination label spacing tightened, Python/JavaScript syntax.")
           elif pointer["build"] == "0222":
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0222.py").read_text()
               compile(source, "RC-V1.0.0.9-BLD-0222.py", "exec")
