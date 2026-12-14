@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "BLD-0226: complete trip planner moved down an additional 50px; prior dropdown layering and destination spacing preserved",
-  "build": "0226",
+  "sourceCommit": "BLD-0227: trip planner moved up 20px; all BLD 0226 behavior preserved",
+  "build": "0227",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0226.py"
+    "viewer/RC-V1.0.0.9-BLD-0227.py"
   ]
 }
