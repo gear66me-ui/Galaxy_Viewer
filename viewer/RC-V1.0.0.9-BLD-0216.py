@@ -1240,24 +1240,27 @@ if(window.GalaxyNavigator?.VERSION!=='013'||typeof window.GalaxyNavigator.mount!
           node=edge.a===node?edge.b:edge.a;
           path.push(node);
           const available=(boundaryAdjacency.get(node)||[]).filter(i=>!boundaryEdges[i].used);
-          if(available.length!==1)break;
+          if(!available.length)break;
+          // Continue through junctions along an unused edge: every source edge
+          // is emitted once, with no synthetic connector or repeated segment.
           edgeIndex=available[0];
         }
         return path;
       };
-      // Stop at junctions; only degree-2 vertices are collapsed into a path.
-      for(const [node,edges] of boundaryAdjacency){
-        if(edges.length===2)continue;
-        for(const edge of edges)if(!boundaryEdges[edge].used){
-          const path=walk(node,edge).map(key=>boundaryPoints.get(key));
-          if(path.length>=2){overlay.add(A.polyline(path,{color:GV_IAU_BOUNDARY_COLOR,lineWidth:GV_IAU_BOUNDARY_WIDTH,opacity:GV_IAU_BOUNDARY_OPACITY}));rendered++;}
+      const emitPath=(start,edge)=>{
+        const path=walk(start,edge).map(key=>boundaryPoints.get(key));
+        if(path.length>=2){
+          overlay.add(A.polyline(path,{color:GV_IAU_BOUNDARY_COLOR,lineWidth:GV_IAU_BOUNDARY_WIDTH,opacity:GV_IAU_BOUNDARY_OPACITY}));
+          rendered++;
         }
+      };
+      // Start trails at odd-degree vertices to minimize path fragmentation.
+      for(const [node,edges] of boundaryAdjacency){
+        if(edges.length%2===0)continue;
+        for(const edge of edges)if(!boundaryEdges[edge].used)emitPath(node,edge);
       }
-      // Remaining edges are closed loops.
-      for(let i=0;i<boundaryEdges.length;i++)if(!boundaryEdges[i].used){
-        const path=walk(boundaryEdges[i].a,i).map(key=>boundaryPoints.get(key));
-        if(path.length>=2){overlay.add(A.polyline(path,{color:GV_IAU_BOUNDARY_COLOR,lineWidth:GV_IAU_BOUNDARY_WIDTH,opacity:GV_IAU_BOUNDARY_OPACITY}));rendered++;}
-      }
+      // Any remaining edges belong to closed components.
+      for(let i=0;i<boundaryEdges.length;i++)if(!boundaryEdges[i].used)emitPath(boundaryEdges[i].a,i);
     };
     let acceptedRingCount=0;
     const addClosedRing=ring=>{
