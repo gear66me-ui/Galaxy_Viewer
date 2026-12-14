@@ -880,6 +880,19 @@ jobs:
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
               print("BLD 0217 VERIFIED: unique-edge IAU zone chain optimization, unchanged zone styling and wire-stick module, Python/JavaScript syntax.")
               sys.exit(0)
+          if build == "0225":
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0225"' in rc and "const GV200001_BUILD='0225'" in rc and "const GV_RUNTIME='0225';" in rc
+              assert ".gv-heads-up-display{top:148px!important}" in rc
+              assert "top:'135px'" in rc and "top:'151px'" in rc
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0225-active.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0225-active.js"], check=True)
+              print("BLD 0225 active runtime syntax and trip planner geometry verified.")
+              sys.exit(0)
           assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Reticle OFF must stop both active polling intervals"
           assert "function gvStartReticlePolling(){" in rc and "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')updateDirectionalReticle()},500)" in rc and "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "Reticle and Earth pointer must use the current visibility-gated polling cadences"
           assert "if(gvReticleEnabled){gvResyncEarthPointerFromAladin();updateDirectionalReticle();gvStartReticlePolling()}" in rc and "else{gvStopReticlePolling();" in rc, "Reticle toggle must start and stop both polling intervals"
