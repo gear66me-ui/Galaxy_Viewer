@@ -1654,6 +1654,31 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
               print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          elif pointer["build"] == "0239":
+              import subprocess
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0239.py").read_text()
+              overlay = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js").read_text()
+              launch = pathlib.Path("viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0239.py", "exec")
+              assert 'BUILD_NUMBER = "0239"' in source
+              assert "const GV200001_BUILD='0239'" in source and "const GV_RUNTIME='0239';" in source
+              assert "GalaxyViewerConstellationOverlay?.VERSION!=='0034'" in source
+              assert "constellation-overlay-0034.js" in source
+              assert 'const VERSION = "0034";' in overlay
+              assert "gv-constellation-overlay-0034.js" in launch
+              active_state = source.index("let gvConstellationsActive=false;")
+              artwork_state = source.index("let gvConstellationArtworkWatchdog=0;")
+              startup_off = source.index("gvSetSkyOverlaysEnabled(false);")
+              stop_polling = source.index("function gvStopConstellationPolling(){")
+              assert active_state < artwork_state < startup_off < stop_polling, "BLD 0239 startup must initialize overlay and polling state before disabling overlays"
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0239 JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0239-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0239-independent.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js"], check=True)
+              print("BLD 0239 independently verified: Python/JavaScript syntax, overlay 0034 pin, launch dependency, and startup initialization order.")
           elif pointer["build"] == "0237":
               import subprocess
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0237.py").read_text()
