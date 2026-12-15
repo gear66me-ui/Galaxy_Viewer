@@ -1800,7 +1800,7 @@ jobs:
               assert "(!gvConstellationsActive&&!routeBannerActive)" in source
               assert "gvDestinationConstellationRow.name.textContent=labelName||'—';" in source
               assert "0 0 22px rgba(0,82,255,.82)" in source
-              assert "font:400 7.2px/13px \\"GV Space Age\\"" in source
+              assert 'font:400 7.2px/13px "GV Space Age"' in source
               js_start_marker = 'display(Javascript(r\"\"\"'
               js_start = source.index(js_start_marker) + len(js_start_marker)
               js_end = source.rfind('\"\"\"))')
