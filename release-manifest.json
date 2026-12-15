@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "Add symmetric layered neon-blue halo to IAU zone boundaries",
-  "build": "0237",
+  "sourceCommit": "Build 0238: white IAU boundaries with broad layered electric-blue glow",
+  "build": "0238",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0237.py"
+    "viewer/RC-V1.0.0.9-BLD-0238.py"
   ]
 }
