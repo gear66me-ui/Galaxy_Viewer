@@ -1,0 +1,95 @@
+name: Galaxy Viewer — Wave 2 768px decode-cap validation
+
+on:
+  push:
+    branches:
+      - wave2-stutter-0260
+    paths:
+      - viewer/RC-V1.0.0.9-BLD-0260.py
+      - .github/workflows/wave2-stutter-0260.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: galaxy-viewer-wave2-stutter-0260
+  cancel-in-progress: false
+
+jobs:
+  validate-768px-experiment:
+    name: Validate isolated 768px decode-cap experiment
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out experimental branch and release baseline
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify the only source changes are build identity and decode cap
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin release --depth=1
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+
+          baseline_path = "viewer/RC-V1.0.0.9-BLD-0259.py"
+          candidate_path = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0260.py")
+          baseline = subprocess.check_output(
+              ["git", "show", f"origin/release:{baseline_path}"], text=True
+          )
+          candidate = candidate_path.read_text(encoding="utf-8")
+
+          compile(baseline, baseline_path, "exec")
+          compile(candidate, candidate_path.name, "exec")
+          assert 'BUILD_NUMBER = "0259"' in baseline
+          assert 'BUILD_NUMBER = "0260"' in candidate
+          assert "const GV200001_BUILD='0259'" in baseline
+          assert "const GV200001_BUILD='0260'" in candidate
+          assert "const GV_RUNTIME='0259';" in baseline
+          assert "const GV_RUNTIME='0260';" in candidate
+          assert baseline.count("const MAX_BLEND_DIMENSION=1024;") == 1
+          assert candidate.count("const MAX_BLEND_DIMENSION=768;") == 1
+
+          normalized = candidate.replace('BUILD_NUMBER = "0260"', 'BUILD_NUMBER = "0259"')
+          normalized = normalized.replace("const GV200001_BUILD='0260'", "const GV200001_BUILD='0259'")
+          normalized = normalized.replace("const GV_RUNTIME='0260';", "const GV_RUNTIME='0259';")
+          normalized = normalized.replace("const MAX_BLEND_DIMENSION=768;", "const MAX_BLEND_DIMENSION=1024;")
+          assert normalized == baseline, "Unexpected source changes beyond build identity and 768px cap"
+
+          def runtime(source, label):
+              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
+              assert match, f"{label}: embedded JavaScript extraction failed"
+              return match.group(1)
+
+          js = runtime(candidate, "BLD 0260")
+          assert js.count("const MAX_BLEND_DIMENSION=768;") == 1
+          pathlib.Path("/tmp/gv-wave2-0260.js").write_text(js, encoding="utf-8")
+          print("PASS: Python syntax")
+          print("PASS: embedded JavaScript extracted")
+          print("PASS: exact one-variable experiment — MAX_BLEND_DIMENSION 1024 → 768")
+          print("PASS: all other source content matches BLD 0259 after build-identity normalization")
+          PY
+
+          node --check /tmp/gv-wave2-0260.js
+
+      - name: Confirm no release pointer or release files changed
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code origin/release...HEAD -- viewer/gv-current-viewer.json
+          git diff --exit-code origin/release...HEAD -- viewer/RC-V1.0.0.9-BLD-0259.py
+          echo "PASS: release pointer unchanged."
+          echo "PASS: BLD 0259 baseline unchanged."
+
+      - name: Report device-only evaluation
+        run: |
+          echo "STATIC VALIDATION ONLY — NO DEPLOYMENT OR RELEASE ACTIVATION."
+          echo "Install/run the experimental build separately for Samsung Galaxy A16 visual testing."
