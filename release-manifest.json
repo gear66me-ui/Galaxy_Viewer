@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "BLD 0245: white IAU zones 0.4 px at 50% opacity; hidden at startup and revealed on Random Galaxy; blue wire-stick palette unchanged",
-  "build": "0245",
+  "sourceCommit": "BLD 0246: Random Galaxy reveals IAU zones only; no automatic constellation wire-stick/highlight activation; zone styling 0.4 px / 50%; original blue wire-stick palette preserved",
+  "build": "0246",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0245.py"
+    "viewer/RC-V1.0.0.9-BLD-0246.py"
   ]
 }
