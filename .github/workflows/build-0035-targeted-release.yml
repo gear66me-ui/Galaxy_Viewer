@@ -2182,6 +2182,22 @@ jobs:
               pathlib.Path("/tmp/gv-build-0254-runtime.js").write_text(runtime)
               subprocess.run(["node", "--check", "/tmp/gv-build-0254-runtime.js"], check=True)
               print("BLD 0254 VERIFIED: Python/JavaScript syntax; zoom-priority polling suspension; 450ms debounce; live FOV readout and navigation watchdog preserved.")
+          elif pointer["build"] == "0255":
+              import subprocess, re
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0255.py").read_text()
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0255.py", "exec")
+              assert 'BUILD_NUMBER = "0255"' in source
+              assert "const GV200001_BUILD='0255'" in source and "const GV_RUNTIME='0255';" in source
+              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
+              assert match, "BLD 0255 embedded JavaScript extraction failed"
+              runtime = match.group(1)
+              assert "const zoomOutHardStopY=r.top+(r.height*.34);" in runtime
+              assert "const boundedClientY=Math.max(clientY,zoomOutHardStopY);" in runtime
+              assert "gvSetZoomCommand(((boundedClientY-(r.top+r.height/2))/(r.height/2)));" in runtime
+              assert "function gvSetZoomPriorityMode" not in runtime, "Unsuccessful BLD 0254 zoom-priority scheduler must remain removed"
+              pathlib.Path("/tmp/gv-build-0255-runtime.js").write_text(runtime)
+              subprocess.run(["node", "--check", "/tmp/gv-build-0255-runtime.js"], check=True)
+              print("BLD 0255 VERIFIED: Python/JavaScript syntax; upward zoom-out hard stop at 66% of rail from bottom; full downward zoom-in travel; BLD 0254 scheduler removed.")
           else:
               raise AssertionError(f"Unsupported active build for this independent release check: {pointer['build']}")
           PY
