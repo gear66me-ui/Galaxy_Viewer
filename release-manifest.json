@@ -1,7 +1,7 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "Refine IAU zone lines: #A8DFFF, 0.585px, opacity 0.78",
+  "sourceCommit": "Make splash completion timeout non-fatal; BLD 0237 aether zone style",
   "build": "0237",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
