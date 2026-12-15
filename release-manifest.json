@@ -1,7 +1,7 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "Apply approved IAU zone styling: #55B8FF, 0.439px, opacity 0.62",
+  "sourceCommit": "Apply approved IAU zone color #006BFF; retain 0.439px width and full opacity",
   "build": "0237",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
