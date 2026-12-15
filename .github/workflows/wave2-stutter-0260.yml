@@ -93,3 +93,5 @@ jobs:
         run: |
           echo "STATIC VALIDATION ONLY — NO DEPLOYMENT OR RELEASE ACTIVATION."
           echo "Install/run the experimental build separately for Samsung Galaxy A16 visual testing."
+
+# Manual retrigger requested for the BLD 0260 768px candidate validation.
