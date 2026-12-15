@@ -6,7 +6,7 @@
   const VERSION = "0034";
   const LINE_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line.csv";
   const STAR_URL = "https://cdn.jsdelivr.net/gh/creativival/hipparcos_planetarium_data_creator@main/data/hip_constellation_line_star.csv";
-  const COLOR = "#2874FF", WIDTH = 0.66, HIGHLIGHT_COLOR = "#FFFFFF", HIGHLIGHT_WIDTH = 0.66;
+  const COLOR = "#FFFFFF", WIDTH = 0.4, HIGHLIGHT_COLOR = "#FFFFFF", HIGHLIGHT_WIDTH = 0.4;
   async function csv(url) { const r=await fetch(url,{cache:"force-cache"}); if(!r.ok)throw Error("CONSTELLATION DATA HTTP "+r.status); return r.text(); }
   function parseStars(text) {
     const map=new Map();
@@ -138,7 +138,7 @@
     function setEnabled(next){
       enabled=!!next;
       for(const e of overlays.values()){if(enabled)e.obj.show();else e.obj.hide();e.highlight.hide();}
-      if(enabled){if(centerEntry){centerEntry.obj.show();centerEntry.highlight.show();}if(travelActive&&travelEntry){travelEntry.obj.show();travelEntry.highlight.show();}}
+      if(enabled){if(centerEntry){centerEntry.obj.show();centerEntry.highlight.hide();}if(travelActive&&travelEntry){travelEntry.obj.show();travelEntry.highlight.hide();}}
       return enabled;
     }
     const NAME_ALIASES=Object.freeze({
@@ -177,14 +177,14 @@
       if(centerEntry===found&&centerName===(name||null))return !!found;
       if(centerEntry&&centerEntry!==found)centerEntry.highlight.hide();
       centerEntry=found;centerName=name||null;
-      if(found&&enabled){found.obj.show();found.highlight.show();}
+      if(found&&enabled){found.obj.show();found.highlight.hide();}
       return !!found;
     }
     function setTravelGlow(name,active){
-      if(!active||!name){if(travelEntry)travelEntry.highlight.hide();travelEntry=null;travelActive=false;travelName=null;if(centerEntry&&enabled){centerEntry.obj.show();centerEntry.highlight.show();}return false;}
+      if(!active||!name){if(travelEntry)travelEntry.highlight.hide();travelEntry=null;travelActive=false;travelName=null;if(centerEntry&&enabled){centerEntry.obj.show();centerEntry.highlight.hide();}return false;}
       const found=findByName(name);if(!found)return false;
       if(travelEntry&&travelEntry!==found)travelEntry.highlight.hide();
-      travelEntry=found;travelActive=true;travelName=name;found.obj.show();found.highlight.show();return true;
+      travelEntry=found;travelActive=true;travelName=name;found.obj.show();found.highlight.hide();return true;
     }
     function setTravelGlowAt(ra,dec,active=true){
       const targetRa=Number(ra),targetDec=Number(dec);
