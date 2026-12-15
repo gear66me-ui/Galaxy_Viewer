@@ -880,6 +880,26 @@ jobs:
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
               print("BLD 0217 VERIFIED: unique-edge IAU zone chain optimization, unchanged zone styling and wire-stick module, Python/JavaScript syntax.")
               sys.exit(0)
+          if build == "0236":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0236"' in rc
+              assert "const GV200001_BUILD='0236'" in rc and "const GV_RUNTIME='0236';" in rc
+              assert "const GV_IAU_BOUNDARY_COLOR='#C8E4FF';" in rc
+              assert "const GV_IAU_BOUNDARY_OPACITY=0.88;" in rc
+              assert "constellation-overlay-0034.js" in rc
+              module = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js").read_text()
+              assert 'const VERSION = "0034";' in module
+              assert 'const COLOR = "#2874FF", WIDTH = 0.66, HIGHLIGHT_COLOR = "#FFFFFF", HIGHLIGHT_WIDTH = 0.66;' in module
+              js_start_marker = 'display(Javascript(r\"\"\"'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('\"\"\"))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0236-active.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0236-active.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js"], check=True)
+              print("BLD 0236 verified: wire and highlight thickness 0.66px; zone color #C8E4FF; zone opacity retained at 0.88.")
+              sys.exit(0)
           if build == "0235":
               import subprocess
               compile(rc, expected_viewer, "exec")
@@ -1592,6 +1612,26 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
               print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          elif pointer["build"] == "0236":
+              import subprocess
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0236.py").read_text()
+              module = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js").read_text()
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0236.py", "exec")
+              assert 'BUILD_NUMBER = "0236"' in source
+              assert "const GV200001_BUILD='0236'" in source and "const GV_RUNTIME='0236';" in source
+              assert "const GV_IAU_BOUNDARY_COLOR='#C8E4FF';" in source
+              assert "const GV_IAU_BOUNDARY_OPACITY=0.88;" in source
+              assert "constellation-overlay-0034.js" in source
+              assert 'const VERSION = "0034";' in module
+              assert 'const COLOR = "#2874FF", WIDTH = 0.66, HIGHLIGHT_COLOR = "#FFFFFF", HIGHLIGHT_WIDTH = 0.66;' in module
+              js_start_marker = 'display(Javascript(r\"\"\"'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('\"\"\"))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0236-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0236-independent.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js"], check=True)
+              print("BLD 0236 independently verified: #2874FF wires at 0.66px, #C8E4FF zones at unchanged 0.88 opacity.")
           elif pointer["build"] == "0235":
               import subprocess
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0235.py").read_text()
