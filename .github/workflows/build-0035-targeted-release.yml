@@ -1113,10 +1113,10 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0225-active.js"], check=True)
               print("BLD 0225 active runtime syntax and trip planner geometry verified.")
               sys.exit(0)
-          if build == "0242":
+          if build == "0243":
               import subprocess
               compile(rc, expected_viewer, "exec")
-              assert 'BUILD_NUMBER = "0242"' in rc and "const GV200001_BUILD='0242'" in rc and "const GV_RUNTIME='0242';" in rc
+              assert 'BUILD_NUMBER = "0243"' in rc and "const GV200001_BUILD='0243'" in rc and "const GV_RUNTIME='0243';" in rc
               assert "const gvZonePaths=[];" in rc and "renderBoundaryChains();" in rc
               assert "validFeatures<80" in rc and "closedRingCount<80" in rc
               assert "gvZoneBlue.add(window.A.polyline(path" in rc
@@ -1129,9 +1129,9 @@ jobs:
               js_start = rc.index(js_start_marker) + len(js_start_marker)
               js_end = rc.rfind('"""))')
               assert js_end > js_start
-              pathlib.Path("/tmp/gv-build-0242-active.js").write_text(rc[js_start:js_end])
-              subprocess.run(["node", "--check", "/tmp/gv-build-0242-active.js"], check=True)
-              print("BLD 0242 verified: restored IAU geometry builder, native Aladin overlays, and Python/JavaScript syntax.")
+              pathlib.Path("/tmp/gv-build-0243-active.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0243-active.js"], check=True)
+              print("BLD 0243 verified: restored IAU geometry builder, native Aladin overlays, and Python/JavaScript syntax.")
               sys.exit(0)
           if build == "0241":
               import subprocess
@@ -1700,14 +1700,14 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
               print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
-          elif pointer["build"] == "0242":
+          elif pointer["build"] == "0243":
               import subprocess
-              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0242.py").read_text()
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0243.py").read_text()
               overlay = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js").read_text()
               launch = pathlib.Path("viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
-              compile(source, "viewer/RC-V1.0.0.9-BLD-0242.py", "exec")
-              assert 'BUILD_NUMBER = "0242"' in source
-              assert "const GV200001_BUILD='0242'" in source and "const GV_RUNTIME='0242';" in source
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0243.py", "exec")
+              assert 'BUILD_NUMBER = "0243"' in source
+              assert "const GV200001_BUILD='0243'" in source and "const GV_RUNTIME='0243';" in source
               assert "const gvZonePaths=[];" in source and "renderBoundaryChains();" in source
               assert "validFeatures<80" in source and "closedRingCount<80" in source
               assert "gvZoneBlue.add(window.A.polyline(path" in source and "gvZoneCyan.add(window.A.polyline(path" in source and "gvZoneWhite.add(window.A.polyline(path" in source
@@ -1717,10 +1717,10 @@ jobs:
               js_start = source.index(js_start_marker) + len(js_start_marker)
               js_end = source.rfind('"""))')
               assert js_end > js_start
-              pathlib.Path("/tmp/gv-build-0242-independent.js").write_text(source[js_start:js_end])
-              subprocess.run(["node", "--check", "/tmp/gv-build-0242-independent.js"], check=True)
+              pathlib.Path("/tmp/gv-build-0243-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0243-independent.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js"], check=True)
-              print("BLD 0242 independently verified: restored geometry builder and native Aladin IAU boundaries.")
+              print("BLD 0243 independently verified: restored geometry builder and native Aladin IAU boundaries.")
           elif pointer["build"] == "0241":
               import subprocess
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0241.py").read_text()
