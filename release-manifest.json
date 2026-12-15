@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "BLD 0244: restored #2874FF constellation wire sticks; IAU zones plain white #FFFFFF at 0.25 px / 0.8 opacity; no glow",
-  "build": "0244",
+  "sourceCommit": "BLD 0245: white IAU zones 0.4 px at 50% opacity; hidden at startup and revealed on Random Galaxy; blue wire-stick palette unchanged",
+  "build": "0245",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0244.py"
+    "viewer/RC-V1.0.0.9-BLD-0245.py"
   ]
 }
