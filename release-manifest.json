@@ -1,7 +1,7 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "Build 0243: constellation lines plain white at 0.4 px",
+  "sourceCommit": "Build 0243 repair: CDN and raw fallback both load overlay 0034; plain white 0.4 px",
   "build": "0243",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
