@@ -1,0 +1,185 @@
+name: Galaxy Viewer — Wave 1 BLD 0259 validation
+
+on:
+  push:
+    branches:
+      - wave1-stutter-0259
+    paths:
+      - viewer/RC-V1.0.0.9-BLD-0259.py
+      - .github/workflows/wave1-stutter-0259.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: galaxy-viewer-wave1-0259-validation
+  cancel-in-progress: false
+
+jobs:
+  validate-wave1:
+    name: Validate Wave 1 scope without deployment
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Wave 1 branch and release baseline
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate Python, embedded JavaScript, and Wave 1 invariants
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin release --depth=1
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+
+          baseline_path = "viewer/RC-V1.0.0.9-BLD-0258.py"
+          candidate_path = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0259.py")
+          baseline = subprocess.check_output(
+              ["git", "show", f"origin/release:{baseline_path}"], text=True
+          )
+          candidate = candidate_path.read_text(encoding="utf-8")
+
+          compile(baseline, baseline_path, "exec")
+          compile(candidate, candidate_path.name, "exec")
+          print("PASS: Python syntax — BLD 0258 baseline and BLD 0259 candidate")
+
+          def runtime(source, label):
+              match = re.search(
+                  r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S
+              )
+              assert match, f"{label}: embedded JavaScript extraction failed"
+              return match.group(1)
+
+          old_js = runtime(baseline, "BLD 0258")
+          new_js = runtime(candidate, "BLD 0259")
+          pathlib.Path("/tmp/gv-wave1-0259.js").write_text(new_js, encoding="utf-8")
+
+          assert 'BUILD_NUMBER = "0258"' in baseline
+          assert 'BUILD_NUMBER = "0259"' in candidate
+          assert "const GV200001_BUILD='0258'" in old_js
+          assert "const GV200001_BUILD='0259'" in new_js
+          assert "const GV_RUNTIME='0258';" in old_js
+          assert "const GV_RUNTIME='0259';" in new_js
+          print("PASS: build identity — immutable BLD 0258; new BLD 0259")
+
+          def flight(js, label):
+              start = js.index("async function gvFly130H(")
+              end = js.index("// SECTION 034", start)
+              return js[start:end]
+
+          old_flight = flight(old_js, "BLD 0258")
+          new_flight = flight(new_js, "BLD 0259")
+
+          # First-trip choreography and projection handoff are unchanged.
+          timing_tokens = (
+              "const phase1Seconds=8.0,phase2Seconds=7.0,phase3Seconds=8.0;",
+              "const phase2StartSeconds=phase1Seconds-2.0;",
+              "const phase3StartSeconds=phase2StartSeconds+phase2Seconds-2.0;",
+              "const totalSeconds=phase3StartSeconds+phase3Seconds;",
+              "elapsed>=phase1Seconds*1000",
+              "hamburger?.selectProjection?.('SPHERICAL')",
+              "GV FIRST-TRIP PROJECTION AUTO-SWITCH MOL→SIN AT END OF STAGE 1 (40° FOV)",
+          )
+          for token in timing_tokens:
+              assert token in old_flight and token in new_flight, f"First-trip invariant changed: {token}"
+
+          # Normal-trip choreography remains on the same phase boundaries.
+          normal_tokens = (
+              "if(t<.284){",
+              "else if(t>=.716){",
+              "gvFlightGreatCirclePosition(ra0,dec0,ra1,dec1,state.translation)",
+          )
+          for token in normal_tokens:
+              assert token in old_flight and token in new_flight, f"Normal-trip invariant changed: {token}"
+
+          old_raf = old_flight.count("requestAnimationFrame(frame)")
+          new_raf = new_flight.count("requestAnimationFrame(frame)")
+          assert old_raf == new_raf == 4, f"RAF cadence changed: baseline={old_raf}, candidate={new_raf}"
+          print("PASS: first/normal trip choreography, 8s/7s/8s timing, projection handoff, and all 4 RAF scheduling sites unchanged")
+
+          # 1. HD opacity: remove only the per-frame reapplication helper/call.
+          assert "function gvHoldDirectHdDuringTravel(now)" in old_js
+          assert "gvHoldDirectHdDuringTravel" not in new_js
+          def function_block(source, name):
+              start = source.index(f"function {name}(")
+              end = re.search(r"^}", source[start:], re.M)
+              assert end, f"Cannot delimit {name}"
+              return source[start:start + end.end()]
+          assert function_block(old_js, "applyDirectHdOpacity") == function_block(new_js, "applyDirectHdOpacity")
+          print("PASS: per-frame HD opacity refresh removed; crossfade opacity function unchanged")
+
+          # 2. FOV: deduplicate setter writes without reducing RAF cadence.
+          assert "const setTravelFov=(value,force=false)=>{" in new_flight
+          assert "Math.abs(next-lastIssuedTravelFov)<1e-9" in new_flight
+          assert new_flight.count("aladin.setFov(") == 1
+          assert "setTravelFov(40,true)" in new_flight
+          assert "setTravelFov(finalFov,true)" in new_flight
+          print("PASS: duplicate FOV writes skipped; forced projection and arrival writes retained")
+
+          # 3. Coordinate DOM work is throttled, with exact destination writes.
+          assert "const updateTravelCoordinate=(ra,dec,now,force=false)=>{" in new_flight
+          assert "now-lastTravelCoordinateUpdateAt>=100" in new_flight
+          assert new_flight.count("coordinate?.update(") == 1
+          assert "updateTravelCoordinate(ra1,dec1,now,true)" in new_flight
+          print("PASS: coordinate DOM updates throttled to 100 ms; exact arrival updates forced")
+
+          # 4. No hidden Earth-distance work inside travel; normal sync resumes after travel.
+          assert "gvSyncEarthDistanceToCenter(true)" not in new_flight
+          sync_start = new_js.index("function gvSyncEarthDistanceToCenter(")
+          sync_end = new_js.index("// The Earth-distance banner", sync_start)
+          sync_block = new_js[sync_start:sync_end]
+          assert "gvUpdateEarthBearingPointer();" not in sync_block
+          assert "gvNavigationTravelActive&&!allowDuringTravel" in sync_block
+          assert "&& !gvNavigationTravelActive" not in new_js  # avoid accidental alternate guard substitution
+          assert "gvSyncEarthDistanceToCenter()" in new_js[sync_end:]
+          assert "&&!gvNavigationTravelActive" in new_js[sync_end:]
+          print("PASS: in-flight Earth-distance sync removed; post-travel sync and pointer separation retained")
+
+          # 5. Watchdog polling is 250 ms; timeout and dedicated pointer timer remain intact.
+          assert "const GV_RANDOM_NO_MOTION_LIMIT_MS=10000" in new_js
+          watchdog_start = new_js.index("function gvStartRandomNavigationWatchdog(")
+          watchdog_end = new_js.index("\n}", watchdog_start) + 2
+          watchdog = new_js[watchdog_start:watchdog_end]
+          assert "},250);" in watchdog
+          assert "now-lastMotionAt<GV_RANDOM_NO_MOTION_LIMIT_MS" in watchdog
+          assert "gvEarthBearingTimer=setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in new_js
+          print("PASS: watchdog 250 ms poll with unchanged 10-second threshold; dedicated 100 ms Earth-bearing timer retained")
+
+          # External dependency URLs/pins must not change.
+          url_pattern = re.compile(r"https?://[^\s\"'<>]+")
+          assert url_pattern.findall(old_js) == url_pattern.findall(new_js), "External URL/module pin changed"
+          print("PASS: external URLs and pinned module references unchanged")
+          PY
+
+          node --check /tmp/gv-wave1-0259.js
+
+      - name: Confirm release pointer and baseline were not changed
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          pointer = json.loads(pathlib.Path("viewer/gv-current-viewer.json").read_text())
+          assert pointer.get("build") == "0258", pointer
+          assert pointer.get("viewer") == "RC-V1.0.0.9-BLD-0258.py", pointer
+          baseline = subprocess.check_output(
+              ["git", "show", "origin/release:viewer/RC-V1.0.0.9-BLD-0258.py"]
+          )
+          working = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0258.py").read_bytes()
+          assert baseline == working, "BLD 0258 differs from release baseline"
+          print("PASS: release pointer remains BLD 0258; baseline file unchanged")
+          PY
+
+      - name: Report device-only checks
+        run: |
+          echo "STATIC VALIDATION COMPLETE."
+          echo "Samsung Galaxy A16 runtime/performance testing remains a manual device check."
+          echo "This workflow does not deploy, publish, merge, or modify the release pointer."
