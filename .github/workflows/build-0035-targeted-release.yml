@@ -1113,28 +1113,30 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0225-active.js"], check=True)
               print("BLD 0225 active runtime syntax and trip planner geometry verified.")
               sys.exit(0)
-          if build == "0240":
+          if build == "0241":
               import subprocess
               compile(rc, expected_viewer, "exec")
-              assert 'BUILD_NUMBER = "0240"' in rc and "const GV200001_BUILD='0240'" in rc and "const GV_RUNTIME='0240';" in rc
+              assert 'BUILD_NUMBER = "0241"' in rc and "const GV200001_BUILD='0241'" in rc and "const GV_RUNTIME='0241';" in rc
               assert "gv-constellation-overlay-0034.js" in rc and "VERSION!=='0034'" in rc
               assert "const overlays=regions?.overlay;" in rc
-              assert "const sampleStep=Math.max(0.002,Math.min(0.25,Math.min(fovX,fovY)/4));" in rc
-              assert "const steps=Math.max(1,Math.min(8192,Math.ceil(Math.max(Math.abs(deltaRa),Math.abs(deltaDec))/sampleStep)));" in rc
-              assert "aladin.getFoVCorners" not in rc
-              assert "gvSetConstellationsEnabled(false);try{regions?.overlay?.show?.()}" in rc, "BLD 0240 must start with constellation artwork off and IAU zone boundaries visible"
+              assert "gvZoneBlue.add(window.A.polyline(path" in rc
+              assert "gvZoneCyan.add(window.A.polyline(path" in rc
+              assert "gvZoneWhite.add(window.A.polyline(path" in rc
+              assert "aladin.addOverlay(gvZoneBlue)" in rc and "aladin.addOverlay(gvZoneCyan)" in rc and "aladin.addOverlay(gvZoneWhite)" in rc
+              assert "world2pix(" not in rc, "BLD 0241 must not use detached canvas pixel projection"
+              assert "gvSetConstellationsEnabled(false);try{regions?.overlay?.show?.()}" in rc
               active_state = rc.index("let gvConstellationsActive=false;")
               artwork_state = rc.index("let gvConstellationArtworkWatchdog=0;")
               startup_show = rc.index("gvSetConstellationsEnabled(false);try{regions?.overlay?.show?.()")
               stop_polling = rc.index("function gvStopConstellationPolling(){")
-              assert active_state < artwork_state < startup_show < stop_polling, "BLD 0240 startup must initialize polling state before setting overlay visibility"
+              assert active_state < artwork_state < startup_show < stop_polling
               js_start_marker = 'display(Javascript(r"""'
               js_start = rc.index(js_start_marker) + len(js_start_marker)
               js_end = rc.rfind('"""))')
               assert js_end > js_start
-              pathlib.Path("/tmp/gv-build-0240-active.js").write_text(rc[js_start:js_end])
-              subprocess.run(["node", "--check", "/tmp/gv-build-0240-active.js"], check=True)
-              print("BLD 0240 Python/JavaScript syntax, overlay 0034 pin, and adaptive IAU edge sampling and startup initialization verified.")
+              pathlib.Path("/tmp/gv-build-0241-active.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0241-active.js"], check=True)
+              print("BLD 0241 verified: Python/JavaScript syntax, native Aladin IAU overlays, and startup visibility.")
               sys.exit(0)
           if build == "0239":
               import subprocess
