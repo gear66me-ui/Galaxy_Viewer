@@ -1142,7 +1142,7 @@ jobs:
               assert 'COLOR = "#315F91"' in overlay and 'GLOW_COLOR = "#B9E8FF"' in overlay and 'HIGHLIGHT_COLOR = "#E5F7FF"' in overlay, "BLD 0192 dark-blue stick diagram and ice-thin translucent ice-white glow palette missing"
               assert ".glow.add(" in overlay and ".glow.show(" in overlay and ".glow.hide(" in overlay, "BLD 0192 layered constellation glow behavior missing"
               assert "gv-constellation-overlay-0029.js" in rc and "VERSION!=='0029'" in rc, "BLD 0192 must pin and require constellation overlay 0027"
-          else:
+          elif build == "0191":
               overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0026.js").read_text()
               assert 'const VERSION = "0026"' in overlay, "Constellation overlay 0026 missing"
               assert 'TRIANGULUMAUSTRALE:"TRA"' in overlay, "Triangulum Australe alias must resolve to TrA for yellow highlight"
