@@ -2146,6 +2146,20 @@ jobs:
               pathlib.Path("/tmp/gv-build-0221-runtime.js").write_text(runtime)
               subprocess.run(["node", "--check", "/tmp/gv-build-0221-runtime.js"], check=True)
               print("BLD 0221 VERIFIED: two-second-earlier constellation banner, unchanged 25-second travel and HiPS suspension, Python/JavaScript syntax.")
+          elif pointer["build"] == "0253":
+              import subprocess, re
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0253.py").read_text()
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0253.py", "exec")
+              assert 'BUILD_NUMBER = "0253"' in source
+              assert "const GV200001_BUILD='0253'" in source and "const GV_RUNTIME='0253';" in source
+              assert ".gv-heads-up-display{top:158px!important}" in source, "BLD 0253 three-row HUD must move up exactly 20px"
+              assert "top:'145px'" in source, "BLD 0253 TRIP label must move up exactly 20px"
+              assert "top:'161px'" in source, "BLD 0253 animated pointer must move up exactly 20px"
+              match = re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', source, re.S)
+              assert match, "BLD 0253 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0253-runtime.js").write_text(match.group(1))
+              subprocess.run(["node", "--check", "/tmp/gv-build-0253-runtime.js"], check=True)
+              print("BLD 0253 VERIFIED: exact 20px trip-planner HUD shift; Python/JavaScript syntax and runtime identity.")
           else:
               raise AssertionError(f"Unsupported active build for this independent release check: {pointer['build']}")
           PY
