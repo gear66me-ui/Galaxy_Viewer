@@ -1504,7 +1504,7 @@ function gvSetSkyOverlaysEnabled(enabled){
     if(on)gvStartConstellationPolling();else gvStopConstellationPolling();
     gvSetConstellationsEnabled(on);
     const zones=regions?.overlay;
-    try{if(on)zones?.show?.();else zones?.hide?.()}catch(error){console.warn('GV IAU ZONE TOGGLE FAILED',error)}
+    try{if(on)zones?.show?.();else zones.hide?.()}catch(error){console.warn('GV IAU ZONE TOGGLE FAILED',error)}
 }
 const hamburger=window.GalaxyViewerHamburgerMenu.init({
     host:hosts.hamburger,
