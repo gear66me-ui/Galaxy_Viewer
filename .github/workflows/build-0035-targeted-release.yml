@@ -1113,6 +1113,25 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0225-active.js"], check=True)
               print("BLD 0225 active runtime syntax and trip planner geometry verified.")
               sys.exit(0)
+          if build == "0239":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0239"' in rc and "const GV200001_BUILD='0239'" in rc and "const GV_RUNTIME='0239';" in rc
+              assert "gv-constellation-overlay-0034.js" in rc and "VERSION!=='0034'" in rc
+              assert "const overlays=regions?.overlay;" in rc and "gvSetSkyOverlaysEnabled(false);" in rc
+              active_state = rc.index("let gvConstellationsActive=false;")
+              artwork_state = rc.index("let gvConstellationArtworkWatchdog=0;")
+              startup_off = rc.index("gvSetSkyOverlaysEnabled(false);")
+              stop_polling = rc.index("function gvStopConstellationPolling(){")
+              assert active_state < artwork_state < startup_off < stop_polling, "BLD 0239 constellation startup must initialize every polling state before disabling overlays"
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0239-active.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0239-active.js"], check=True)
+              print("BLD 0239 Python/JavaScript syntax, overlay 0034 pin, and constellation startup initialization order verified.")
+              sys.exit(0)
           assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Reticle OFF must stop both active polling intervals"
           assert "function gvStartReticlePolling(){" in rc and "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')updateDirectionalReticle()},500)" in rc and "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "Reticle and Earth pointer must use the current visibility-gated polling cadences"
           assert "if(gvReticleEnabled){gvResyncEarthPointerFromAladin();updateDirectionalReticle();gvStartReticlePolling()}" in rc and "else{gvStopReticlePolling();" in rc, "Reticle toggle must start and stop both polling intervals"
