@@ -2160,6 +2160,28 @@ jobs:
               pathlib.Path("/tmp/gv-build-0253-runtime.js").write_text(match.group(1))
               subprocess.run(["node", "--check", "/tmp/gv-build-0253-runtime.js"], check=True)
               print("BLD 0253 VERIFIED: exact 20px trip-planner HUD shift; Python/JavaScript syntax and runtime identity.")
+          elif pointer["build"] == "0254":
+              import subprocess, re
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0254.py").read_text()
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0254.py", "exec")
+              assert 'BUILD_NUMBER = "0254"' in source
+              assert "const GV200001_BUILD='0254'" in source and "const GV_RUNTIME='0254';" in source
+              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
+              assert match, "BLD 0254 embedded JavaScript extraction failed"
+              runtime = match.group(1)
+              assert "function gvSetZoomPriorityMode(active,reason='manual-zoom')" in runtime
+              assert "gvSetZoomPriorityMode(true,'manual-zoom')" in runtime
+              assert "gvSetZoomPriorityMode(true,'joystick-zoom')" in runtime
+              assert "gvSetZoomPriorityMode(true,'timed-zoom')" in runtime
+              assert "},450);" in runtime, "Zoom polling must resume 450 ms after last movement"
+              assert "window.GV_ZOOM_PRIORITY_ACTIVE" in runtime
+              assert "keptLive:['fov-readout-250ms','random-navigation-watchdog-100ms']" in runtime
+              assert "gvStopReticlePolling();" in runtime and "gvStartReticlePolling()" in runtime
+              assert "if(!window.GV_ZOOM_PRIORITY_ACTIVE)gvMemoryDiagnosticSnapshot('30-second')" in runtime
+              assert "&&!window.GV_ZOOM_PRIORITY_ACTIVE" in runtime
+              pathlib.Path("/tmp/gv-build-0254-runtime.js").write_text(runtime)
+              subprocess.run(["node", "--check", "/tmp/gv-build-0254-runtime.js"], check=True)
+              print("BLD 0254 VERIFIED: Python/JavaScript syntax; zoom-priority polling suspension; 450ms debounce; live FOV readout and navigation watchdog preserved.")
           else:
               raise AssertionError(f"Unsupported active build for this independent release check: {pointer['build']}")
           PY
