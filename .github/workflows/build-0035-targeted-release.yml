@@ -119,6 +119,34 @@ jobs:
           print('BUILD 0176 PYTHON/JS SYNTAX; FIRST-TRIP 6s/7s/8s WITH 2s OVERLAPS VERIFIED')
           PY
 
+      - name: Independently validate BLD 0258 first-trip 8s/7s/8s stages and Stage 1 projection handoff
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+          path = pathlib.Path('viewer/RC-V1.0.0.9-BLD-0258.py')
+          source = path.read_text()
+          compile(source, path.name, 'exec')
+          match = re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', source, re.S)
+          assert match, 'BLD 0258 JavaScript extraction failed'
+          runtime = match.group(1)
+          assert 'BUILD_NUMBER = "0258"' in source
+          assert "const GV200001_BUILD='0258'" in runtime and "const GV_RUNTIME='0258';" in runtime
+          assert 'const phase1Seconds=8.0,phase2Seconds=7.0,phase3Seconds=8.0' in runtime
+          assert 'const phase2StartSeconds=phase1Seconds-2.0;' in runtime
+          assert 'const phase3StartSeconds=phase2StartSeconds+phase2Seconds-2.0;' in runtime
+          assert 'const totalSeconds=phase3StartSeconds+phase3Seconds;' in runtime
+          assert "elapsed>=phase1Seconds*1000" in runtime
+          assert "aladin.setFov(40);" in runtime and "hamburger?.selectProjection?.('SPHERICAL')" in runtime
+          assert "GV FIRST-TRIP PROJECTION AUTO-SWITCH MOL→SIN AT END OF STAGE 1 (40° FOV)" in runtime
+          assert 'projectionSwitchedAtTen' not in runtime and "fov<=10" not in runtime
+          assert "onTMinusEight?.()" in runtime
+          pathlib.Path('/tmp/gv-build-0258-runtime.js').write_text(runtime)
+          subprocess.run(['node','--check','/tmp/gv-build-0258-runtime.js'],check=True)
+          print('BLD 0258 VERIFIED: Python/JS syntax; 8s/7s/8s first-trip timing; 2s overlaps; spherical switch at Stage 1 end, 40° FOV.')
+          PY
+
       - name: Validate active release pointer, Earth pointer travel persistence, font readiness, linear AVM-anchored Earth distance, and preserved release behavior
         shell: bash
         run: |
