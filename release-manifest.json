@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "Build 0243 repair: CDN and raw fallback both load overlay 0034; plain white 0.4 px",
-  "build": "0243",
+  "sourceCommit": "BLD 0244: restored #2874FF constellation wire sticks; IAU zones plain white #FFFFFF at 0.25 px / 0.8 opacity; no glow",
+  "build": "0244",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0243.py"
+    "viewer/RC-V1.0.0.9-BLD-0244.py"
   ]
 }
