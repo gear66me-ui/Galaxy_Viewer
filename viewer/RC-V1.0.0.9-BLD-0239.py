@@ -1189,7 +1189,7 @@ if(window.GalaxyNavigator?.VERSION!=='013'||typeof window.GalaxyNavigator.mount!
     const gvZoneRoot=document.getElementById('aladin-cosmic-command-test');
     const gvZoneCanvas=document.createElement('canvas');
     gvZoneCanvas.id='gv-iau-zone-gaussian-glow';
-    Object.assign(gvZoneCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',zIndex:'4',pointerEvents:'none',display:'block'});
+    Object.assign(gvZoneCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',zIndex:'4',pointerEvents:'none',display:'none'});
     gvZoneRoot.appendChild(gvZoneCanvas);
     const gvZoneCtx=gvZoneCanvas.getContext('2d',{alpha:true});
     if(!gvZoneCtx)throw new Error('IAU Gaussian glow canvas context unavailable');
