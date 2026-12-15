@@ -1,10 +1,11 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "BLD-0235: constellation banner border matched to wire-stick blue #2874FF",
-  "build": "0235",
+  "sourceCommit": "BLD-0236: wire sticks #2874FF at 0.66px; zone boundaries #C8E4FF with opacity 0.88 unchanged",
+  "build": "0236",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0235.py"
+    "viewer/RC-V1.0.0.9-BLD-0236.py",
+    "viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js"
   ]
 }
