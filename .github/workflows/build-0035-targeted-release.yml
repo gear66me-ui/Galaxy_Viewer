@@ -1700,6 +1700,28 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
               print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          elif pointer["build"] == "0244":
+              import subprocess
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0244.py").read_text()
+              overlay = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js").read_text()
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0244.py", "exec")
+              assert 'BUILD_NUMBER = "0244"' in source
+              assert "const GV200001_BUILD='0244'" in source and "const GV_RUNTIME='0244';" in source
+              assert "const GV_IAU_BOUNDARY_COLOR='#FFFFFF';" in source
+              assert "const GV_IAU_BOUNDARY_WIDTH=0.25;" in source and "const GV_IAU_BOUNDARY_OPACITY=0.8;" in source
+              assert "const gvZoneWhite=window.A.graphicOverlay({color:'#FFFFFF',lineWidth:0.25,opacity:0.8});" in source
+              assert "gvZoneBlue" not in source and "gvZoneCyan" not in source
+              assert "glow:'none',glowBlur:0" in source
+              assert 'const VERSION = "0034";' in overlay
+              assert 'const COLOR = "#2874FF", WIDTH = 0.78, HIGHLIGHT_COLOR = "#FFFFFF", HIGHLIGHT_WIDTH = 0.9;' in overlay
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0244-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0244-independent.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js"], check=True)
+              print("BLD 0244 VERIFIED: blue #2874FF wire sticks; plain white zone boundaries at 0.25 px / 0.8 opacity; no glow.")
           elif pointer["build"] == "0243":
               import subprocess
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0243.py").read_text()
