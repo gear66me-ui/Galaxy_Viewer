@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "Build 0241: native Aladin graphic overlays for IAU zone boundaries",
-  "build": "0241",
+  "sourceCommit": "Build 0242: restore IAU geometry builder and native Aladin boundary overlays",
+  "build": "0242",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0241.py"
+    "viewer/RC-V1.0.0.9-BLD-0242.py"
   ]
 }
