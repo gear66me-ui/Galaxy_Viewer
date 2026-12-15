@@ -1712,6 +1712,7 @@ jobs:
               assert "validFeatures<80" in source and "closedRingCount<80" in source
               assert "gvZoneBlue.add(window.A.polyline(path" in source and "gvZoneCyan.add(window.A.polyline(path" in source and "gvZoneWhite.add(window.A.polyline(path" in source
               assert "GalaxyViewerConstellationOverlay?.VERSION!=='0034'" in source
+              assert "constellationOverlayFallbackUrl:'https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/4ebc91386ef0c0e9161121b7ef3edca1142af16b/viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js'" in source, "Fallback must load overlay 0034, never incompatible 0033"
               assert 'const VERSION = "0034";' in overlay and "gv-constellation-overlay-0034.js" in launch
               js_start_marker = 'display(Javascript(r"""'
               js_start = source.index(js_start_marker) + len(js_start_marker)
