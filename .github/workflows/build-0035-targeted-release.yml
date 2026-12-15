@@ -880,6 +880,29 @@ jobs:
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0024.js"], check=True)
               print("BLD 0217 VERIFIED: unique-edge IAU zone chain optimization, unchanged zone styling and wire-stick module, Python/JavaScript syntax.")
               sys.exit(0)
+          if build == "0237":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0237"' in rc
+              assert "const GV2002001_BUILD='0237'" not in rc
+              assert "const GV200001_BUILD='0237'" in rc and "const GV_RUNTIME='0237';" in rc
+              assert "GalaxyViewerConstellationOverlay?.VERSION!=='0034'" in rc
+              assert "constellation-overlay-0034.js" in rc
+              overlay = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js").read_text()
+              assert 'const VERSION = "0034";' in overlay
+              assert 'WIDTH = 0.66' in overlay
+              assert "const GV_IAU_BOUNDARY_COLOR='#C8E4FF';" in rc
+              assert "const GV_IAU_BOUNDARY_OPACITY=0.88;" in rc
+              js_start_marker = 'display(Javascript(r\"\"\"'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('\"\"\"))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0237-active.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0237-active.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js"], check=True)
+              assert "gv-constellation-overlay-0034.js" in pathlib.Path("viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
+              print("BLD 0237 boot guard and launch repair check aligned with overlay export 0034; visual settings retained.")
+              sys.exit(0)
           if build == "0236":
               import subprocess
               compile(rc, expected_viewer, "exec")
@@ -1612,6 +1635,26 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0192-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js"], check=True)
               print("BLD 0192 PYTHON/JS SYNTAX, THIN TRANSLUCENT ICE-WHITE CONSTELLATION GLOW, IMMUTABLE MODULE PIN, AND RESTORED ZOOM BASELINE VERIFIED")
+          elif pointer["build"] == "0237":
+              import subprocess
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0237.py").read_text()
+              overlay = pathlib.Path("viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js").read_text()
+              launch = pathlib.Path("viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0237.py", "exec")
+              assert 'BUILD_NUMBER = "0237"' in source
+              assert "const GV200001_BUILD='0237'" in source and "const GV_RUNTIME='0237';" in source
+              assert "GalaxyViewerConstellationOverlay?.VERSION!=='0034'" in source
+              assert "constellation-overlay-0034.js" in source
+              assert 'const VERSION = "0034";' in overlay and "WIDTH = 0.66" in overlay
+              assert "gv-constellation-overlay-0034.js" in launch
+              js_start_marker = 'display(Javascript(r\"\"\"'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('\"\"\"))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0237-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0237-independent.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js"], check=True)
+              print("BLD 0237 independently verified: overlay export, boot guard, launch repair check, and approved visuals align.")
           elif pointer["build"] == "0236":
               import subprocess
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0236.py").read_text()
