@@ -2272,7 +2272,7 @@ let gvConstellationsActive=false;
 let gvConstellationArtworkWatchdog=0;
 // Run only after overlay state and polling variables have initialized.
 // Enforce the initial OFF state for both overlay systems; first Random Galaxy reveals them.
-gvSetSkyOverlaysEnabled(false);
+gvSetConstellationsEnabled(false);try{regions?.overlay?.show?.()}catch(error){console.error('GV STARTUP IAU ZONE DISPLAY FAILED',error)}
 function gvStopConstellationPolling(){
     if(gvConstellationCheckTimer){clearTimeout(gvConstellationCheckTimer);gvConstellationCheckTimer=0}
     if(gvConstellationSettleTimer){clearTimeout(gvConstellationSettleTimer);gvConstellationSettleTimer=0}
