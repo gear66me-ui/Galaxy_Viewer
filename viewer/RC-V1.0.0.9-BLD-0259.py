@@ -3561,12 +3561,12 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
                         destinationCenterApplied=true;
                         birdseyeSettled=true;
                     }
-                    aladin.setFov(state.fov);
+                    setTravelFov(state.fov);
                     lastSample=sample;
                 }else{
                     // BUILD 0175: Phase 2 (28.4–71.6%): translation/rotation with 1s more overlap against both zoom stages.
                     if(t<=zoomInThreshold&&state.fov>=GV_HD_RETIRE_FOV&&!gvHdTravelRetired){gvHdTravelRetired=true;applyDirectHdOpacity();console.info('GV HD RETIRED — 50° FOV THRESHOLD',{fov:Number(state.fov.toFixed(2))});}
-                    aladin.setFov(state.fov);
+                    setTravelFov(state.fov);
                     if(state.translation>0&&state.translation<1){const pos=gvFlightGreatCirclePosition(ra0,dec0,ra1,dec1,state.translation);gvSetEarthPointerPosition(pos[0],pos[1],true);aladin.gotoRaDec(pos[0],pos[1]);updateTravelCoordinate(pos[0],pos[1],now);/* BLD 0220: destination constellation remains fixed during travel. */}
                     else if(state.translation>=1&&!destinationCenterApplied){gvSetEarthPointerPosition(ra1,dec1,true);aladin.gotoRaDec(ra1,dec1);updateTravelCoordinate(ra1,dec1,now,true);/* BLD 0220: no in-flight constellation re-identification. */;destinationCenterApplied=true}
                     if(Math.abs(state.rotation-startRotation)>0.0001)aladin.setRotation(state.rotation);
