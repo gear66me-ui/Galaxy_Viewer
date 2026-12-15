@@ -137,8 +137,9 @@ try{
  }
  const identityRemain=Math.max(0,3000-(performance.now()-identityStarted));if(identityRemain)await sleep(identityRemain);
 
- const splashComplete=new Promise((resolve,reject)=>{
-   const timeout=setTimeout(()=>reject(Error('SPLASH COMPLETION TIMEOUT')),18000);
+ const splashComplete=new Promise(resolve=>{
+   // Presentation-only timeout: reveal the ready viewer even if animation completion is throttled.
+   const timeout=setTimeout(()=>{removeEventListener('message',onMessage);resolve(false)},18000);
    const onMessage=ev=>{
      if(ev.source===splash.contentWindow&&ev.data&&ev.data.type==='galaxy-splash-complete'){
        clearTimeout(timeout);removeEventListener('message',onMessage);resolve()
