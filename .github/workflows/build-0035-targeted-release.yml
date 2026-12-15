@@ -1846,7 +1846,7 @@ jobs:
               compile(source, "viewer/RC-V1.0.0.9-BLD-0228.py", "exec")
               assert 'BUILD_NUMBER = "0228"' in source
               assert "const GV200001_BUILD='0228'" in source and "const GV_RUNTIME='0228';" in source
-              assert "font:'400 16px/1.42 \\"GV Space Age\\",sans-serif'" in source
+              assert 'font:\'400 16px/1.42 "GV Space Age",sans-serif\'' in source
               assert "fontSize:'16px'" in source and "textContent='CONSTELLATION'" in source
               js_start_marker = 'display(Javascript(r\"\"\"'
               js_start = source.index(js_start_marker) + len(js_start_marker)
