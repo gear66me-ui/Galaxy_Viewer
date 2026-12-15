@@ -1528,8 +1528,7 @@ const hamburger=window.GalaxyViewerHamburgerMenu.init({
         if(typeof aladin.setProjection==='function')aladin.setProjection(detail.code);
     }
 });
-// Enforce the initial OFF state for both overlay systems; first Random Galaxy reveals them.
-gvSetSkyOverlaysEnabled(false);
+
 hamburger.root.style.position='absolute';
 hamburger.root.style.inset='0';
 hamburger.root.style.width='100%';
@@ -2268,6 +2267,9 @@ let gvConstellationLastCheckedCenter=null;
 let gvConstellationCheckTimer=0;
 let gvConstellationSettleTimer=0;
 let gvConstellationsActive=false;
+// Run only after overlay state and polling variables have initialized.
+// Enforce the initial OFF state for both overlay systems; first Random Galaxy reveals them.
+gvSetSkyOverlaysEnabled(false);
 let gvConstellationArtworkWatchdog=0;
 function gvStopConstellationPolling(){
     if(gvConstellationCheckTimer){clearTimeout(gvConstellationCheckTimer);gvConstellationCheckTimer=0}
