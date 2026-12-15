@@ -1,7 +1,7 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "BLD-0237: align overlay 0034 export guard and launch repair check; retain approved visual changes",
+  "sourceCommit": "Refine IAU zone lines: #A8DFFF, 0.585px, opacity 0.78",
   "build": "0237",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
