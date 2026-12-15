@@ -1,7 +1,7 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "Apply approved IAU zone color #006BFF; retain 0.439px width and full opacity",
+  "sourceCommit": "Add symmetric layered neon-blue halo to IAU zone boundaries",
   "build": "0237",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
