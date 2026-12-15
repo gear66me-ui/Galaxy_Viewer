@@ -1225,403 +1225,442 @@ jobs:
           assert "window.GalaxyRouteEngine?.VERSION!=='0002'" in rc, "Build 0097 must preserve the pinned Route Engine 002 export"
           assert "const data=JSON.parse(" in rc, "Boundary data must remain bundled"
           assert "function getConstellationAt(ra,dec)" in rc, "Live IAU reticle lookup missing"
-          assert "const overlays=" in rc and "gvSetSkyOverlaysEnabled(false);" in rc, "IAU zones and constellation diagrams must remain hidden until first Random Galaxy"
-          assert "gvSetSkyOverlaysEnabled(false);" in rc and "gvFirstRandomOverlayRevealPending=true;" in rc, "BLD 0191 must defer both sky overlays until first Random Galaxy"
-          assert "if(!gvOverlayManualOverride)" in rc, "Manual OFF selection must override automatic first-trip reveal"
-          assert "gvSetSkyOverlaysEnabled(action==='CONSTELLATIONS ON')" in rc and "const zones=regions?.overlay;" in rc and "else zones.hide?.()" in rc and "gvSetConstellationsEnabled(on);" in rc, "Manual constellation switch must control both overlay systems"
-          assert "if(!hamburger.root.__gvConstellationsEnabled)" in rc, "Travel constellation highlights must respect the OFF state"
-          if build == "0192":
-              overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js").read_text()
-              assert 'const VERSION = "0029"' in overlay, "Constellation overlay 0029 missing"
-              assert 'COLOR = "#315F91"' in overlay and 'GLOW_COLOR = "#B9E8FF"' in overlay and 'HIGHLIGHT_COLOR = "#E5F7FF"' in overlay, "BLD 0192 dark-blue stick diagram and ice-thin translucent ice-white glow palette missing"
-              assert ".glow.add(" in overlay and ".glow.show(" in overlay and ".glow.hide(" in overlay, "BLD 0192 layered constellation glow behavior missing"
-              assert "gv-constellation-overlay-0029.js" in rc and "VERSION!=='0029'" in rc, "BLD 0192 must pin and require constellation overlay 0027"
-          elif build == "0191":
+          if build == "0259":
+              import subprocess
+              assert 'BUILD_NUMBER = "0259"' in rc
+              assert "const GV200001_BUILD='0259'" in rc and "const GV_RUNTIME='0259';" in rc
+              flight_start=rc.index("async function gvFly130H(")
+              flight_end=rc.index("// SECTION 034",flight_start)
+              flight=rc[flight_start:flight_end]
+              assert "const phase1Seconds=8.0,phase2Seconds=7.0,phase3Seconds=8.0" in flight
+              assert "const phase2StartSeconds=phase1Seconds-2.0;" in flight and "const phase3StartSeconds=phase2StartSeconds+phase2Seconds-2.0;" in flight
+              assert "const setTravelFov=(value,force=false)=>{" in flight and "if(!force&&lastIssuedTravelFov!==null" in flight
+              assert "const updateTravelCoordinate=(ra,dec,now,force=false)=>{" in flight and "now-lastTravelCoordinateUpdateAt>=100" in flight
+              assert "updateTravelCoordinate(presentationDestination.ra,presentationDestination.dec,performance.now(),true)" in flight or "updateTravelCoordinate(ra1,dec1,performance.now(),true)" in flight, "Exact arrival coordinate update must be forced"
+              assert "gvHoldDirectHdDuringTravel" not in flight, "Redundant per-frame HD opacity hold must be removed"
+              assert "gvSyncEarthDistanceToCenter(true)" not in flight, "Earth-distance sync must not run during flight"
+              assert flight.count("requestAnimationFrame(frame)") == 4, "Full camera RAF cadence must remain unchanged"
+              assert "setTravelFov(" in flight and "setTravelFov(" in flight, "Travel FOV setter guard missing"
+              sync_start=rc.index("function gvSyncEarthDistanceToCenter(")
+              sync_end=rc.index("\n}",sync_start)+2
+              sync_fn=rc[sync_start:sync_end]
+              assert "gvUpdateEarthBearingPointer();" not in sync_fn, "Duplicate Earth-bearing refresh must be removed from distance sync"
+              assert "setInterval(()=>{if(document.visibilityState==='visible'&&!gvZoomInteractionActive&&!gvNavigationTravelActive)gvSyncEarthDistanceToCenter()},250)" in rc, "Post-travel Earth-distance recovery poll must remain"
+              watchdog_start=rc.index("gvRandomNavigationWatchdog=setInterval(()=>{")
+              watchdog=rc[watchdog_start:watchdog_start+2400]
+              assert "},250);" in watchdog, "Random-navigation watchdog polling must be 250ms"
+              assert "GV_RANDOM_NO_MOTION_LIMIT_MS" in rc and "10000" in rc, "10-second no-motion recovery threshold must remain"
+              assert "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "Dedicated Earth-bearing timer must remain at 100ms"
+              baseline=(root/"viewer/RC-V1.0.0.9-BLD-0258.py").read_text()
+              def extract_fn(text,name):
+                  pos=text.index("function "+name+"(")
+                  nxt=text.find("\nfunction ",pos+10)
+                  return text[pos:nxt if nxt>=0 else len(text)]
+              assert extract_fn(rc,"applyDirectHdOpacity")==extract_fn(baseline,"applyDirectHdOpacity"), "Crossfade opacity implementation must remain unchanged"
+              urls=lambda x: sorted(set(re.findall(r"https://(?:cdn\\.jsdelivr\\.net|raw\\.githubusercontent\\.com)/[^'\\\" ]+",x)))
+              assert urls(rc)==urls(baseline), "Pinned external module URLs must remain unchanged"
+              pathlib.Path("/tmp/gv-build-0259-runtime.js").write_text(match.group(1))
+              subprocess.run(["node","--check","/tmp/gv-build-0259-runtime.js"],check=True)
+              print("BLD 0259 WAVE 1 VERIFIED: Python/JS syntax, unchanged 8s/7s/8s choreography and RAF cadence, FOV guard, 10Hz coordinates, exact arrival, HD crossfade, Earth-distance recovery, Earth pointer timer, 250ms watchdog.")
+          else:
+              assert "const overlays=" in rc and "gvSetSkyOverlaysEnabled(false);" in rc, "IAU zones and constellation diagrams must remain hidden until first Random Galaxy"
+              assert "gvSetSkyOverlaysEnabled(false);" in rc and "gvFirstRandomOverlayRevealPending=true;" in rc, "BLD 0191 must defer both sky overlays until first Random Galaxy"
+              assert "if(!gvOverlayManualOverride)" in rc, "Manual OFF selection must override automatic first-trip reveal"
+              assert "gvSetSkyOverlaysEnabled(action==='CONSTELLATIONS ON')" in rc and "const zones=regions?.overlay;" in rc and "else zones.hide?.()" in rc and "gvSetConstellationsEnabled(on);" in rc, "Manual constellation switch must control both overlay systems"
+              assert "if(!hamburger.root.__gvConstellationsEnabled)" in rc, "Travel constellation highlights must respect the OFF state"
+              if build == "0192":
+                  overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js").read_text()
+                  assert 'const VERSION = "0029"' in overlay, "Constellation overlay 0029 missing"
+                  assert 'COLOR = "#315F91"' in overlay and 'GLOW_COLOR = "#B9E8FF"' in overlay and 'HIGHLIGHT_COLOR = "#E5F7FF"' in overlay, "BLD 0192 dark-blue stick diagram and ice-thin translucent ice-white glow palette missing"
+                  assert ".glow.add(" in overlay and ".glow.show(" in overlay and ".glow.hide(" in overlay, "BLD 0192 layered constellation glow behavior missing"
+                  assert "gv-constellation-overlay-0029.js" in rc and "VERSION!=='0029'" in rc, "BLD 0192 must pin and require constellation overlay 0027"
+              elif build == "0191":
+                  overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0026.js").read_text()
+                  assert 'const VERSION = "0026"' in overlay, "Constellation overlay 0026 missing"
+                  assert 'TRIANGULUMAUSTRALE:"TRA"' in overlay, "Triangulum Australe alias must resolve to TrA for yellow highlight"
+                  assert "gv-constellation-overlay-0026.js" in rc and "VERSION!=='0026'" in rc, "BLD 0191 must pin and require constellation overlay 0026"
+              assert "gv-constellation-center-label" in rc and "(top+38+10)+'px'" in rc, "Constellation label placement must remain 10px below SELECT SURVEY"
+              assert "labelLetterCount>12" in rc, "Main-screen names above 12 letters must use two centered rows"
+              assert "gvConstellationCenterLabel.append(prefix,constellation)" in rc, "Long main-screen labels must render as separate centered rows"
+              assert "function gvUpdateTravelConstellationAt(ra,dec,force=false)" in rc, "Live travel-boundary constellation tracking missing"
+              assert "function gvRenderTravelConstellationLabel(name)" in rc, "Live travel constellation label renderer missing"
+              assert "gvRenderTravelConstellationLabel(name);" in rc, "Travel boundary changes must update the visible constellation name immediately"
+              assert "async function gvShowEarthDistance(destination,alreadyResolvedRuntimeRecord=false,allowDuringTravel=false)" in rc, "Earth distance display must accept live travel updates"
+              assert "gvSyncEarthDistanceToCenter(true)" in rc, "Translation frames must refresh Earth distance from the live reticle center"
+              assert "gvUpdateEarthBearingPointer();" in rc, "Live distance refresh must also update the Earth pointer bearing"
+              assert "const visible=gvEarthPointerActive&&gvEarthPointerArrivalPresentationReady&&!gvStartupMollweideScreen&&gvEarthPointerFovVisible();" in rc, "Earth pointer visibility must use the proven Build 0112 arrival/travel gate"
+              assert "reticle.appendChild(rotor);" in rc and "pointer.src=fresh(GV_EARTH_POINTER_URL);" in rc, "Earth pointer image must be mounted inside the center reticle"
+              assert rc.count("gvEarthPointerActive=true;") == 2, "Build 0112 pointer activation path must remain intact"
+              assert "gv-earth-pointer-yellow-final-1080-crisp.png" in rc, "Earth pointer artwork URL missing"
+              assert "function gvUpdateEarthBearingPointer(){\n    if(!gvReticleEnabled)return;\n    if(window.GV_NAV_BACKGROUND_SUSPENDED&&!gvNavigationTravelActive)return;" in rc, "Pointer refresh must stop when reticle is off and remain suspended off-travel"
+              assert "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "Earth pointer must retain the 100 ms visibility-gated polling cadence"
+              assert "GV_EARTH_BEARING_INTERVAL_MS=25" not in rc, "Do not require the retired 25 ms shared RAF implementation"
+              assert rc.count("gvEarthPointerArrivalPresentationReady=true;") == 2, "Both arrival paths must enable the Earth pointer"
+              assert rc.count("gvEarthPointerArrivalPresentationReady=true;") == 2, "Both arrival paths must release the 0112 arrival visibility gate"
+              assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Earth pointer and reticle polling timers must be cancellable when reticle is disabled"
+              assert "setInterval(()=>{if(document.visibilityState==='visible'&&!gvZoomInteractionActive&&!gvNavigationTravelActive)gvSyncEarthDistanceToCenter()},500);" in rc, "Visible sky center must retain its 500 ms visibility-gated fallback refresh"
+              assert "GV_EARTH_DISTANCE_TRAVEL_SYNC_INTERVAL_MS=200" in rc, "Travel distance refresh must retain its 200 ms throttle"
+              assert "Earth distance requires distanceMly, not redshift" in rc, "Missing redshift must not freeze live Earth distance"
+              assert "if(gvNavigationTravelActive&&!allowDuringTravel)return;" in rc, "Earth-distance sync may calculate during travel but must not make the pointer visible"
+              assert "GV_EARTH_DISTANCE_TOUCH_SYNC_INTERVAL_MS=33" in rc, "Touch-pan distance refresh must be throttled to 33 ms"
+              assert "Refresh during the pan, not only after touchend" in rc, "Earth distance must refresh during each touch pan"
+              assert "if(gvEarthDistanceTouchGestureActive)return;" not in rc, "Touch gesture must not block live center matching"
+              assert "gvApplyEarthPointerFovVisibility();" in rc, "Earth pointer and distance banner visibility must be refreshed"
+              assert "const visible=gvEarthPointerActive&&gvEarthPointerArrivalPresentationReady&&!gvStartupMollweideScreen&&gvEarthPointerFovVisible();" in rc, "Earth pointer visibility must preserve Build 0112 gating"
+              assert "function gvEarthPointerFovVisible()" in rc and "return true;" in rc, "Earth pointer/banner must never be hidden by an FOV threshold"
+              assert "let gvEarthPointerArrivalPresentationReady=false;" in rc, "Arrival-only Earth pointer gate missing"
+              start_work = rc[rc.index("const startTravelWork=()=>"):rc.index("activeDestination=v.destination;")]
+              assert "gvEarthPointerArrivalPresentationReady=false;" not in start_work, "Subsequent trips must preserve Earth pointer readiness after first arrival"
+              assert "if(visible&&!gvNavigationTravelActive&&gvEarthDistanceLinearLabel)" in rc, "Distance banner must stay hidden during travel while pointer remains visible"
+              assert "function gvUpdateEarthBearingPointer(){\n    if(!gvReticleEnabled)return;\n    if(window.GV_NAV_BACKGROUND_SUSPENDED&&!gvNavigationTravelActive)return;" in rc, "Earth pointer bearing must honor reticle OFF and background suspension"
+              assert rc.count("gvEarthPointerArrivalPresentationReady=true;") == 2, "Both first-trip and subsequent arrival paths must enable Earth pointer after destination card render"
+              assert "||!gvEarthPointerArrivalPresentationReady){gvHideEarthDistance();return;}" in rc, "Earth distance banner must reject pre-arrival display"
+              assert "if(!allowDuringTravel&&gvEarthDistanceArrivalDestination" in rc, "Arrival hold must not block live travel distance updates"
+              assert "!allowDuringTravel&&gvEarthDistanceArrivalDestination&&" in rc, "Live travel updates must not overwrite fixed arrival ruler calibration"
+              assert "Do this before overlay readiness checks so the label never waits for arrival or artwork loading." in rc, "Travel label update must not depend on overlay readiness"
+              assert "now-gvTravelConstellationLastCheck<80" in rc, "Travel constellation checks must be coalesced to 80ms"
+              assert "layer.setCenterConstellation(null)" in rc, "Old reticle highlight must clear at travel start and boundary changes"
+              assert "gvUpdateTravelConstellationAt(pos[0],pos[1])" in rc, "First-trip path must update the active travel constellation"
+              assert "gvUpdateTravelConstellationAt(ra1,dec1,true)" in rc, "Standard travel must refresh the final path constellation"
+              assert "const startArrivalHdPreparation=()=>" in rc, "Mid-trip AVM preparation callback missing"
+              assert "onTMinusEight:startArrivalHdPreparation" in rc, "T-minus-eight must remain a fallback/first-trip preparation trigger"
+              if build == "0172":
+                  assert "let arrivalHdPreparationStarted=false,arrivalHdActivationRequested=false;" in rc, "Build 0172 AVM preparation/activation state missing"
+                  assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc, "Build 0172 must retire current AVM at zoom-out completion"
+                  assert "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0172 arrival AVM must activate at zoom-in stage start"
+                  assert "GV CURRENT AVM IMAGE RETIRED AT ZOOM-OUT COMPLETE" in rc, "Build 0172 current AVM retirement diagnostic missing"
+                  assert "GV ARRIVAL AVM ACTIVATED AT ZOOM-IN STAGE START" in rc, "Build 0172 arrival AVM activation diagnostic missing"
+                  assert "zoomInThreshold=.736,zoomOutCompleteThreshold=.264" in rc, "Build 0172 must shorten each zoom phase by 1.5s"
+              elif build == "0174":
+                  assert manifest.get("sourceCommit") == "a4f92d41926d9a2f843a43867bee94bdc61fc57b", "Build 0174 source fingerprint mismatch"
+                  assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=6.0" in rc, "Build 0174 first trip must use 6/7/6-second stages"
+                  assert "const phase2StartSeconds=phase1Seconds-1.0;" in rc and "const phase3StartSeconds=phase2StartSeconds+phase2Seconds-1.0;" in rc, "Build 0174 must preserve one-second stage overlaps"
+                  assert "const totalSeconds=phase3StartSeconds+phase3Seconds;" in rc, "Build 0174 total first-trip duration calculation missing"
+                  assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0174 must preserve AVM handoff"
+                  print("BUILD 0174 RELEASE VALIDATION PASSED: first trip 6s/7s/6s with 1s overlaps; AVM handoff preserved.")
+                  sys.exit(0)
+              elif build == "0175":
+                  assert manifest.get("sourceCommit") == "1cae514a4f37ed19d8518379032f6c90ff51dc8b", "Build 0175 source fingerprint mismatch"
+                  assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=7.0" in rc, "Build 0175 first trip must use 6/7/7-second stages"
+                  assert "const phase2StartSeconds=phase1Seconds-2.0;" in rc and "const phase3StartSeconds=phase2StartSeconds+phase2Seconds-2.0;" in rc, "Build 0175 must preserve two-second first-trip overlaps"
+                  assert "zoomInThreshold=.52,zoomOutCompleteThreshold=.48" in rc, "Build 0175 standard trips must increase zoom/translation overlap by one second"
+                  assert "if(t<.284)" in rc and "else if(t>=.716)" in rc, "Build 0175 standard trip phase boundaries must be 28.4/71.6 percent"
+                  assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0175 must preserve AVM handoff"
+                  print("BUILD 0175 RELEASE VALIDATION PASSED: first trip 6s/7s/7s with 2s overlaps; standard trip overlap increased by 1s; AVM handoff preserved.")
+                  sys.exit(0)
+              elif build == "0186":
+                  assert 'BUILD_NUMBER = "0186"' in rc and "const GV200001_BUILD='0186'" in rc and "const GV_RUNTIME='0186';" in rc, "0186 runtime identity markers mismatch"
+                  assert "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')updateDirectionalReticle()},500)" in rc, "0186 north pointer must sample at 2 Hz"
+                  assert "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "0186 Earth bearing pointer must sample at 10 Hz"
+                  assert "GV_EARTH_DISTANCE_TRAVEL_SYNC_INTERVAL_MS=200" in rc, "0186 travel distance sync must sample at 5 Hz"
+                  assert "setInterval(()=>{if(document.visibilityState==='visible'&&!gvZoomInteractionActive&&!gvNavigationTravelActive)gvUpdateLivePhysicalScale()},500)" in rc, "0186 physical scale polling must sample at 2 Hz"
+                  assert "setInterval(()=>{if(document.visibilityState==='visible'&&!gvZoomInteractionActive&&!gvNavigationTravelActive)gvSyncEarthDistanceToCenter()},500)" in rc, "0186 Earth distance fallback must sample at 2 Hz"
+                  assert "setInterval(()=>{if(document.visibilityState!=='visible'||gvZoomInteractionActive||window.GV_NAV_BACKGROUND_SUSPENDED)return;gvSyncCoordinateFromAladin()},500)" in rc, "0186 coordinate fallback must sample at 2 Hz"
+                  assert "GV_TRAVEL_COORDINATE_UPDATE_INTERVAL_MS=200" in rc and "gvUpdateTravelCoordinate(pos[0],pos[1],now)" in rc, "0186 coordinate overlay travel writes must be throttled to 5 Hz"
+                  assert "gvUpdateEarthBearingPointer();\n        console.debug('GV0109 LINEAR AVM-ANCHORED EARTH DISTANCE UPDATED'" not in rc, "0186 must remove duplicate Earth pointer reads from distance synchronization"
+                  travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
+                  assert "VERSION:'008'" in travel and "now-lastUpdateAt<200" in travel, "0186 travel HUD must throttle DOM updates to 5 Hz"
+                  assert "gv-random-travel-presentation-008.js" in rc, "0186 must pin travel presentation module 008"
+                  assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc and "const durationSeconds=25,duration=durationSeconds*1000" in rc, "0186 must preserve first-trip and standard travel timing"
+                  assert "window.GV_NAV_BACKGROUND_SUSPENDED=true" in rc and "window.GV_NAV_HIPS_FETCH_SUSPENDED=true" in rc, "0186 must preserve travel background and HiPS suspension"
+                  compile(rc, expected_viewer, "exec")
+                  match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
+                  assert match, "0186 embedded JavaScript extraction failed"
+                  pathlib.Path("/tmp/gv-build-0186-runtime.js").write_text(match.group(1))
+                  import subprocess
+                  subprocess.run(["node", "--check", "/tmp/gv-build-0186-runtime.js"], check=True)
+                  subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
+                  print("BUILD 0186 RELEASE VALIDATION PASSED: reduced HUD/pointer polling, throttled coordinate overlay, duplicate pointer read removed, navigation choreography and HiPS suspension preserved, Python and JavaScript syntax verified.")
+                  sys.exit(0)
+              elif build == "0184":
+                  assert manifest.get("sourceCommit") == "2736a7b9ad370114354a53552ae8a313d9c87fde", "Build 0184 source fingerprint mismatch"
+                  compile(rc, "RC-V1.0.0.9-BLD-0184.py", "exec")
+                  assert 'BUILD_NUMBER = "0184"' in rc, "Build 0184 Python build identity missing"
+                  assert "const GV200001_BUILD='0184'" in rc and "const GV_RUNTIME='0184';" in rc, "Build 0184 runtime identity markers missing"
+                  assert 'ALADIN_VERSION = "3.9.2-beta"' in rc and "https://cdn.jsdelivr.net/npm/aladin-lite@3.9.2-beta/dist/aladin.min.js" in rc, "Build 0184 must load the jsDelivr Aladin 3.9.2-beta ES module"
+                  assert "const aladinModule=await import(config.aladinJsUrl);" in rc, "Build 0184 must load Aladin as an ES module"
+                  assert "const A=aladinModule?.default??aladinModule;" in rc and "await A.init;" in rc, "Build 0184 must initialize the imported Aladin API"
+                  assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:12" in rc and "let budget=Number.MAX_SAFE_INTEGER;" in rc, "HiPS fetches must queue during travel and replay without the former two-request cap"
+                  assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
+                  assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
+                  assert "async function gvApplyVignettePixelMask" in rc and "rowsPerSlice=16" in rc, "HD vignette pixel work must yield in bounded row slices"
+                  assert "window.GV_NAV_PERF_DIAGNOSTICS" in rc and "longTaskObserver.observe({entryTypes:['longtask']})" in rc, "Build 0184 long-task diagnostics missing"
+                  assert re.search(r"aladin\.setFov\(10\);\s*hamburger\?\.selectProjection\?\.\('SPHERICAL'\);\s*projectionSwitchedAtTen=true;", rc), "First-trip projection transition must avoid a redundant second setFov(10)"
+                  assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0184 must preserve first-trip camera choreography"
+                  assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0184 must preserve 25-second standard travel"
+                  travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
+                  assert "VERSION:'008'" in travel and "now-lastUpdateAt<100" in travel, "Travel HUD module 008 must throttle DOM updates to 10 Hz"
+                  assert "gv-random-travel-presentation-008.js" in rc, "Build 0184 must pin travel presentation module 008"
+                  match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
+                  assert match, "Build 0184 JavaScript extraction failed"
+                  pathlib.Path("/tmp/gv-build-0184-runtime.js").write_text(match.group(1))
+                  import subprocess
+                  subprocess.run(["node", "--check", "/tmp/gv-build-0184-runtime.js"], check=True)
+                  subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
+                  print("BUILD 0184 RELEASE VALIDATION PASSED: Python/JavaScript syntax, queued HiPS traffic with unrestricted post-arrival release, 2-second resume window, chunked HD vignette processing, 10 Hz travel HUD, preserved choreography, and jsDelivr Aladin 3.9.2-beta ES module verified.")
+                  sys.exit(0)
+              elif build == "0183":
+                  assert manifest.get("sourceCommit") == "159d90d7bc87e73fff5db5e494f7b7054a396648", "Build 0183 source fingerprint mismatch"
+                  compile(rc, "RC-V1.0.0.9-BLD-0183.py", "exec")
+                  assert 'BUILD_NUMBER = "0183"' in rc, "Build 0183 Python build identity missing"
+                  assert "const GV200001_BUILD='0183'" in rc and "const GV_RUNTIME='0183';" in rc, "Build 0183 runtime identity markers missing"
+                  assert 'ALADIN_VERSION = "3.9.2-beta"' in rc and "https://cdn.jsdelivr.net/npm/aladin-lite@3.9.2-beta/dist/aladin.umd.cjs" in rc, "Build 0183 must load the jsDelivr Aladin 3.9.2-beta UMD browser bundle"
+                  assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:12" in rc and "let budget=Number.MAX_SAFE_INTEGER;" in rc, "HiPS fetches must queue during travel and replay without the former two-request cap"
+                  assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
+                  assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
+                  assert "async function gvApplyVignettePixelMask" in rc and "rowsPerSlice=16" in rc, "HD vignette pixel work must yield in bounded row slices"
+                  assert "window.GV_NAV_PERF_DIAGNOSTICS" in rc and "longTaskObserver.observe({entryTypes:['longtask']})" in rc, "Build 0183 long-task diagnostics missing"
+                  assert re.search(r"aladin\.setFov\(10\);\s*hamburger\?\.selectProjection\?\.\('SPHERICAL'\);\s*projectionSwitchedAtTen=true;", rc), "First-trip projection transition must avoid a redundant second setFov(10)"
+                  assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0183 must preserve first-trip camera choreography"
+                  assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0183 must preserve 25-second standard travel"
+                  travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
+                  assert "VERSION:'008'" in travel and "now-lastUpdateAt<100" in travel, "Travel HUD module 008 must throttle DOM updates to 10 Hz"
+                  assert "gv-random-travel-presentation-008.js" in rc, "Build 0183 must pin travel presentation module 008"
+                  match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
+                  assert match, "Build 0183 JavaScript extraction failed"
+                  pathlib.Path("/tmp/gv-build-0183-runtime.js").write_text(match.group(1))
+                  import subprocess
+                  subprocess.run(["node", "--check", "/tmp/gv-build-0183-runtime.js"], check=True)
+                  subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
+                  print("BUILD 0183 RELEASE VALIDATION PASSED: Python/JavaScript syntax, queued HiPS traffic with unrestricted post-arrival release, 2-second resume window, chunked HD vignette processing, 10 Hz travel HUD, preserved choreography, and jsDelivr Aladin 3.9.2-beta UMD browser bundle verified.")
+                  sys.exit(0)
+              elif build == "0181":
+                  assert manifest.get("sourceCommit") == "f1416250068dacfcb662a38c3c17d5be961a99dd", "Build 0181 source fingerprint mismatch"
+                  compile(rc, "RC-V1.0.0.9-BLD-0181.py", "exec")
+                  assert 'BUILD_NUMBER = "0181"' in rc, "Build 0181 Python build identity missing"
+                  assert "const GV200001_BUILD='0181'" in rc and "const GV_RUNTIME='0181';" in rc, "Build 0181 runtime identity markers missing"
+                  assert 'ALADIN_VERSION = "3.9.2-beta"' in rc and "https://aladin.cds.unistra.fr/AladinLite/api/v3/3.9.2-beta/aladin.js" in rc, "Build 0181 must load the official Aladin 3.9.2-beta distribution"
+                  assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:12" in rc and "let budget=Number.MAX_SAFE_INTEGER;" in rc, "HiPS fetches must queue during travel and replay without the former two-request cap"
+                  assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
+                  assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
+                  assert "async function gvApplyVignettePixelMask" in rc and "rowsPerSlice=16" in rc, "HD vignette pixel work must yield in bounded row slices"
+                  assert "window.GV_NAV_PERF_DIAGNOSTICS" in rc and "longTaskObserver.observe({entryTypes:['longtask']})" in rc, "Build 0181 long-task diagnostics missing"
+                  assert re.search(r"aladin\.setFov\(10\);\s*hamburger\?\.selectProjection\?\.\('SPHERICAL'\);\s*projectionSwitchedAtTen=true;", rc), "First-trip projection transition must avoid a redundant second setFov(10)"
+                  assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0181 must preserve first-trip camera choreography"
+                  assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0181 must preserve 25-second standard travel"
+                  travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
+                  assert "VERSION:'008'" in travel and "now-lastUpdateAt<100" in travel, "Travel HUD module 008 must throttle DOM updates to 10 Hz"
+                  assert "gv-random-travel-presentation-008.js" in rc, "Build 0181 must pin travel presentation module 008"
+                  match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
+                  assert match, "Build 0181 JavaScript extraction failed"
+                  pathlib.Path("/tmp/gv-build-0181-runtime.js").write_text(match.group(1))
+                  import subprocess
+                  subprocess.run(["node", "--check", "/tmp/gv-build-0181-runtime.js"], check=True)
+                  subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
+                  print("BUILD 0181 RELEASE VALIDATION PASSED: Python/JavaScript syntax, queued HiPS traffic with unrestricted post-arrival release, 2-second resume window, chunked HD vignette processing, 10 Hz travel HUD, preserved choreography, and Aladin 3.9.2-beta verified.")
+                  sys.exit(0)
+              elif build == "0182":
+                  assert manifest.get("sourceCommit") == "188b6cec85ad40337decbc06cd99f78e6c9cb37f", "Build 0182 source fingerprint mismatch"
+                  compile(rc, "RC-V1.0.0.9-BLD-0182.py", "exec")
+                  assert 'BUILD_NUMBER = "0182"' in rc, "Build 0182 Python build identity missing"
+                  assert "const GV200001_BUILD='0182'" in rc and "const GV_RUNTIME='0182';" in rc, "Build 0182 runtime identity markers missing"
+                  assert 'ALADIN_VERSION = "3.9.2-beta"' in rc and "https://cdn.jsdelivr.net/npm/aladin-lite@3.9.2-beta/dist/aladin.min.js" in rc, "Build 0182 must load the jsDelivr Aladin 3.9.2-beta mirror"
+                  assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:12" in rc and "let budget=Number.MAX_SAFE_INTEGER;" in rc, "HiPS fetches must queue during travel and replay without the former two-request cap"
+                  assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
+                  assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
+                  assert "async function gvApplyVignettePixelMask" in rc and "rowsPerSlice=16" in rc, "HD vignette pixel work must yield in bounded row slices"
+                  assert "window.GV_NAV_PERF_DIAGNOSTICS" in rc and "longTaskObserver.observe({entryTypes:['longtask']})" in rc, "Build 0182 long-task diagnostics missing"
+                  assert re.search(r"aladin\.setFov\(10\);\s*hamburger\?\.selectProjection\?\.\('SPHERICAL'\);\s*projectionSwitchedAtTen=true;", rc), "First-trip projection transition must avoid a redundant second setFov(10)"
+                  assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0182 must preserve first-trip camera choreography"
+                  assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0182 must preserve 25-second standard travel"
+                  travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
+                  assert "VERSION:'008'" in travel and "now-lastUpdateAt<100" in travel, "Travel HUD module 008 must throttle DOM updates to 10 Hz"
+                  assert "gv-random-travel-presentation-008.js" in rc, "Build 0182 must pin travel presentation module 008"
+                  match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
+                  assert match, "Build 0182 JavaScript extraction failed"
+                  pathlib.Path("/tmp/gv-build-0182-runtime.js").write_text(match.group(1))
+                  import subprocess
+                  subprocess.run(["node", "--check", "/tmp/gv-build-0182-runtime.js"], check=True)
+                  subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
+                  print("BUILD 0182 RELEASE VALIDATION PASSED: Python/JavaScript syntax, queued HiPS traffic with unrestricted post-arrival release, 2-second resume window, chunked HD vignette processing, 10 Hz travel HUD, preserved choreography, and jsDelivr Aladin 3.9.2-beta mirror verified.")
+                  sys.exit(0)
+              elif build == "0181":
+                  assert manifest.get("sourceCommit") == "f1416250068dacfcb662a38c3c17d5be961a99dd", "Build 0181 source fingerprint mismatch"
+                  compile(rc, "RC-V1.0.0.9-BLD-0181.py", "exec")
+                  assert 'BUILD_NUMBER = "0181"' in rc, "Build 0181 Python build identity missing"
+                  assert "const GV200001_BUILD='0181'" in rc and "const GV_RUNTIME='0181';" in rc, "Build 0181 runtime identity markers missing"
+                  assert 'ALADIN_VERSION = "3.9.2-beta"' in rc and "https://aladin.cds.unistra.fr/AladinLite/api/v3/3.9.2-beta/aladin.js" in rc, "Build 0181 must load the official Aladin 3.9.2-beta distribution"
+                  assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:12" in rc and "let budget=Number.MAX_SAFE_INTEGER;" in rc, "HiPS fetches must queue during travel and replay without the former two-request cap"
+                  assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
+                  assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
+                  assert "async function gvApplyVignettePixelMask" in rc and "rowsPerSlice=16" in rc, "HD vignette pixel work must yield in bounded row slices"
+                  assert "window.GV_NAV_PERF_DIAGNOSTICS" in rc and "longTaskObserver.observe({entryTypes:['longtask']})" in rc, "Build 0181 long-task diagnostics missing"
+                  assert re.search(r"aladin\.setFov\(10\);\s*hamburger\?\.selectProjection\?\.\('SPHERICAL'\);\s*projectionSwitchedAtTen=true;", rc), "First-trip projection transition must avoid a redundant second setFov(10)"
+                  assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0181 must preserve first-trip camera choreography"
+                  assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0181 must preserve 25-second standard travel"
+                  travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
+                  assert "VERSION:'008'" in travel and "now-lastUpdateAt<100" in travel, "Travel HUD module 008 must throttle DOM updates to 10 Hz"
+                  assert "gv-random-travel-presentation-008.js" in rc, "Build 0181 must pin travel presentation module 008"
+                  match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
+                  assert match, "Build 0181 JavaScript extraction failed"
+                  pathlib.Path("/tmp/gv-build-0181-runtime.js").write_text(match.group(1))
+                  import subprocess
+                  subprocess.run(["node", "--check", "/tmp/gv-build-0181-runtime.js"], check=True)
+                  subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
+                  print("BUILD 0181 RELEASE VALIDATION PASSED: Python/JavaScript syntax, queued HiPS traffic with unrestricted post-arrival release, 2-second resume window, chunked HD vignette processing, 10 Hz travel HUD, preserved choreography, and Aladin 3.9.2-beta verified.")
+                  sys.exit(0)
+              elif build == "0179":
+                  assert manifest.get("sourceCommit") == "f9c624009a33fda5983ca78c1d0979a562defb18", "Build 0179 source fingerprint mismatch"
+                  assert 'BUILD_NUMBER = "0179"' in rc, "Build 0179 runtime identity missing"
+                  assert "const GV200001_BUILD='0179'" in rc and "const GV_RUNTIME='0179';" in rc, "Build 0179 runtime markers missing"
+                  assert "const GV_RETICLE_INTERVAL_MS=250;" in rc and "const GV_EARTH_BEARING_INTERVAL_MS=25;" in rc, "Build 0179 must preserve original reticle/bearing cadences"
+                  assert "requestAnimationFrame(gvReticlePollLoop)" in rc and "cancelAnimationFrame(gvReticleRafHandle)" in rc, "Build 0179 must use one cancellable RAF polling loop"
+                  assert "directionalReticleTimer" not in rc and "gvEarthBearingTimer" not in rc, "Build 0179 must remove both independent polling timers"
+                  assert "gvStopReticlePolling();\\n    try{" not in rc, "unexpected escaped polling marker"
+                  assert "gvNavigationTravelActive=true;\\n    // Pause compass/reticle DOM writes for the full camera flight.\\n    gvStopReticlePolling();\\n    try{" not in rc, "flight pause marker malformed"
+                  assert "gvStopReticlePolling();\n    try{" in rc and "}finally{\n        gvStartReticlePolling();" in rc, "Build 0179 must pause at flight start and resume in finally at flight end"
+                  assert "document.addEventListener('visibilitychange'" in rc and "window.addEventListener('pagehide',gvStopReticlePolling" in rc, "Build 0179 must suspend/resume polling with page visibility"
+                  assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0179 must preserve first-trip camera timing"
+                  assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0179 must preserve standard camera timing"
+                  print("BUILD 0179 RELEASE VALIDATION PASSED: single RAF time-gated reticle/bearing loop; both legacy timers removed; polling paused for the complete camera flight and resumed in finally; page visibility lifecycle and camera timing preserved.")
+                  sys.exit(0)
+              elif build == "0178":
+                  assert manifest.get("sourceCommit") == "3d3f3b2e1641b79c6130c0624694d14659f49748", "Build 0178 source fingerprint mismatch"
+                  assert 'BUILD_NUMBER = "0178"' in rc, "Build 0178 runtime identity missing"
+                  assert "const GV200001_BUILD='0178'" in rc and "const GV_RUNTIME='0178';" in rc, "Build 0178 runtime markers missing"
+                  assert "travelPresentation.update(elapsed/(totalSeconds*1000));" in rc, "First-trip HUD must follow camera elapsed progress"
+                  assert "travelPresentation.update(t);" in rc, "Standard-trip HUD must follow camera progress"
+                  assert "96fc4601346db005026f89e4c7e61ce1ef8026c4" in rc, "Build 0178 must pin camera-driven HUD module 007"
+                  assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0178 must preserve first-trip 6/7/8 phases"
+                  assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0178 must preserve 25-second standard camera travel"
+                  assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0178 must preserve AVM handoff"
+                  print("BUILD 0178 RELEASE VALIDATION PASSED: HUD distance driven by actual camera progress for first and standard trips; module 007 and preserved camera timing/AVM handoff verified.")
+                  sys.exit(0)
+              elif build == "0177":
+                  assert manifest.get("sourceCommit") == "7a8126a29484e46af6ac857a181ea23ef927c74e", "Build 0177 source fingerprint mismatch"
+                  assert "BUILD_NUMBER = \"0177\"" in rc, "Build 0177 runtime identity missing"
+                  assert "durationSeconds:18" in rc, "Build 0177 travel HUD must span the full 18-second trip"
+                  assert "4a620e6a56ff655f6bae0f04a53d05870933d519" in rc, "Build 0177 must pin the corrected travel presentation module"
+                  assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0177 must preserve first-trip 6/7/8 phases"
+                  assert "const phase2StartSeconds=phase1Seconds-2.0;" in rc and "const phase3StartSeconds=phase2StartSeconds+phase2Seconds-2.0;" in rc, "Build 0177 must preserve two-second first-trip overlaps"
+                  assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0177 must preserve AVM handoff"
+                  print("BUILD 0177 RELEASE VALIDATION PASSED: travel HUD duration and immutable module pin verified; first-trip timing and AVM handoff preserved.")
+                  sys.exit(0)
+              elif build == "0176":
+                  assert manifest.get("sourceCommit") == "1410f86816f84f76be2afeef5fe51a5d2f3fa476", "Build 0176 source fingerprint mismatch"
+                  assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0176 first trip must use 6/7/8-second stages"
+                  assert "const phase2StartSeconds=phase1Seconds-2.0;" in rc and "const phase3StartSeconds=phase2StartSeconds+phase2Seconds-2.0;" in rc, "Build 0176 must preserve two-second first-trip overlaps"
+                  assert "zoomInThreshold=.52,zoomOutCompleteThreshold=.48" in rc, "Build 0176 standard trips must preserve the increased overlap"
+                  assert "if(t<.284)" in rc and "else if(t>=.716)" in rc, "Build 0176 standard trip phase boundaries must remain 28.4/71.6 percent"
+                  assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0176 must preserve AVM handoff"
+                  print("BUILD 0176 RELEASE VALIDATION PASSED: first trip 6s/7s/8s with 2s overlaps; standard trip timing and AVM handoff preserved.")
+                  sys.exit(0)
+              elif build == "0173":
+                  assert "let arrivalHdPreparationStarted=false,arrivalHdActivationRequested=false;" in rc, "Build 0174 AVM preparation/activation state missing"
+                  assert "onTMinusEight:startArrivalHdPreparation" in rc, "Build 0173 must retain the T-minus-eight AVM preparation fallback"
+                  assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc, "Build 0173 must retire current AVM at zoom-out completion"
+                  assert "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0173 arrival AVM must activate at zoom-in stage start"
+                  assert "GV CURRENT AVM IMAGE RETIRED AT ZOOM-OUT COMPLETE" in rc, "Build 0173 current AVM retirement diagnostic missing"
+                  assert "GV ARRIVAL AVM ACTIVATED AT ZOOM-IN STAGE START" in rc, "Build 0173 arrival AVM activation diagnostic missing"
+                  assert "zoomInThreshold=.56,zoomOutCompleteThreshold=.44" in rc, "Build 0173 must preserve 11s zoom-out and 11s zoom-in stages"
+              elif build in ("0183", "0184", "0191"):
+                  assert "let arrivalHdPreparationStarted=false,arrivalHdActivationRequested=false;" in rc, "Modern build AVM preparation/activation state missing"
+                  assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc, "Modern build must retire the outgoing AVM at zoom-out completion"
+                  assert "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Modern build must activate the arrival AVM at zoom-in start"
+              else:
+                  assert "let arrivalHdPreparationStarted=false;" in rc, "Mid-trip AVM preparation must be idempotent"
+                  assert "onZoomOutComplete:startArrivalHdPreparation" in rc, "Standard trip must start AVM preparation at translation start"
+                  assert "GV MID-TRIP AVM IMAGE ACTIVATED" in rc, "Incoming AVM image must activate as soon as the staged layer loads"
+              assert "function gvRestoreAfterForeground(reason='foreground')" in rc, "Bounded foreground AVM restoration retry missing"
+              assert "GV FOREGROUND HD RESTORE REQUEST ACCEPTED" in rc, "Foreground AVM restore diagnostics missing"
+              assert "window.addEventListener('pageshow'" in rc, "Page-show AVM and artwork recovery hook missing"
+              assert "GV PREPARED AVM IMAGE WAS RELEASED; REBUILDING FOR RESUME" in rc, "Released prewarm AVM image must be rebuilt after resume"
+              assert "function gvRefreshTravelConstellationArtwork()" in rc, "Foreground constellation icon refresh missing"
+              assert "GV FOREGROUND CONSTELLATION ART REFRESH REQUESTED" in rc, "Foreground constellation artwork refresh diagnostics missing"
+              assert "window.GV_RETRY_MID_TRIP_AVM?.()" in rc, "Mid-trip AVM handoff must restart after background resource release"
+              assert "gvActivateStagedHd(presentationDestination)" in rc, "Mid-trip staged AVM activation missing"
+              assert "GV_CONSTELLATION_MOVE_THRESHOLD_DEG=1" in rc, "Constellation center tracking must use a one-degree movement threshold"
+              assert "GV_CONSTELLATION_CHECK_DELAY_MS=250" in rc and "GV_CONSTELLATION_SETTLE_DELAY_MS=350" in rc, "Constellation refresh must be coalesced and settled"
+              assert "gvNavigationTravelActive||document.visibilityState!=='visible'" in rc, "Constellation tracking must suspend during scripted travel and hidden pages"
+              assert "setInterval(()=>{if(document.visibilityState==='visible')gvSyncConstellationCenterLabel()},250)" not in rc, "Remove continuous constellation center polling"
+              assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Reticle OFF must cancel both directional and Earth-bearing polling timers"
+              assert "function gvSetReticleEnabled(enabled){" in rc and "gvSetReticleEnabled(action==='RETICLE ON')" in rc, "Manual reticle toggle must control polling"
+              assert "function gvStopConstellationPolling(){" in rc and "clearInterval(gvConstellationArtworkWatchdog)" in rc, "Constellation OFF must cancel artwork watchdog"
+              assert "function gvStartConstellationPolling(){" in rc and "gvConstellationsActive" in rc, "Constellation polling must start only when enabled"
+              assert "if(!gvConstellationsActive)return;" in rc, "Constellation center and artwork refreshes must be gated while disabled"
+              assert "setTimeout(()=>gvSyncConstellationCenterLabel(true),0)" in rc, "Refresh constellation highlight after navigation arrival"
               overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0026.js").read_text()
               assert 'const VERSION = "0026"' in overlay, "Constellation overlay 0026 missing"
-              assert 'TRIANGULUMAUSTRALE:"TRA"' in overlay, "Triangulum Australe alias must resolve to TrA for yellow highlight"
-              assert "gv-constellation-overlay-0026.js" in rc and "VERSION!=='0026'" in rc, "BLD 0191 must pin and require constellation overlay 0026"
-          assert "gv-constellation-center-label" in rc and "(top+38+10)+'px'" in rc, "Constellation label placement must remain 10px below SELECT SURVEY"
-          assert "labelLetterCount>12" in rc, "Main-screen names above 12 letters must use two centered rows"
-          assert "gvConstellationCenterLabel.append(prefix,constellation)" in rc, "Long main-screen labels must render as separate centered rows"
-          assert "function gvUpdateTravelConstellationAt(ra,dec,force=false)" in rc, "Live travel-boundary constellation tracking missing"
-          assert "function gvRenderTravelConstellationLabel(name)" in rc, "Live travel constellation label renderer missing"
-          assert "gvRenderTravelConstellationLabel(name);" in rc, "Travel boundary changes must update the visible constellation name immediately"
-          assert "async function gvShowEarthDistance(destination,alreadyResolvedRuntimeRecord=false,allowDuringTravel=false)" in rc, "Earth distance display must accept live travel updates"
-          assert "gvSyncEarthDistanceToCenter(true)" in rc, "Translation frames must refresh Earth distance from the live reticle center"
-          assert "gvUpdateEarthBearingPointer();" in rc, "Live distance refresh must also update the Earth pointer bearing"
-          assert "const visible=gvEarthPointerActive&&gvEarthPointerArrivalPresentationReady&&!gvStartupMollweideScreen&&gvEarthPointerFovVisible();" in rc, "Earth pointer visibility must use the proven Build 0112 arrival/travel gate"
-          assert "reticle.appendChild(rotor);" in rc and "pointer.src=fresh(GV_EARTH_POINTER_URL);" in rc, "Earth pointer image must be mounted inside the center reticle"
-          assert rc.count("gvEarthPointerActive=true;") == 2, "Build 0112 pointer activation path must remain intact"
-          assert "gv-earth-pointer-yellow-final-1080-crisp.png" in rc, "Earth pointer artwork URL missing"
-          assert "function gvUpdateEarthBearingPointer(){\n    if(!gvReticleEnabled)return;\n    if(window.GV_NAV_BACKGROUND_SUSPENDED&&!gvNavigationTravelActive)return;" in rc, "Pointer refresh must stop when reticle is off and remain suspended off-travel"
-          assert "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "Earth pointer must retain the 100 ms visibility-gated polling cadence"
-          assert "GV_EARTH_BEARING_INTERVAL_MS=25" not in rc, "Do not require the retired 25 ms shared RAF implementation"
-          assert rc.count("gvEarthPointerArrivalPresentationReady=true;") == 2, "Both arrival paths must enable the Earth pointer"
-          assert rc.count("gvEarthPointerArrivalPresentationReady=true;") == 2, "Both arrival paths must release the 0112 arrival visibility gate"
-          assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Earth pointer and reticle polling timers must be cancellable when reticle is disabled"
-          assert "setInterval(()=>{if(document.visibilityState==='visible'&&!gvZoomInteractionActive&&!gvNavigationTravelActive)gvSyncEarthDistanceToCenter()},500);" in rc, "Visible sky center must retain its 500 ms visibility-gated fallback refresh"
-          assert "GV_EARTH_DISTANCE_TRAVEL_SYNC_INTERVAL_MS=200" in rc, "Travel distance refresh must retain its 200 ms throttle"
-          assert "Earth distance requires distanceMly, not redshift" in rc, "Missing redshift must not freeze live Earth distance"
-          assert "if(gvNavigationTravelActive&&!allowDuringTravel)return;" in rc, "Earth-distance sync may calculate during travel but must not make the pointer visible"
-          assert "GV_EARTH_DISTANCE_TOUCH_SYNC_INTERVAL_MS=33" in rc, "Touch-pan distance refresh must be throttled to 33 ms"
-          assert "Refresh during the pan, not only after touchend" in rc, "Earth distance must refresh during each touch pan"
-          assert "if(gvEarthDistanceTouchGestureActive)return;" not in rc, "Touch gesture must not block live center matching"
-          assert "gvApplyEarthPointerFovVisibility();" in rc, "Earth pointer and distance banner visibility must be refreshed"
-          assert "const visible=gvEarthPointerActive&&gvEarthPointerArrivalPresentationReady&&!gvStartupMollweideScreen&&gvEarthPointerFovVisible();" in rc, "Earth pointer visibility must preserve Build 0112 gating"
-          assert "function gvEarthPointerFovVisible()" in rc and "return true;" in rc, "Earth pointer/banner must never be hidden by an FOV threshold"
-          assert "let gvEarthPointerArrivalPresentationReady=false;" in rc, "Arrival-only Earth pointer gate missing"
-          start_work = rc[rc.index("const startTravelWork=()=>"):rc.index("activeDestination=v.destination;")]
-          assert "gvEarthPointerArrivalPresentationReady=false;" not in start_work, "Subsequent trips must preserve Earth pointer readiness after first arrival"
-          assert "if(visible&&!gvNavigationTravelActive&&gvEarthDistanceLinearLabel)" in rc, "Distance banner must stay hidden during travel while pointer remains visible"
-          assert "function gvUpdateEarthBearingPointer(){\n    if(!gvReticleEnabled)return;\n    if(window.GV_NAV_BACKGROUND_SUSPENDED&&!gvNavigationTravelActive)return;" in rc, "Earth pointer bearing must honor reticle OFF and background suspension"
-          assert rc.count("gvEarthPointerArrivalPresentationReady=true;") == 2, "Both first-trip and subsequent arrival paths must enable Earth pointer after destination card render"
-          assert "||!gvEarthPointerArrivalPresentationReady){gvHideEarthDistance();return;}" in rc, "Earth distance banner must reject pre-arrival display"
-          assert "if(!allowDuringTravel&&gvEarthDistanceArrivalDestination" in rc, "Arrival hold must not block live travel distance updates"
-          assert "!allowDuringTravel&&gvEarthDistanceArrivalDestination&&" in rc, "Live travel updates must not overwrite fixed arrival ruler calibration"
-          assert "Do this before overlay readiness checks so the label never waits for arrival or artwork loading." in rc, "Travel label update must not depend on overlay readiness"
-          assert "now-gvTravelConstellationLastCheck<80" in rc, "Travel constellation checks must be coalesced to 80ms"
-          assert "layer.setCenterConstellation(null)" in rc, "Old reticle highlight must clear at travel start and boundary changes"
-          assert "gvUpdateTravelConstellationAt(pos[0],pos[1])" in rc, "First-trip path must update the active travel constellation"
-          assert "gvUpdateTravelConstellationAt(ra1,dec1,true)" in rc, "Standard travel must refresh the final path constellation"
-          assert "const startArrivalHdPreparation=()=>" in rc, "Mid-trip AVM preparation callback missing"
-          assert "onTMinusEight:startArrivalHdPreparation" in rc, "T-minus-eight must remain a fallback/first-trip preparation trigger"
-          if build == "0172":
-              assert "let arrivalHdPreparationStarted=false,arrivalHdActivationRequested=false;" in rc, "Build 0172 AVM preparation/activation state missing"
-              assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc, "Build 0172 must retire current AVM at zoom-out completion"
-              assert "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0172 arrival AVM must activate at zoom-in stage start"
-              assert "GV CURRENT AVM IMAGE RETIRED AT ZOOM-OUT COMPLETE" in rc, "Build 0172 current AVM retirement diagnostic missing"
-              assert "GV ARRIVAL AVM ACTIVATED AT ZOOM-IN STAGE START" in rc, "Build 0172 arrival AVM activation diagnostic missing"
-              assert "zoomInThreshold=.736,zoomOutCompleteThreshold=.264" in rc, "Build 0172 must shorten each zoom phase by 1.5s"
-          elif build == "0174":
-              assert manifest.get("sourceCommit") == "a4f92d41926d9a2f843a43867bee94bdc61fc57b", "Build 0174 source fingerprint mismatch"
-              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=6.0" in rc, "Build 0174 first trip must use 6/7/6-second stages"
-              assert "const phase2StartSeconds=phase1Seconds-1.0;" in rc and "const phase3StartSeconds=phase2StartSeconds+phase2Seconds-1.0;" in rc, "Build 0174 must preserve one-second stage overlaps"
-              assert "const totalSeconds=phase3StartSeconds+phase3Seconds;" in rc, "Build 0174 total first-trip duration calculation missing"
-              assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0174 must preserve AVM handoff"
-              print("BUILD 0174 RELEASE VALIDATION PASSED: first trip 6s/7s/6s with 1s overlaps; AVM handoff preserved.")
-              sys.exit(0)
-          elif build == "0175":
-              assert manifest.get("sourceCommit") == "1cae514a4f37ed19d8518379032f6c90ff51dc8b", "Build 0175 source fingerprint mismatch"
-              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=7.0" in rc, "Build 0175 first trip must use 6/7/7-second stages"
-              assert "const phase2StartSeconds=phase1Seconds-2.0;" in rc and "const phase3StartSeconds=phase2StartSeconds+phase2Seconds-2.0;" in rc, "Build 0175 must preserve two-second first-trip overlaps"
-              assert "zoomInThreshold=.52,zoomOutCompleteThreshold=.48" in rc, "Build 0175 standard trips must increase zoom/translation overlap by one second"
-              assert "if(t<.284)" in rc and "else if(t>=.716)" in rc, "Build 0175 standard trip phase boundaries must be 28.4/71.6 percent"
-              assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0175 must preserve AVM handoff"
-              print("BUILD 0175 RELEASE VALIDATION PASSED: first trip 6s/7s/7s with 2s overlaps; standard trip overlap increased by 1s; AVM handoff preserved.")
-              sys.exit(0)
-          elif build == "0186":
-              assert 'BUILD_NUMBER = "0186"' in rc and "const GV200001_BUILD='0186'" in rc and "const GV_RUNTIME='0186';" in rc, "0186 runtime identity markers mismatch"
-              assert "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')updateDirectionalReticle()},500)" in rc, "0186 north pointer must sample at 2 Hz"
-              assert "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "0186 Earth bearing pointer must sample at 10 Hz"
-              assert "GV_EARTH_DISTANCE_TRAVEL_SYNC_INTERVAL_MS=200" in rc, "0186 travel distance sync must sample at 5 Hz"
-              assert "setInterval(()=>{if(document.visibilityState==='visible'&&!gvZoomInteractionActive&&!gvNavigationTravelActive)gvUpdateLivePhysicalScale()},500)" in rc, "0186 physical scale polling must sample at 2 Hz"
-              assert "setInterval(()=>{if(document.visibilityState==='visible'&&!gvZoomInteractionActive&&!gvNavigationTravelActive)gvSyncEarthDistanceToCenter()},500)" in rc, "0186 Earth distance fallback must sample at 2 Hz"
-              assert "setInterval(()=>{if(document.visibilityState!=='visible'||gvZoomInteractionActive||window.GV_NAV_BACKGROUND_SUSPENDED)return;gvSyncCoordinateFromAladin()},500)" in rc, "0186 coordinate fallback must sample at 2 Hz"
-              assert "GV_TRAVEL_COORDINATE_UPDATE_INTERVAL_MS=200" in rc and "gvUpdateTravelCoordinate(pos[0],pos[1],now)" in rc, "0186 coordinate overlay travel writes must be throttled to 5 Hz"
-              assert "gvUpdateEarthBearingPointer();\n        console.debug('GV0109 LINEAR AVM-ANCHORED EARTH DISTANCE UPDATED'" not in rc, "0186 must remove duplicate Earth pointer reads from distance synchronization"
-              travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
-              assert "VERSION:'008'" in travel and "now-lastUpdateAt<200" in travel, "0186 travel HUD must throttle DOM updates to 5 Hz"
-              assert "gv-random-travel-presentation-008.js" in rc, "0186 must pin travel presentation module 008"
-              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc and "const durationSeconds=25,duration=durationSeconds*1000" in rc, "0186 must preserve first-trip and standard travel timing"
-              assert "window.GV_NAV_BACKGROUND_SUSPENDED=true" in rc and "window.GV_NAV_HIPS_FETCH_SUSPENDED=true" in rc, "0186 must preserve travel background and HiPS suspension"
-              compile(rc, expected_viewer, "exec")
-              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
-              assert match, "0186 embedded JavaScript extraction failed"
-              pathlib.Path("/tmp/gv-build-0186-runtime.js").write_text(match.group(1))
-              import subprocess
-              subprocess.run(["node", "--check", "/tmp/gv-build-0186-runtime.js"], check=True)
-              subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
-              print("BUILD 0186 RELEASE VALIDATION PASSED: reduced HUD/pointer polling, throttled coordinate overlay, duplicate pointer read removed, navigation choreography and HiPS suspension preserved, Python and JavaScript syntax verified.")
-              sys.exit(0)
-          elif build == "0184":
-              assert manifest.get("sourceCommit") == "2736a7b9ad370114354a53552ae8a313d9c87fde", "Build 0184 source fingerprint mismatch"
-              compile(rc, "RC-V1.0.0.9-BLD-0184.py", "exec")
-              assert 'BUILD_NUMBER = "0184"' in rc, "Build 0184 Python build identity missing"
-              assert "const GV200001_BUILD='0184'" in rc and "const GV_RUNTIME='0184';" in rc, "Build 0184 runtime identity markers missing"
-              assert 'ALADIN_VERSION = "3.9.2-beta"' in rc and "https://cdn.jsdelivr.net/npm/aladin-lite@3.9.2-beta/dist/aladin.min.js" in rc, "Build 0184 must load the jsDelivr Aladin 3.9.2-beta ES module"
-              assert "const aladinModule=await import(config.aladinJsUrl);" in rc, "Build 0184 must load Aladin as an ES module"
-              assert "const A=aladinModule?.default??aladinModule;" in rc and "await A.init;" in rc, "Build 0184 must initialize the imported Aladin API"
-              assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:12" in rc and "let budget=Number.MAX_SAFE_INTEGER;" in rc, "HiPS fetches must queue during travel and replay without the former two-request cap"
-              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
-              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
-              assert "async function gvApplyVignettePixelMask" in rc and "rowsPerSlice=16" in rc, "HD vignette pixel work must yield in bounded row slices"
-              assert "window.GV_NAV_PERF_DIAGNOSTICS" in rc and "longTaskObserver.observe({entryTypes:['longtask']})" in rc, "Build 0184 long-task diagnostics missing"
-              assert re.search(r"aladin\.setFov\(10\);\s*hamburger\?\.selectProjection\?\.\('SPHERICAL'\);\s*projectionSwitchedAtTen=true;", rc), "First-trip projection transition must avoid a redundant second setFov(10)"
-              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0184 must preserve first-trip camera choreography"
-              assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0184 must preserve 25-second standard travel"
-              travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
-              assert "VERSION:'008'" in travel and "now-lastUpdateAt<100" in travel, "Travel HUD module 008 must throttle DOM updates to 10 Hz"
-              assert "gv-random-travel-presentation-008.js" in rc, "Build 0184 must pin travel presentation module 008"
-              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
-              assert match, "Build 0184 JavaScript extraction failed"
-              pathlib.Path("/tmp/gv-build-0184-runtime.js").write_text(match.group(1))
-              import subprocess
-              subprocess.run(["node", "--check", "/tmp/gv-build-0184-runtime.js"], check=True)
-              subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
-              print("BUILD 0184 RELEASE VALIDATION PASSED: Python/JavaScript syntax, queued HiPS traffic with unrestricted post-arrival release, 2-second resume window, chunked HD vignette processing, 10 Hz travel HUD, preserved choreography, and jsDelivr Aladin 3.9.2-beta ES module verified.")
-              sys.exit(0)
-          elif build == "0183":
-              assert manifest.get("sourceCommit") == "159d90d7bc87e73fff5db5e494f7b7054a396648", "Build 0183 source fingerprint mismatch"
-              compile(rc, "RC-V1.0.0.9-BLD-0183.py", "exec")
-              assert 'BUILD_NUMBER = "0183"' in rc, "Build 0183 Python build identity missing"
-              assert "const GV200001_BUILD='0183'" in rc and "const GV_RUNTIME='0183';" in rc, "Build 0183 runtime identity markers missing"
-              assert 'ALADIN_VERSION = "3.9.2-beta"' in rc and "https://cdn.jsdelivr.net/npm/aladin-lite@3.9.2-beta/dist/aladin.umd.cjs" in rc, "Build 0183 must load the jsDelivr Aladin 3.9.2-beta UMD browser bundle"
-              assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:12" in rc and "let budget=Number.MAX_SAFE_INTEGER;" in rc, "HiPS fetches must queue during travel and replay without the former two-request cap"
-              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
-              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
-              assert "async function gvApplyVignettePixelMask" in rc and "rowsPerSlice=16" in rc, "HD vignette pixel work must yield in bounded row slices"
-              assert "window.GV_NAV_PERF_DIAGNOSTICS" in rc and "longTaskObserver.observe({entryTypes:['longtask']})" in rc, "Build 0183 long-task diagnostics missing"
-              assert re.search(r"aladin\.setFov\(10\);\s*hamburger\?\.selectProjection\?\.\('SPHERICAL'\);\s*projectionSwitchedAtTen=true;", rc), "First-trip projection transition must avoid a redundant second setFov(10)"
-              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0183 must preserve first-trip camera choreography"
-              assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0183 must preserve 25-second standard travel"
-              travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
-              assert "VERSION:'008'" in travel and "now-lastUpdateAt<100" in travel, "Travel HUD module 008 must throttle DOM updates to 10 Hz"
-              assert "gv-random-travel-presentation-008.js" in rc, "Build 0183 must pin travel presentation module 008"
-              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
-              assert match, "Build 0183 JavaScript extraction failed"
-              pathlib.Path("/tmp/gv-build-0183-runtime.js").write_text(match.group(1))
-              import subprocess
-              subprocess.run(["node", "--check", "/tmp/gv-build-0183-runtime.js"], check=True)
-              subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
-              print("BUILD 0183 RELEASE VALIDATION PASSED: Python/JavaScript syntax, queued HiPS traffic with unrestricted post-arrival release, 2-second resume window, chunked HD vignette processing, 10 Hz travel HUD, preserved choreography, and jsDelivr Aladin 3.9.2-beta UMD browser bundle verified.")
-              sys.exit(0)
-          elif build == "0181":
-              assert manifest.get("sourceCommit") == "f1416250068dacfcb662a38c3c17d5be961a99dd", "Build 0181 source fingerprint mismatch"
-              compile(rc, "RC-V1.0.0.9-BLD-0181.py", "exec")
-              assert 'BUILD_NUMBER = "0181"' in rc, "Build 0181 Python build identity missing"
-              assert "const GV200001_BUILD='0181'" in rc and "const GV_RUNTIME='0181';" in rc, "Build 0181 runtime identity markers missing"
-              assert 'ALADIN_VERSION = "3.9.2-beta"' in rc and "https://aladin.cds.unistra.fr/AladinLite/api/v3/3.9.2-beta/aladin.js" in rc, "Build 0181 must load the official Aladin 3.9.2-beta distribution"
-              assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:12" in rc and "let budget=Number.MAX_SAFE_INTEGER;" in rc, "HiPS fetches must queue during travel and replay without the former two-request cap"
-              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
-              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
-              assert "async function gvApplyVignettePixelMask" in rc and "rowsPerSlice=16" in rc, "HD vignette pixel work must yield in bounded row slices"
-              assert "window.GV_NAV_PERF_DIAGNOSTICS" in rc and "longTaskObserver.observe({entryTypes:['longtask']})" in rc, "Build 0181 long-task diagnostics missing"
-              assert re.search(r"aladin\.setFov\(10\);\s*hamburger\?\.selectProjection\?\.\('SPHERICAL'\);\s*projectionSwitchedAtTen=true;", rc), "First-trip projection transition must avoid a redundant second setFov(10)"
-              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0181 must preserve first-trip camera choreography"
-              assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0181 must preserve 25-second standard travel"
-              travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
-              assert "VERSION:'008'" in travel and "now-lastUpdateAt<100" in travel, "Travel HUD module 008 must throttle DOM updates to 10 Hz"
-              assert "gv-random-travel-presentation-008.js" in rc, "Build 0181 must pin travel presentation module 008"
-              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
-              assert match, "Build 0181 JavaScript extraction failed"
-              pathlib.Path("/tmp/gv-build-0181-runtime.js").write_text(match.group(1))
-              import subprocess
-              subprocess.run(["node", "--check", "/tmp/gv-build-0181-runtime.js"], check=True)
-              subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
-              print("BUILD 0181 RELEASE VALIDATION PASSED: Python/JavaScript syntax, queued HiPS traffic with unrestricted post-arrival release, 2-second resume window, chunked HD vignette processing, 10 Hz travel HUD, preserved choreography, and Aladin 3.9.2-beta verified.")
-              sys.exit(0)
-          elif build == "0182":
-              assert manifest.get("sourceCommit") == "188b6cec85ad40337decbc06cd99f78e6c9cb37f", "Build 0182 source fingerprint mismatch"
-              compile(rc, "RC-V1.0.0.9-BLD-0182.py", "exec")
-              assert 'BUILD_NUMBER = "0182"' in rc, "Build 0182 Python build identity missing"
-              assert "const GV200001_BUILD='0182'" in rc and "const GV_RUNTIME='0182';" in rc, "Build 0182 runtime identity markers missing"
-              assert 'ALADIN_VERSION = "3.9.2-beta"' in rc and "https://cdn.jsdelivr.net/npm/aladin-lite@3.9.2-beta/dist/aladin.min.js" in rc, "Build 0182 must load the jsDelivr Aladin 3.9.2-beta mirror"
-              assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:12" in rc and "let budget=Number.MAX_SAFE_INTEGER;" in rc, "HiPS fetches must queue during travel and replay without the former two-request cap"
-              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
-              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
-              assert "async function gvApplyVignettePixelMask" in rc and "rowsPerSlice=16" in rc, "HD vignette pixel work must yield in bounded row slices"
-              assert "window.GV_NAV_PERF_DIAGNOSTICS" in rc and "longTaskObserver.observe({entryTypes:['longtask']})" in rc, "Build 0182 long-task diagnostics missing"
-              assert re.search(r"aladin\.setFov\(10\);\s*hamburger\?\.selectProjection\?\.\('SPHERICAL'\);\s*projectionSwitchedAtTen=true;", rc), "First-trip projection transition must avoid a redundant second setFov(10)"
-              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0182 must preserve first-trip camera choreography"
-              assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0182 must preserve 25-second standard travel"
-              travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
-              assert "VERSION:'008'" in travel and "now-lastUpdateAt<100" in travel, "Travel HUD module 008 must throttle DOM updates to 10 Hz"
-              assert "gv-random-travel-presentation-008.js" in rc, "Build 0182 must pin travel presentation module 008"
-              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
-              assert match, "Build 0182 JavaScript extraction failed"
-              pathlib.Path("/tmp/gv-build-0182-runtime.js").write_text(match.group(1))
-              import subprocess
-              subprocess.run(["node", "--check", "/tmp/gv-build-0182-runtime.js"], check=True)
-              subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
-              print("BUILD 0182 RELEASE VALIDATION PASSED: Python/JavaScript syntax, queued HiPS traffic with unrestricted post-arrival release, 2-second resume window, chunked HD vignette processing, 10 Hz travel HUD, preserved choreography, and jsDelivr Aladin 3.9.2-beta mirror verified.")
-              sys.exit(0)
-          elif build == "0181":
-              assert manifest.get("sourceCommit") == "f1416250068dacfcb662a38c3c17d5be961a99dd", "Build 0181 source fingerprint mismatch"
-              compile(rc, "RC-V1.0.0.9-BLD-0181.py", "exec")
-              assert 'BUILD_NUMBER = "0181"' in rc, "Build 0181 Python build identity missing"
-              assert "const GV200001_BUILD='0181'" in rc and "const GV_RUNTIME='0181';" in rc, "Build 0181 runtime identity markers missing"
-              assert 'ALADIN_VERSION = "3.9.2-beta"' in rc and "https://aladin.cds.unistra.fr/AladinLite/api/v3/3.9.2-beta/aladin.js" in rc, "Build 0181 must load the official Aladin 3.9.2-beta distribution"
-              assert "transport:'fetch-queued'" in rc and "maxConcurrentFetches:12" in rc and "let budget=Number.MAX_SAFE_INTEGER;" in rc, "HiPS fetches must queue during travel and replay without the former two-request cap"
-              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-2)*1000;" in rc, "First-trip HiPS resume must remain 2 seconds before arrival"
-              assert "window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-2/durationSeconds));" in rc, "Standard-trip HiPS resume must remain 2 seconds before arrival"
-              assert "async function gvApplyVignettePixelMask" in rc and "rowsPerSlice=16" in rc, "HD vignette pixel work must yield in bounded row slices"
-              assert "window.GV_NAV_PERF_DIAGNOSTICS" in rc and "longTaskObserver.observe({entryTypes:['longtask']})" in rc, "Build 0181 long-task diagnostics missing"
-              assert re.search(r"aladin\.setFov\(10\);\s*hamburger\?\.selectProjection\?\.\('SPHERICAL'\);\s*projectionSwitchedAtTen=true;", rc), "First-trip projection transition must avoid a redundant second setFov(10)"
-              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0181 must preserve first-trip camera choreography"
-              assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0181 must preserve 25-second standard travel"
-              travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js").read_text()
-              assert "VERSION:'008'" in travel and "now-lastUpdateAt<100" in travel, "Travel HUD module 008 must throttle DOM updates to 10 Hz"
-              assert "gv-random-travel-presentation-008.js" in rc, "Build 0181 must pin travel presentation module 008"
-              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', rc, re.S)
-              assert match, "Build 0181 JavaScript extraction failed"
-              pathlib.Path("/tmp/gv-build-0181-runtime.js").write_text(match.group(1))
-              import subprocess
-              subprocess.run(["node", "--check", "/tmp/gv-build-0181-runtime.js"], check=True)
-              subprocess.run(["node", "--check", "viewer/modules/random-galaxy/gv-random-travel-presentation-008.js"], check=True)
-              print("BUILD 0181 RELEASE VALIDATION PASSED: Python/JavaScript syntax, queued HiPS traffic with unrestricted post-arrival release, 2-second resume window, chunked HD vignette processing, 10 Hz travel HUD, preserved choreography, and Aladin 3.9.2-beta verified.")
-              sys.exit(0)
-          elif build == "0179":
-              assert manifest.get("sourceCommit") == "f9c624009a33fda5983ca78c1d0979a562defb18", "Build 0179 source fingerprint mismatch"
-              assert 'BUILD_NUMBER = "0179"' in rc, "Build 0179 runtime identity missing"
-              assert "const GV200001_BUILD='0179'" in rc and "const GV_RUNTIME='0179';" in rc, "Build 0179 runtime markers missing"
-              assert "const GV_RETICLE_INTERVAL_MS=250;" in rc and "const GV_EARTH_BEARING_INTERVAL_MS=25;" in rc, "Build 0179 must preserve original reticle/bearing cadences"
-              assert "requestAnimationFrame(gvReticlePollLoop)" in rc and "cancelAnimationFrame(gvReticleRafHandle)" in rc, "Build 0179 must use one cancellable RAF polling loop"
-              assert "directionalReticleTimer" not in rc and "gvEarthBearingTimer" not in rc, "Build 0179 must remove both independent polling timers"
-              assert "gvStopReticlePolling();\\n    try{" not in rc, "unexpected escaped polling marker"
-              assert "gvNavigationTravelActive=true;\\n    // Pause compass/reticle DOM writes for the full camera flight.\\n    gvStopReticlePolling();\\n    try{" not in rc, "flight pause marker malformed"
-              assert "gvStopReticlePolling();\n    try{" in rc and "}finally{\n        gvStartReticlePolling();" in rc, "Build 0179 must pause at flight start and resume in finally at flight end"
-              assert "document.addEventListener('visibilitychange'" in rc and "window.addEventListener('pagehide',gvStopReticlePolling" in rc, "Build 0179 must suspend/resume polling with page visibility"
-              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0179 must preserve first-trip camera timing"
-              assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0179 must preserve standard camera timing"
-              print("BUILD 0179 RELEASE VALIDATION PASSED: single RAF time-gated reticle/bearing loop; both legacy timers removed; polling paused for the complete camera flight and resumed in finally; page visibility lifecycle and camera timing preserved.")
-              sys.exit(0)
-          elif build == "0178":
-              assert manifest.get("sourceCommit") == "3d3f3b2e1641b79c6130c0624694d14659f49748", "Build 0178 source fingerprint mismatch"
-              assert 'BUILD_NUMBER = "0178"' in rc, "Build 0178 runtime identity missing"
-              assert "const GV200001_BUILD='0178'" in rc and "const GV_RUNTIME='0178';" in rc, "Build 0178 runtime markers missing"
-              assert "travelPresentation.update(elapsed/(totalSeconds*1000));" in rc, "First-trip HUD must follow camera elapsed progress"
-              assert "travelPresentation.update(t);" in rc, "Standard-trip HUD must follow camera progress"
-              assert "96fc4601346db005026f89e4c7e61ce1ef8026c4" in rc, "Build 0178 must pin camera-driven HUD module 007"
-              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0178 must preserve first-trip 6/7/8 phases"
-              assert "const durationSeconds=25,duration=durationSeconds*1000" in rc, "Build 0178 must preserve 25-second standard camera travel"
-              assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0178 must preserve AVM handoff"
-              print("BUILD 0178 RELEASE VALIDATION PASSED: HUD distance driven by actual camera progress for first and standard trips; module 007 and preserved camera timing/AVM handoff verified.")
-              sys.exit(0)
-          elif build == "0177":
-              assert manifest.get("sourceCommit") == "7a8126a29484e46af6ac857a181ea23ef927c74e", "Build 0177 source fingerprint mismatch"
-              assert "BUILD_NUMBER = \"0177\"" in rc, "Build 0177 runtime identity missing"
-              assert "durationSeconds:18" in rc, "Build 0177 travel HUD must span the full 18-second trip"
-              assert "4a620e6a56ff655f6bae0f04a53d05870933d519" in rc, "Build 0177 must pin the corrected travel presentation module"
-              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0177 must preserve first-trip 6/7/8 phases"
-              assert "const phase2StartSeconds=phase1Seconds-2.0;" in rc and "const phase3StartSeconds=phase2StartSeconds+phase2Seconds-2.0;" in rc, "Build 0177 must preserve two-second first-trip overlaps"
-              assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0177 must preserve AVM handoff"
-              print("BUILD 0177 RELEASE VALIDATION PASSED: travel HUD duration and immutable module pin verified; first-trip timing and AVM handoff preserved.")
-              sys.exit(0)
-          elif build == "0176":
-              assert manifest.get("sourceCommit") == "1410f86816f84f76be2afeef5fe51a5d2f3fa476", "Build 0176 source fingerprint mismatch"
-              assert "const phase1Seconds=6.0,phase2Seconds=7.0,phase3Seconds=8.0" in rc, "Build 0176 first trip must use 6/7/8-second stages"
-              assert "const phase2StartSeconds=phase1Seconds-2.0;" in rc and "const phase3StartSeconds=phase2StartSeconds+phase2Seconds-2.0;" in rc, "Build 0176 must preserve two-second first-trip overlaps"
-              assert "zoomInThreshold=.52,zoomOutCompleteThreshold=.48" in rc, "Build 0176 standard trips must preserve the increased overlap"
-              assert "if(t<.284)" in rc and "else if(t>=.716)" in rc, "Build 0176 standard trip phase boundaries must remain 28.4/71.6 percent"
-              assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0176 must preserve AVM handoff"
-              print("BUILD 0176 RELEASE VALIDATION PASSED: first trip 6s/7s/8s with 2s overlaps; standard trip timing and AVM handoff preserved.")
-              sys.exit(0)
-          elif build == "0173":
-              assert "let arrivalHdPreparationStarted=false,arrivalHdActivationRequested=false;" in rc, "Build 0174 AVM preparation/activation state missing"
-              assert "onTMinusEight:startArrivalHdPreparation" in rc, "Build 0173 must retain the T-minus-eight AVM preparation fallback"
-              assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc, "Build 0173 must retire current AVM at zoom-out completion"
-              assert "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Build 0173 arrival AVM must activate at zoom-in stage start"
-              assert "GV CURRENT AVM IMAGE RETIRED AT ZOOM-OUT COMPLETE" in rc, "Build 0173 current AVM retirement diagnostic missing"
-              assert "GV ARRIVAL AVM ACTIVATED AT ZOOM-IN STAGE START" in rc, "Build 0173 arrival AVM activation diagnostic missing"
-              assert "zoomInThreshold=.56,zoomOutCompleteThreshold=.44" in rc, "Build 0173 must preserve 11s zoom-out and 11s zoom-in stages"
-          elif build in ("0183", "0184", "0191"):
-              assert "let arrivalHdPreparationStarted=false,arrivalHdActivationRequested=false;" in rc, "Modern build AVM preparation/activation state missing"
-              assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc, "Modern build must retire the outgoing AVM at zoom-out completion"
-              assert "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Modern build must activate the arrival AVM at zoom-in start"
-          else:
-              assert "let arrivalHdPreparationStarted=false;" in rc, "Mid-trip AVM preparation must be idempotent"
-              assert "onZoomOutComplete:startArrivalHdPreparation" in rc, "Standard trip must start AVM preparation at translation start"
-              assert "GV MID-TRIP AVM IMAGE ACTIVATED" in rc, "Incoming AVM image must activate as soon as the staged layer loads"
-          assert "function gvRestoreAfterForeground(reason='foreground')" in rc, "Bounded foreground AVM restoration retry missing"
-          assert "GV FOREGROUND HD RESTORE REQUEST ACCEPTED" in rc, "Foreground AVM restore diagnostics missing"
-          assert "window.addEventListener('pageshow'" in rc, "Page-show AVM and artwork recovery hook missing"
-          assert "GV PREPARED AVM IMAGE WAS RELEASED; REBUILDING FOR RESUME" in rc, "Released prewarm AVM image must be rebuilt after resume"
-          assert "function gvRefreshTravelConstellationArtwork()" in rc, "Foreground constellation icon refresh missing"
-          assert "GV FOREGROUND CONSTELLATION ART REFRESH REQUESTED" in rc, "Foreground constellation artwork refresh diagnostics missing"
-          assert "window.GV_RETRY_MID_TRIP_AVM?.()" in rc, "Mid-trip AVM handoff must restart after background resource release"
-          assert "gvActivateStagedHd(presentationDestination)" in rc, "Mid-trip staged AVM activation missing"
-          assert "GV_CONSTELLATION_MOVE_THRESHOLD_DEG=1" in rc, "Constellation center tracking must use a one-degree movement threshold"
-          assert "GV_CONSTELLATION_CHECK_DELAY_MS=250" in rc and "GV_CONSTELLATION_SETTLE_DELAY_MS=350" in rc, "Constellation refresh must be coalesced and settled"
-          assert "gvNavigationTravelActive||document.visibilityState!=='visible'" in rc, "Constellation tracking must suspend during scripted travel and hidden pages"
-          assert "setInterval(()=>{if(document.visibilityState==='visible')gvSyncConstellationCenterLabel()},250)" not in rc, "Remove continuous constellation center polling"
-          assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Reticle OFF must cancel both directional and Earth-bearing polling timers"
-          assert "function gvSetReticleEnabled(enabled){" in rc and "gvSetReticleEnabled(action==='RETICLE ON')" in rc, "Manual reticle toggle must control polling"
-          assert "function gvStopConstellationPolling(){" in rc and "clearInterval(gvConstellationArtworkWatchdog)" in rc, "Constellation OFF must cancel artwork watchdog"
-          assert "function gvStartConstellationPolling(){" in rc and "gvConstellationsActive" in rc, "Constellation polling must start only when enabled"
-          assert "if(!gvConstellationsActive)return;" in rc, "Constellation center and artwork refreshes must be gated while disabled"
-          assert "setTimeout(()=>gvSyncConstellationCenterLabel(true),0)" in rc, "Refresh constellation highlight after navigation arrival"
-          overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0026.js").read_text()
-          assert 'const VERSION = "0026"' in overlay, "Constellation overlay 0026 missing"
-          assert "const NAME_ALIASES=Object.freeze({" in overlay, "Constellation alias map must be allocated once, not per center update"
-          assert "if(centerEntry===found&&centerName===(name||null))return !!found;" in overlay, "Avoid redundant center highlight redraws"
-          assert "setHoverConstellation(name)" in overlay and "clearHoverConstellation()" in overlay, "Hover highlight API must be available"
-          assert "gv-constellation-overlay-0026.js" in rc and "4b26a9c3e73ef381d18ed76941c8ee6c93a90333" in rc and "VERSION!=='0026'" in rc, "BLD 0191 must pin and require overlay 0026"
-          assert "gvInstallConstellationHover()" in rc and "aladin.pix2world?.(x,y)" in rc, "Mouse hover must resolve the sky coordinate under the pointer"
-          assert "color:'#FFE066'" in rc and 'font:\'400 12.6px/1 "GV Space Age",sans-serif\'' in rc, "Constellation label must use Random Galaxy highlight gold and SELECT SURVEY typography"
-          assert "precessB1875ToJ2000" not in rc, "Do not double-precess already aligned GeoJSON"
-          assert "GV_IAU_BOUNDARY_COLOR='#244568'" in rc and "GV_IAU_BOUNDARY_WIDTH=0.60" in rc and "GV_IAU_BOUNDARY_OPACITY=0.72" in rc, "IAU zone boundaries must use the selected darker blue styling"
-          assert 'const COLOR = "#8FD8FF", WIDTH = 0.42, HIGHLIGHT_COLOR = "#FFE45C", HIGHLIGHT_WIDTH = 0.95;' in overlay, "BLD 0191 asterisms must use Arctic blue and thick yellow hover highlight"
-          assert "closedRingCount<80" in rc and "geometry.type==='Polygon'" in rc
-          assert "aladin.addOverlay(overlay)" in rc and "else zones.hide?.()" in rc, "IAU overlay must register and remain hidden before first Random Galaxy"
-          assert "if(on){zones.show?.()" in rc and "else zones.hide?.()" in rc, "IAU boundary overlay must support both manual states"
-          assert "let gvOverlayManualOverride=false;" in rc and "let gvFirstRandomOverlayRevealPending=true;" in rc, "First-trip reveal and manual override state missing"
-          assert "gvOverlayManualOverride=true;" in rc and "gvSetSkyOverlaysEnabled(action==='CONSTELLATIONS ON')" in rc and "gvSetConstellationsEnabled(on);" in rc and "regions?.overlay" in rc, "Manual constellation switch must control both overlay systems"
-          assert "if(!gvOverlayManualOverride)" in rc and "gvSetSkyOverlaysEnabled(true);" in rc, "First Random Galaxy may auto-enable overlays only when not manually overridden"
-          assert "if(!hamburger.root.__gvConstellationsEnabled)" in rc, "Travel constellation glow must respect manual OFF state"
-          pins = set(re.findall(r"https://cdn\.jsdelivr\.net/gh/gear66me-ui/Galaxy_Viewer@([0-9a-f]{40})", rc))
-          assert len(pins) == 12, f"Expected 12 unique immutable dependency revisions; found {len(pins)}"
-          assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d85d91201ea52aa6524a62394fc81b450b15ac23/viewer/vendor/aladin-lite/3.8.2/aladin.js" in rc
-          assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d85d91201ea52aa6524a62394fc81b450b15ac23/aladin-source-clone/src/css/aladin.css" in rc
-          assert "function gvUpdateLivePhysicalScale()" in rc
-          ruler = rc[rc.index("function gvUpdateLivePhysicalScale()"):rc.index("function gvHideEarthDistance")]
-          assert "const maximumFovDegrees=avmFovX*4" in ruler and "if(rawFovX>maximumFovDegrees)" in ruler, "Physical ruler must hide above 4x selected image AVM FOVX"
-          assert "const avmImageWidthLy=2*distanceMly*1e6*Math.tan(avmFovX*Math.PI/360)" in ruler and "const screenWidthLy=avmImageWidthLy*(rawFovX/avmFovX)" in ruler, "Ruler must use AVM distance/FOVX calibration and current-to-AVM FOVX ratio"
-          assert "gvEarthDistanceRulerAvmFovXDegrees" in rc and "gvEarthDistanceRulerReferenceMly" in rc, "Fixed arrival AVM calibration must be captured"
-          assert "GV0109 AVM-CALIBRATED PHYSICAL RULER" in ruler, "Build 0109 AVM-calibrated ruler diagnostics missing"
-          assert "function gvEarthPointerFovVisible()" in rc and "return true;" in rc, "Earth pointer/banner must never be hidden by an FOV threshold"
-          assert "const diameterLy=46.5e9" not in ruler and "Math.sin(halfFovRadians)" not in ruler, "Remove the unsupported cosmological chord extrapolation"
-          assert "gvEarthDistanceTarget" not in ruler, "Live-center matches must not alter the ruler equation"
-          assert "gvPreloadConstellationArtwork(presentation?.constellation)" in rc, "Next-destination constellation preload must run during trip planning"
-          assert "gvPreloadConstellationArtwork(destination?.constellation)" in rc, "First destination constellation must preload before the first trip"
-          assert "gvPreloadConstellationArtwork(presentationBase?.constellation)" in rc, "Selected constellation preload must start before travel"
-          assert "const GV_CONSTELLATION_ARTWORK_CACHE_LIMIT=12" in rc
-          artwork = (root / "viewer/modules/provider-artwork/gv-provider-artwork-0005.js").read_text()
-          assert "const VERSION='0010'" in artwork
-          assert r"normalize('NFD').replace(/[\u0300-\u036f]/g,'')" in artwork, "Shared constellation normalizer must use valid Unicode escapes"
-          assert "return [...new Set([" in artwork and "raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/release/viewer/artwork/" in artwork and "gear66me-ui.github.io/Galaxy_Viewer/viewer/artwork/" in artwork, "Constellation art must include CDN, raw GitHub, and GitHub Pages fallback sources"
-          assert "preloadConstellations" in artwork and "preloadAllConstellations" in artwork, "All-constellation preload API must be exported"
-          assert "function preloadConstellation(name)" in artwork, "Selected constellation preload API missing"
-          assert "const IMAGE_CACHE_LIMIT=96;" in artwork, "Icon cache must hold the complete constellation set"
-          loader_pins = re.findall(r"https://cdn\.jsdelivr\.net/gh/gear66me-ui/Galaxy_Viewer@([0-9a-f]{40})/viewer/modules/provider-artwork/gv-provider-artwork-0005\.js", rc)
-          loader_fallback_pins = re.findall(r"https://raw\.githubusercontent\.com/gear66me-ui/Galaxy_Viewer/([0-9a-f]{40})/viewer/modules/provider-artwork/gv-provider-artwork-0005\.js", rc)
-          assert len(loader_pins) == 1 and len(loader_fallback_pins) == 1 and loader_pins[0] == loader_fallback_pins[0], "Build must pin the repaired artwork loader to one matching immutable commit"
-          assert "preloadConstellations?.(88)" in rc, "All 88 constellation icons must preload on viewer startup"
-          assert "GV CONSTELLATION ART SOURCE FAILED; TRYING FALLBACK" in rc, "Destination artwork preloader must recover from a failed source"
-          assert "GV CONSTELLATION ART ALL SOURCES FAILED" in rc, "All-source failures must be diagnosed"
-          travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-006.js").read_text()
-          assert "const VERSION='006'" in travel
-          assert "letterCount>12" in travel, "Constellation names above 12 letters must use the centered two-line layout"
-          assert "gv-course-two-line .gv-travel-course-prefix" in travel and "gv-course-two-line .gv-travel-course-name" in travel, "Both trip-planner lines must be centered"
-          build0097 = (root / "viewer/archive/release-builds/RC-V1.0.0.9-BLD-0097.py").read_text()
-          assert "travelPresentationUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@8ab7dbb04a42145dc972c600cb808bc73cec70bc/viewer/modules/random-galaxy/gv-random-travel-presentation-006.js'" in build0097, "Archived Build 0097 must retain its historically recorded trip-planner presentation pin"
-          destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
-          assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
-          assert "presentMly*1_000_000/(1+z)" in destination, "Emission distance must use distance divided by (1 + redshift)"
-          assert "gvdp-emission-distance-key" in destination, "Emission distance must render below emission age"
-          assert "function formatDistanceLy(ly)" in destination and "label=unit===1e9?'BLY':unit===1e6?'MLY':unit===1e3?'KLY':'LY'" in destination, "Shared BLY/MLY/KLY formatter missing"
-          assert "return f?f.value+' '+f.label:''" in destination, "Compact scale formatter must have a complete ternary expression"
-          assert "rounded>=1000&&unit<1e9" in destination, "Rounded unit boundaries must promote rather than display 1000 KLY/MLY"
-          assert "destination-presentation-0062.js" in rc and "VERSION" in destination and "VERSION!=='0063'" in rc, "Build 0109 must pin destination presentation 0063"
+              assert "const NAME_ALIASES=Object.freeze({" in overlay, "Constellation alias map must be allocated once, not per center update"
+              assert "if(centerEntry===found&&centerName===(name||null))return !!found;" in overlay, "Avoid redundant center highlight redraws"
+              assert "setHoverConstellation(name)" in overlay and "clearHoverConstellation()" in overlay, "Hover highlight API must be available"
+              assert "gv-constellation-overlay-0026.js" in rc and "4b26a9c3e73ef381d18ed76941c8ee6c93a90333" in rc and "VERSION!=='0026'" in rc, "BLD 0191 must pin and require overlay 0026"
+              assert "gvInstallConstellationHover()" in rc and "aladin.pix2world?.(x,y)" in rc, "Mouse hover must resolve the sky coordinate under the pointer"
+              assert "color:'#FFE066'" in rc and 'font:\'400 12.6px/1 "GV Space Age",sans-serif\'' in rc, "Constellation label must use Random Galaxy highlight gold and SELECT SURVEY typography"
+              assert "precessB1875ToJ2000" not in rc, "Do not double-precess already aligned GeoJSON"
+              assert "GV_IAU_BOUNDARY_COLOR='#244568'" in rc and "GV_IAU_BOUNDARY_WIDTH=0.60" in rc and "GV_IAU_BOUNDARY_OPACITY=0.72" in rc, "IAU zone boundaries must use the selected darker blue styling"
+              assert 'const COLOR = "#8FD8FF", WIDTH = 0.42, HIGHLIGHT_COLOR = "#FFE45C", HIGHLIGHT_WIDTH = 0.95;' in overlay, "BLD 0191 asterisms must use Arctic blue and thick yellow hover highlight"
+              assert "closedRingCount<80" in rc and "geometry.type==='Polygon'" in rc
+              assert "aladin.addOverlay(overlay)" in rc and "else zones.hide?.()" in rc, "IAU overlay must register and remain hidden before first Random Galaxy"
+              assert "if(on){zones.show?.()" in rc and "else zones.hide?.()" in rc, "IAU boundary overlay must support both manual states"
+              assert "let gvOverlayManualOverride=false;" in rc and "let gvFirstRandomOverlayRevealPending=true;" in rc, "First-trip reveal and manual override state missing"
+              assert "gvOverlayManualOverride=true;" in rc and "gvSetSkyOverlaysEnabled(action==='CONSTELLATIONS ON')" in rc and "gvSetConstellationsEnabled(on);" in rc and "regions?.overlay" in rc, "Manual constellation switch must control both overlay systems"
+              assert "if(!gvOverlayManualOverride)" in rc and "gvSetSkyOverlaysEnabled(true);" in rc, "First Random Galaxy may auto-enable overlays only when not manually overridden"
+              assert "if(!hamburger.root.__gvConstellationsEnabled)" in rc, "Travel constellation glow must respect manual OFF state"
+              pins = set(re.findall(r"https://cdn\.jsdelivr\.net/gh/gear66me-ui/Galaxy_Viewer@([0-9a-f]{40})", rc))
+              assert len(pins) == 12, f"Expected 12 unique immutable dependency revisions; found {len(pins)}"
+              assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d85d91201ea52aa6524a62394fc81b450b15ac23/viewer/vendor/aladin-lite/3.8.2/aladin.js" in rc
+              assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d85d91201ea52aa6524a62394fc81b450b15ac23/aladin-source-clone/src/css/aladin.css" in rc
+              assert "function gvUpdateLivePhysicalScale()" in rc
+              ruler = rc[rc.index("function gvUpdateLivePhysicalScale()"):rc.index("function gvHideEarthDistance")]
+              assert "const maximumFovDegrees=avmFovX*4" in ruler and "if(rawFovX>maximumFovDegrees)" in ruler, "Physical ruler must hide above 4x selected image AVM FOVX"
+              assert "const avmImageWidthLy=2*distanceMly*1e6*Math.tan(avmFovX*Math.PI/360)" in ruler and "const screenWidthLy=avmImageWidthLy*(rawFovX/avmFovX)" in ruler, "Ruler must use AVM distance/FOVX calibration and current-to-AVM FOVX ratio"
+              assert "gvEarthDistanceRulerAvmFovXDegrees" in rc and "gvEarthDistanceRulerReferenceMly" in rc, "Fixed arrival AVM calibration must be captured"
+              assert "GV0109 AVM-CALIBRATED PHYSICAL RULER" in ruler, "Build 0109 AVM-calibrated ruler diagnostics missing"
+              assert "function gvEarthPointerFovVisible()" in rc and "return true;" in rc, "Earth pointer/banner must never be hidden by an FOV threshold"
+              assert "const diameterLy=46.5e9" not in ruler and "Math.sin(halfFovRadians)" not in ruler, "Remove the unsupported cosmological chord extrapolation"
+              assert "gvEarthDistanceTarget" not in ruler, "Live-center matches must not alter the ruler equation"
+              assert "gvPreloadConstellationArtwork(presentation?.constellation)" in rc, "Next-destination constellation preload must run during trip planning"
+              assert "gvPreloadConstellationArtwork(destination?.constellation)" in rc, "First destination constellation must preload before the first trip"
+              assert "gvPreloadConstellationArtwork(presentationBase?.constellation)" in rc, "Selected constellation preload must start before travel"
+              assert "const GV_CONSTELLATION_ARTWORK_CACHE_LIMIT=12" in rc
+              artwork = (root / "viewer/modules/provider-artwork/gv-provider-artwork-0005.js").read_text()
+              assert "const VERSION='0010'" in artwork
+              assert r"normalize('NFD').replace(/[\u0300-\u036f]/g,'')" in artwork, "Shared constellation normalizer must use valid Unicode escapes"
+              assert "return [...new Set([" in artwork and "raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/release/viewer/artwork/" in artwork and "gear66me-ui.github.io/Galaxy_Viewer/viewer/artwork/" in artwork, "Constellation art must include CDN, raw GitHub, and GitHub Pages fallback sources"
+              assert "preloadConstellations" in artwork and "preloadAllConstellations" in artwork, "All-constellation preload API must be exported"
+              assert "function preloadConstellation(name)" in artwork, "Selected constellation preload API missing"
+              assert "const IMAGE_CACHE_LIMIT=96;" in artwork, "Icon cache must hold the complete constellation set"
+              loader_pins = re.findall(r"https://cdn\.jsdelivr\.net/gh/gear66me-ui/Galaxy_Viewer@([0-9a-f]{40})/viewer/modules/provider-artwork/gv-provider-artwork-0005\.js", rc)
+              loader_fallback_pins = re.findall(r"https://raw\.githubusercontent\.com/gear66me-ui/Galaxy_Viewer/([0-9a-f]{40})/viewer/modules/provider-artwork/gv-provider-artwork-0005\.js", rc)
+              assert len(loader_pins) == 1 and len(loader_fallback_pins) == 1 and loader_pins[0] == loader_fallback_pins[0], "Build must pin the repaired artwork loader to one matching immutable commit"
+              assert "preloadConstellations?.(88)" in rc, "All 88 constellation icons must preload on viewer startup"
+              assert "GV CONSTELLATION ART SOURCE FAILED; TRYING FALLBACK" in rc, "Destination artwork preloader must recover from a failed source"
+              assert "GV CONSTELLATION ART ALL SOURCES FAILED" in rc, "All-source failures must be diagnosed"
+              travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-006.js").read_text()
+              assert "const VERSION='006'" in travel
+              assert "letterCount>12" in travel, "Constellation names above 12 letters must use the centered two-line layout"
+              assert "gv-course-two-line .gv-travel-course-prefix" in travel and "gv-course-two-line .gv-travel-course-name" in travel, "Both trip-planner lines must be centered"
+              build0097 = (root / "viewer/archive/release-builds/RC-V1.0.0.9-BLD-0097.py").read_text()
+              assert "travelPresentationUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@8ab7dbb04a42145dc972c600cb808bc73cec70bc/viewer/modules/random-galaxy/gv-random-travel-presentation-006.js'" in build0097, "Archived Build 0097 must retain its historically recorded trip-planner presentation pin"
+              destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
+              assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
+              assert "presentMly*1_000_000/(1+z)" in destination, "Emission distance must use distance divided by (1 + redshift)"
+              assert "gvdp-emission-distance-key" in destination, "Emission distance must render below emission age"
+              assert "function formatDistanceLy(ly)" in destination and "label=unit===1e9?'BLY':unit===1e6?'MLY':unit===1e3?'KLY':'LY'" in destination, "Shared BLY/MLY/KLY formatter missing"
+              assert "return f?f.value+' '+f.label:''" in destination, "Compact scale formatter must have a complete ternary expression"
+              assert "rounded>=1000&&unit<1e9" in destination, "Rounded unit boundaries must promote rather than display 1000 KLY/MLY"
+              assert "destination-presentation-0062.js" in rc and "VERSION" in destination and "VERSION!=='0063'" in rc, "Build 0109 must pin destination presentation 0063"
 
-          fonts = (root / "viewer/modules/font-readiness/gv-fonts-ready-0001.js").read_text()
-          assert "GVFontsReady" in fonts and "coordinateDigits" in fonts and "GV Coordinate Digits 0003" in fonts, "Central font readiness service or coordinate digit face missing"
-          assert "Space%20Age%20Regular%20GV-9/GV-Coordinate-Digits-0005.otf" in fonts and "Space%20Age%20Regular%20GV-9/Space%20Age%20GV-9A.otf" in fonts, "Coordinate spacing font or GV-9A font asset mapping missing"
-          font_pins = re.findall(r"fontsReadyUrl:'https://cdn\.jsdelivr\.net/gh/gear66me-ui/Galaxy_Viewer@([0-9a-f]{40})/viewer/modules/font-readiness/gv-fonts-ready-0001\.js'", rc)
-          assert len(font_pins) == 1, "Launcher must pin exactly one immutable font readiness service"
-          assert font_pins[0] == "f8dd73fcf3c97102decf7c30e7dbb52db40cb71e", "Font readiness service must be pinned to the commit that actually contains the service"
-          assert "fallbackUrl" in fonts and "Promise.allSettled" in fonts, "Font service must retain alternate-origin and nonfatal degraded startup recovery"
-          assert "GVFontsReady.ensure('coordinate')" in rc and "GVFontsReady.ensure('destination')" in rc and "GVFontsReady.ensure('travel')" in rc, "Startup readiness barrier must cover coordinate, destination and travel font groups"
-          assert "GV COORDINATE SPACE AGE FONT VERIFIED" in (root / "viewer/modules/coordinate-overlay/gv-coordinate-overlay-0008.js").read_text(), "Coordinate font verification/retry path missing"
-          assert "gvShowCard" in destination and "font-display:block" in destination, "Destination card must remain hidden until its font is ready"
-          assert 'font-display:block' in travel and "globalThis.GVFontsReady?.ensure?.('travel')" in travel, "Travel HUD must wait for verified Space Age font"
+              fonts = (root / "viewer/modules/font-readiness/gv-fonts-ready-0001.js").read_text()
+              assert "GVFontsReady" in fonts and "coordinateDigits" in fonts and "GV Coordinate Digits 0003" in fonts, "Central font readiness service or coordinate digit face missing"
+              assert "Space%20Age%20Regular%20GV-9/GV-Coordinate-Digits-0005.otf" in fonts and "Space%20Age%20Regular%20GV-9/Space%20Age%20GV-9A.otf" in fonts, "Coordinate spacing font or GV-9A font asset mapping missing"
+              font_pins = re.findall(r"fontsReadyUrl:'https://cdn\.jsdelivr\.net/gh/gear66me-ui/Galaxy_Viewer@([0-9a-f]{40})/viewer/modules/font-readiness/gv-fonts-ready-0001\.js'", rc)
+              assert len(font_pins) == 1, "Launcher must pin exactly one immutable font readiness service"
+              assert font_pins[0] == "f8dd73fcf3c97102decf7c30e7dbb52db40cb71e", "Font readiness service must be pinned to the commit that actually contains the service"
+              assert "fallbackUrl" in fonts and "Promise.allSettled" in fonts, "Font service must retain alternate-origin and nonfatal degraded startup recovery"
+              assert "GVFontsReady.ensure('coordinate')" in rc and "GVFontsReady.ensure('destination')" in rc and "GVFontsReady.ensure('travel')" in rc, "Startup readiness barrier must cover coordinate, destination and travel font groups"
+              assert "GV COORDINATE SPACE AGE FONT VERIFIED" in (root / "viewer/modules/coordinate-overlay/gv-coordinate-overlay-0008.js").read_text(), "Coordinate font verification/retry path missing"
+              assert "gvShowCard" in destination and "font-display:block" in destination, "Destination card must remain hidden until its font is ready"
+              assert 'font-display:block' in travel and "globalThis.GVFontsReady?.ensure?.('travel')" in travel, "Travel HUD must wait for verified Space Age font"
 
-          splash = (root / "viewer/releases/splash/Galaxy-Viewer-Singularity-FINAL/index.html").read_text()
-          assert "type:'galaxy-splash-ready'" in splash, "Splash success path must signal readiness"
-          success_path = splash[splash.index("async function boot()"):splash.index("function posterLoadFailed")]
-          assert "type:'galaxy-splash-error'" not in success_path.split("}catch(e)")[0], "Splash success path must not signal an error"
-          assert "message:String(e?.message||e)" not in success_path.split("}catch(e)")[0], "Splash success path must not reference the catch-only error variable"
-          assert "type:'galaxy-splash-ready'" in success_path.split("}catch(e)")[0], "Splash success path readiness handshake missing"
+              splash = (root / "viewer/releases/splash/Galaxy-Viewer-Singularity-FINAL/index.html").read_text()
+              assert "type:'galaxy-splash-ready'" in splash, "Splash success path must signal readiness"
+              success_path = splash[splash.index("async function boot()"):splash.index("function posterLoadFailed")]
+              assert "type:'galaxy-splash-error'" not in success_path.split("}catch(e)")[0], "Splash success path must not signal an error"
+              assert "message:String(e?.message||e)" not in success_path.split("}catch(e)")[0], "Splash success path must not reference the catch-only error variable"
+              assert "type:'galaxy-splash-ready'" in success_path.split("}catch(e)")[0], "Splash success path readiness handshake missing"
+
           print(f"BUILD {build} RELEASE VALIDATION PASSED: Earth pointer remains visible and updates during travel; distance banner stays hidden, with touch-pan refresh and emission distance cards, preserved IAU and AVM behavior, and immutable dependency pins.")
           PY
 
