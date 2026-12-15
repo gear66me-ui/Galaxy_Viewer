@@ -5,7 +5,6 @@
   "build": "0237",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0237.py",
-    "viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js"
+    "viewer/RC-V1.0.0.9-BLD-0237.py"
   ]
 }
