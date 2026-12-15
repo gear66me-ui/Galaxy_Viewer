@@ -1483,6 +1483,8 @@ async function gvOpenAbout(){
 
 let gvGridEnabled=false;
 let gvConstellationPromise=null;
+const regions=window.GalaxyViewerConstellationRegions;
+const overlays=regions?.overlay;
 let gvOverlayManualOverride=false;
 let gvFirstRandomOverlayRevealPending=true;
 function gvSetConstellationsEnabled(enabled){
@@ -1501,7 +1503,7 @@ function gvSetSkyOverlaysEnabled(enabled){
     gvConstellationsActive=on;
     if(on)gvStartConstellationPolling();else gvStopConstellationPolling();
     gvSetConstellationsEnabled(on);
-    const zones=window.GalaxyViewerConstellationRegions?.overlay;
+    const zones=regions?.overlay;
     try{if(on)zones?.show?.();else zones?.hide?.()}catch(error){console.warn('GV IAU ZONE TOGGLE FAILED',error)}
 }
 const hamburger=window.GalaxyViewerHamburgerMenu.init({
@@ -1526,6 +1528,8 @@ const hamburger=window.GalaxyViewerHamburgerMenu.init({
         if(typeof aladin.setProjection==='function')aladin.setProjection(detail.code);
     }
 });
+// Enforce the initial OFF state for both overlay systems; first Random Galaxy reveals them.
+gvSetSkyOverlaysEnabled(false);
 hamburger.root.style.position='absolute';
 hamburger.root.style.inset='0';
 hamburger.root.style.width='100%';
