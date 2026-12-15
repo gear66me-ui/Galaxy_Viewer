@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "Build 0239: canvas Gaussian glow for white IAU zone boundaries",
-  "build": "0239",
+  "sourceCommit": "Build 0240: adaptive sampling of IAU boundary edges",
+  "build": "0240",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0239.py"
+    "viewer/RC-V1.0.0.9-BLD-0240.py"
   ]
 }
