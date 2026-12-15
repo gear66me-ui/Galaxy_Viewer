@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "Build 0242: restore IAU geometry builder and native Aladin boundary overlays",
-  "build": "0242",
+  "sourceCommit": "Build 0243: constellation lines plain white at 0.4 px",
+  "build": "0243",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0242.py"
+    "viewer/RC-V1.0.0.9-BLD-0243.py"
   ]
 }
