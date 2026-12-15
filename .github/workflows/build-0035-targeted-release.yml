@@ -128,7 +128,7 @@ jobs:
           path = pathlib.Path('viewer/RC-V1.0.0.9-BLD-0258.py')
           source = path.read_text()
           compile(source, path.name, 'exec')
-          match = re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', source, re.S)
+          match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
           assert match, 'BLD 0258 JavaScript extraction failed'
           runtime = match.group(1)
           assert 'BUILD_NUMBER = "0258"' in source
