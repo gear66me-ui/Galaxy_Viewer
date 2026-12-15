@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "BLD 0249: both overlays hidden at startup; Random Galaxy reveals wires and zones and highlights arrival constellation white; preserve blue wire palette and zone styling",
-  "build": "0249",
+  "sourceCommit": "d0270a620231c396d29a339583dc0c7efa9c974e",
+  "build": "0236",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0249.py"
+    "viewer/RC-V1.0.0.9-BLD-0236.py"
   ]
 }
