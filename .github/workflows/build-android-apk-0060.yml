@@ -52,7 +52,7 @@ jobs:
         run: |
           set -euo pipefail
           grep -Fq "versionCode 70" android/galaxy-viewer-web-browser/app/build.gradle
-          grep -Fq "versionName 'APK 0070'" android/galaxy-viewer-web-browser/app/build.gradle
+          grep -Fq "versionName 'RC-V1.0.0.9'" android/galaxy-viewer-web-browser/app/build.gradle
           grep -Fq '"build": "0262"' viewer/gv-current-viewer.json
           grep -Fq 'BUILD_NUMBER = "0262"' viewer/RC-V1.0.0.9-BLD-0262.py
           grep -Fq 'android:appCategory="game"' android/galaxy-viewer-web-browser/app/src/main/AndroidManifest.xml
