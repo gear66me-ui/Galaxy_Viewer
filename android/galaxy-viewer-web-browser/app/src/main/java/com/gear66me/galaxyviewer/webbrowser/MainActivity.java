@@ -32,6 +32,13 @@ import android.widget.TextView;
 import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.io.InputStream;
+import java.io.IOException;
+import java.util.Map;
+import java.util.List;
+import java.util.HashMap;
+import java.util.Locale;
+import android.webkit.CookieManager;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
@@ -52,6 +59,13 @@ public final class MainActivity extends Activity {
   private int originalUiThreadPriority=android.os.Process.THREAD_PRIORITY_DEFAULT;
   private PowerManager thermalPowerManager;
   private PowerManager.OnThermalStatusChangedListener thermalStatusListener;
+  // Shared native HiPS response-byte limiter. Baseline is measured from real, unthrottled
+  // tile streams; all concurrent HiPS responses share one 1%-of-baseline budget.
+  private volatile boolean hipsThrottleEnabled=false;
+  private static final Object HIPS_RATE_LOCK=new Object();
+  private static long hipsBaselineBytes=0L, hipsBaselineStartNs=0L;
+  private static double hipsBaselineBytesPerSecond=0.0;
+  private static long hipsNextByteNs=0L;
 
   @Override public void onCreate(Bundle b){
     super.onCreate(b); originalUiThreadPriority=android.os.Process.getThreadPriority(android.os.Process.myTid()); immersive();
@@ -88,6 +102,93 @@ public final class MainActivity extends Activity {
     else { launchGalaxyViewer(); if(launchUrl!=null){ openProvider(launchUrl,launchProviderIcon(getIntent())); } }
   }
 
+  private boolean isHiPSTile(Uri uri){
+    if(uri==null)return false;
+    String path=uri.getPath();
+    return path!=null&&path.matches("(?i).*/Norder[0-9]+/Dir[0-9]+/Npix[0-9]+(?:\\.[a-z0-9]+)?");
+  }
+  private WebResourceResponse interceptHiPSTile(WebResourceRequest request){
+    if(request==null||!isHiPSTile(request.getUrl()))return null;
+    HttpURLConnection connection=null;
+    try{
+      URL url=new URL(request.getUrl().toString());
+      connection=(HttpURLConnection)url.openConnection();
+      connection.setConnectTimeout(15000); connection.setReadTimeout(30000);
+      connection.setInstanceFollowRedirects(true);
+      String method=request.getMethod();
+      if(method!=null&&!method.isEmpty())connection.setRequestMethod(method);
+      for(Map.Entry<String,String> header:request.getRequestHeaders().entrySet()){
+        String key=header.getKey();
+        if(key==null||key.equalsIgnoreCase("host")||key.equalsIgnoreCase("connection")||key.equalsIgnoreCase("content-length"))continue;
+        connection.setRequestProperty(key,header.getValue());
+      }
+      String cookie=CookieManager.getInstance().getCookie(url.toString());
+      if(cookie!=null&&!cookie.isEmpty())connection.setRequestProperty("Cookie",cookie);
+      int status=connection.getResponseCode();
+      InputStream raw=status>=400?connection.getErrorStream():connection.getInputStream();
+      if(raw==null)raw=new java.io.ByteArrayInputStream(new byte[0]);
+      String mime=connection.getContentType(),encoding=null;
+      if(mime!=null){int semi=mime.indexOf(';');if(semi>=0){String[] parts=mime.substring(semi+1).split(";");for(String part:parts){String p=part.trim();if(p.toLowerCase(Locale.ROOT).startsWith("charset="))encoding=p.substring(8).replace("\"","");}mime=mime.substring(0,semi).trim();}}
+      Map<String,String> responseHeaders=new HashMap<>();
+      for(Map.Entry<String,List<String>> entry:connection.getHeaderFields().entrySet()){
+        if(entry.getKey()==null||entry.getValue()==null)continue;
+        responseHeaders.put(entry.getKey(),String.join(", ",entry.getValue()));
+      }
+      if(mime==null)mime="application/octet-stream";
+      InputStream limited=new HiPSRateInputStream(raw,this);
+      return new WebResourceResponse(mime,encoding, status,connection.getResponseMessage()==null?"OK":connection.getResponseMessage(),responseHeaders,limited);
+    }catch(Exception error){
+      if(connection!=null)connection.disconnect();
+      android.util.Log.w("GalaxyViewerHiPS","Native tile proxy failed; allowing WebView fallback: "+request.getUrl(),error);
+      return null;
+    }
+  }
+  private void recordNormalHiPSBytes(int count){
+    if(count<=0||hipsThrottleEnabled)return;
+    synchronized(HIPS_RATE_LOCK){
+      long now=System.nanoTime();
+      if(hipsBaselineStartNs==0L)hipsBaselineStartNs=now;
+      hipsBaselineBytes+=count;
+      double elapsed=(now-hipsBaselineStartNs)/1_000_000_000.0;
+      if(elapsed>=0.5)hipsBaselineBytesPerSecond=hipsBaselineBytes/elapsed;
+    }
+  }
+  private void throttleHiPSBytes(int count)throws IOException{
+    if(count<=0||!hipsThrottleEnabled)return;
+    long waitNs;
+    synchronized(HIPS_RATE_LOCK){
+      double baseline=hipsBaselineBytesPerSecond;
+      // If travel begins before a full baseline window exists, use measured cumulative
+      // throughput so far; never substitute a made-up fixed cap.
+      if(baseline<=0.0&&hipsBaselineStartNs>0L){
+        double elapsed=Math.max(0.05,(System.nanoTime()-hipsBaselineStartNs)/1_000_000_000.0);
+        baseline=hipsBaselineBytes/elapsed;
+      }
+      if(baseline<=0.0)return; // no measured normal traffic exists yet
+      double budget=Math.max(1.0,baseline*0.01);
+      long now=System.nanoTime();
+      long slot=Math.max(now,hipsNextByteNs);
+      waitNs=slot-now;
+      long duration=(long)Math.ceil((count/budget)*1_000_000_000.0);
+      hipsNextByteNs=slot+duration;
+    }
+    while(waitNs>0L){
+      try{long ms=waitNs/1_000_000L;int ns=(int)(waitNs%1_000_000L);Thread.sleep(ms,ns);break;}
+      catch(InterruptedException interrupted){Thread.currentThread().interrupt();throw new IOException("HiPS throttled stream interrupted",interrupted);}
+    }
+  }
+  private static final class HiPSRateInputStream extends java.io.FilterInputStream{
+    private final MainActivity owner;
+    HiPSRateInputStream(InputStream input,MainActivity activity){super(input);owner=activity;}
+    @Override public int read()throws IOException{
+      int value=super.read();if(value>=0){if(owner.hipsThrottleEnabled)owner.throttleHiPSBytes(1);else owner.recordNormalHiPSBytes(1);}return value;
+    }
+    @Override public int read(byte[] buffer,int offset,int length)throws IOException{
+      int count=super.read(buffer,offset,length);if(count>0){if(owner.hipsThrottleEnabled)owner.throttleHiPSBytes(count);else owner.recordNormalHiPSBytes(count);}return count;
+    }
+    @Override public void close()throws IOException{try{super.close();}finally{}}
+  }
+
   // Resolve static observatory artwork from APK assets instead of the network.
   private WebResourceResponse interceptLocalArtwork(Uri uri){
     if(uri==null)return null;
@@ -118,8 +219,21 @@ public final class MainActivity extends Activity {
     s.setUserAgentString(s.getUserAgentString()+" GalaxyViewerWebBrowser/0059");
     v.setBackgroundColor(Color.BLACK); v.setWebChromeClient(new WebChromeClient());
     v.setWebViewClient(new WebViewClient(){
-      @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){ return interceptLocalArtwork(request.getUrl()); }
-      @Override public WebResourceResponse shouldInterceptRequest(WebView view,String url){ return interceptLocalArtwork(Uri.parse(url)); }
+      @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){
+        WebResourceResponse tile=interceptHiPSTile(request); if(tile!=null)return tile;
+        return interceptLocalArtwork(request.getUrl());
+      }
+      @Override public WebResourceResponse shouldInterceptRequest(WebView view,String url){
+        Uri uri=Uri.parse(url); if(isHiPSTile(uri)){
+          WebResourceRequest synthetic=new WebResourceRequest(){
+            public Uri getUrl(){return uri;} public boolean isForMainFrame(){return false;}
+            public boolean hasGesture(){return false;} public boolean isRedirect(){return false;}
+            public String getMethod(){return "GET";} public Map<String,String> getRequestHeaders(){return java.util.Collections.emptyMap();}
+          };
+          WebResourceResponse tile=interceptHiPSTile(synthetic); if(tile!=null)return tile;
+        }
+        return interceptLocalArtwork(uri);
+      }
       @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){
         Uri u=request.getUrl();
         if(u!=null&&"galaxyviewerbrowser".equalsIgnoreCase(u.getScheme())){
@@ -391,6 +505,11 @@ public final class MainActivity extends Activity {
   public final class ViewerBridge{
     @JavascriptInterface public void setPerformanceMode(boolean enabled){runOnUiThread(()->{try{android.os.Process.setThreadPriority(android.os.Process.myTid(),enabled?android.os.Process.THREAD_PRIORITY_URGENT_DISPLAY:originalUiThreadPriority);android.util.Log.i("GalaxyViewerPerformance","MAX mode="+enabled+" uiThread="+(enabled?"URGENT_DISPLAY":"RESTORED")+" renderer=IMPORTANT_NOT_WAIVED largeHeap=requested hardwareAccelerated=true");}catch(Exception e){android.util.Log.w("GalaxyViewerPerformance","Priority adjustment unavailable",e);}});}
     @JavascriptInterface public void prewarm(String url){runOnUiThread(()->prewarmProvider(url));}
+    @JavascriptInterface public void setHiPSThrottle(boolean enabled){
+      hipsThrottleEnabled=enabled;
+      if(!enabled)synchronized(HIPS_RATE_LOCK){hipsNextByteNs=0L;}
+      android.util.Log.i("GalaxyViewerHiPS","TRAVEL BYTE THROTTLE="+enabled+" target=1% measuredBaselineBps="+hipsBaselineBytesPerSecond);
+    }
     @JavascriptInterface public void releaseProviderPortal(String origin){
       runOnUiThread(()->releaseProviderPortalOnMainThread(origin));
     }
