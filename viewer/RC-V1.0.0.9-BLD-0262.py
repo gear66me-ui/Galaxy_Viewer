@@ -422,153 +422,17 @@ aladin.on('rotationChanged',rotation=>{
 });
 
 window.GV_NAV_BACKGROUND_SUSPENDED=false;
-window.GV_NAV_HIPS_FETCH_SUSPENDED=false;
+try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}
 window.GV_NAV_HIPS_ZOOM_SUSPENDED=false;
 window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;
 // BUILD 0171: suppress suspended HiPS tile traffic by substituting local fake data URLs for fetch/XHR/image requests; restore real URLs only after travel ends.
 // BUILD 0031: gate only HiPS tile traffic independently of app polling.
 // Restrict the gate to standard HiPS tile paths; survey metadata and app APIs remain available.
-(function gvInstallTravelHiPSFetchGate(){
-    if(window.__GV_TRAVEL_HIPS_FETCH_GATE__)return;
-    const tilePath=/(?:^|\/)Norder\d+\/Dir\d+\/Npix\d+(?:\.[a-z0-9]+)?(?:[?#]|$)/i;
-    const state=window.__GV_TRAVEL_HIPS_FETCH_GATE__={
-        blocked:0,syntheticFetch:0,queuedFetch:0,queuedXHR:0,queuedImages:0,leakedResources:0,
-        lastBlocked:null,lastResumeAt:0,suspendStartedAt:0,
-        pendingFetch:new Set(),pendingXHR:new Set(),pendingImages:new Map(),
-        isTileURL(url){return tilePath.test(String(url||''))}
-    };
-    const nativeFetch=window.fetch.bind(window);
-    const xhrProto=window.XMLHttpRequest?.prototype;
-    const nativeXhrOpen=xhrProto?.open,nativeXhrSend=xhrProto?.send,nativeXhrAbort=xhrProto?.abort;
-    const imageProto=window.HTMLImageElement?.prototype;
-    const srcDescriptor=imageProto?Object.getOwnPropertyDescriptor(imageProto,'src'):null;
-    const srcsetDescriptor=imageProto?Object.getOwnPropertyDescriptor(imageProto,'srcset'):null;
-    const nativeSetAttribute=window.Element?.prototype?.setAttribute;
-    const nativeRemoveAttribute=window.Element?.prototype?.removeAttribute;
-    let fetchSuspended=!!window.GV_NAV_HIPS_FETCH_SUSPENDED;
-    let zoomSuspended=!!window.GV_NAV_HIPS_ZOOM_SUSPENDED;
-    const suspended=()=>fetchSuspended||zoomSuspended;
-    const abortError=()=>new DOMException('HiPS tile request held during Galaxy Viewer travel','AbortError');
-    const getURL=input=>{try{return typeof input==='string'?input:(input?.url||String(input||''))}catch(_){return ''}};
-    const isTile=url=>state.isTileURL(url);
-    function settleFetch(entry){if(entry.signal&&entry.abortHandler)entry.signal.removeEventListener('abort',entry.abortHandler)}
-    function dispatchFetch(entry){
-        state.pendingFetch.delete(entry);settleFetch(entry);
-        if(entry.signal?.aborted){entry.reject(abortError());return}
-        nativeFetch(entry.input,entry.init).then(entry.resolve,entry.reject);
-    }
-    const GV_FAKE_TILE_URL='data:application/octet-stream,GV_TILE_SUPPRESSED_0171';
-    const GV_FAKE_IMAGE_URL='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
-    function suppressFetch(url){
-        state.blocked++;state.syntheticFetch++;
-        state.lastBlocked={transport:'fetch-fake-url-204',url,at:performance.now()};
-        // A local data: fake URL is used as the suppression target; never contact the tile origin.
-        const suppressedResponse=()=>new Response(null,{status:204,statusText:'HiPS tile suppressed during Galaxy Viewer travel',headers:{'Cache-Control':'no-store','X-GV-HiPS-Suppressed':'0171','X-GV-Fake-URL':GV_FAKE_TILE_URL}});
-        return nativeFetch(GV_FAKE_TILE_URL).then(()=>suppressedResponse(),()=>suppressedResponse());
-    }
-    window.fetch=function(input,init){
-        const url=getURL(input);
-        if(suspended()&&isTile(url))return suppressFetch(url);
-        return nativeFetch(input,init);
-    };
-    if(nativeXhrOpen&&nativeXhrSend&&xhrProto){
-        xhrProto.open=function(method,url){
-            this.__gvHiPSUrl=String(url||'');this.__gvHiPSOriginalOpenArgs=Array.from(arguments);this.__gvHiPSQueued=null;
-            if(suspended()&&isTile(this.__gvHiPSUrl)){
-                state.blocked++;
-                state.lastBlocked={transport:'xhr-fake-url',url:this.__gvHiPSUrl,at:performance.now()};
-                arguments[1]=GV_FAKE_TILE_URL;
-                this.__gvHiPSFakeTile=true;
-            }else this.__gvHiPSFakeTile=false;
-            return nativeXhrOpen.apply(this,arguments);
-        };
-        xhrProto.send=function(){
-            if(this.__gvHiPSFakeTile){
-                // Fake data: URL is local; do not call native send during travel.
-                state.queuedXHR++;state.blocked++;
-                this.__gvHiPSQueued={xhr:this,args:Array.from(arguments),fake:true};
-                state.pendingXHR.add(this.__gvHiPSQueued);
-                state.lastBlocked={transport:'xhr-suppressed-fake-url',url:this.__gvHiPSUrl,at:performance.now()};
-                return;
-            }
-            return nativeXhrSend.apply(this,arguments);
-        };
-        if(nativeXhrAbort)xhrProto.abort=function(){
-            const queued=this.__gvHiPSQueued;
-            if(queued){state.pendingXHR.delete(queued);this.__gvHiPSQueued=null}
-            return nativeXhrAbort.apply(this,arguments);
-        };
-    }
-    function setImageSource(img,kind,value,descriptor){
-        if(!descriptor?.set)return;
-        const url=String(value||'');
-        if(suspended()&&isTile(url)){
-            state.blocked++;
-            state.lastBlocked={transport:'image-fake-url',url,at:performance.now()};
-            state.pendingImages.set(img,{kind,value,descriptor,fake:true});
-            state.queuedImages++;
-            descriptor.set.call(img,GV_FAKE_IMAGE_URL);
-            return;
-        }
-        state.pendingImages.delete(img);descriptor.set.call(img,value);
-    }
-    if(srcDescriptor?.set)Object.defineProperty(imageProto,'src',{...srcDescriptor,set(value){setImageSource(this,'src',value,srcDescriptor)}});
-    if(srcsetDescriptor?.set)Object.defineProperty(imageProto,'srcset',{...srcsetDescriptor,set(value){setImageSource(this,'srcset',value,srcsetDescriptor)}});
-    if(nativeSetAttribute){
-        window.Element.prototype.setAttribute=function(name,value){
-            const key=String(name||'').toLowerCase();
-            if(window.HTMLImageElement&&this instanceof window.HTMLImageElement&&key==='src'&&srcDescriptor?.set){setImageSource(this,'src',value,srcDescriptor);return}
-            if(window.HTMLImageElement&&this instanceof window.HTMLImageElement&&key==='srcset'&&srcsetDescriptor?.set){setImageSource(this,'srcset',value,srcsetDescriptor);return}
-            return nativeSetAttribute.apply(this,arguments);
-        };
-    }
-    if(nativeRemoveAttribute){
-        window.Element.prototype.removeAttribute=function(name){
-            const key=String(name||'').toLowerCase();
-            if(window.HTMLImageElement&&this instanceof window.HTMLImageElement&&(key==='src'||key==='srcset'))state.pendingImages.delete(this);
-            return nativeRemoveAttribute.apply(this,arguments);
-        };
-    }
-    function flush(){
-        if(suspended())return;
-        const fetches=Array.from(state.pendingFetch),xhrs=Array.from(state.pendingXHR),images=Array.from(state.pendingImages.entries());
-        fetches.forEach(dispatchFetch);
-        xhrs.forEach(entry=>{
-            state.pendingXHR.delete(entry);
-            if(entry.xhr.__gvHiPSQueued!==entry)return;
-            entry.xhr.__gvHiPSQueued=null;
-            try{if(entry.fake){nativeXhrOpen.apply(entry.xhr,entry.xhr.__gvHiPSOriginalOpenArgs);nativeXhrSend.apply(entry.xhr,entry.args)}else nativeXhrSend.apply(entry.xhr,entry.args)}catch(error){console.warn('GV HiPS queued XHR release failed',error)}
-        });
-        images.forEach(([img,pending])=>{
-            if(state.pendingImages.get(img)!==pending)return;
-            state.pendingImages.delete(img);
-            try{pending.descriptor.set.call(img,pending.value)}catch(error){console.warn('GV HiPS queued image release failed',error)}
-        });
-        state.lastResumeAt=performance.now();
-        console.info('GV HIPS TILE GATE RESUMED',{queuedFetch:fetches.length,queuedXHR:xhrs.length,queuedImages:images.length,totalBlocked:state.blocked,leakedResources:state.leakedResources});
-    }
-    function installFlag(name,initial,onChange){
-        let value=!!initial;
-        try{Object.defineProperty(window,name,{configurable:true,enumerable:true,get(){return value},set(next){const normalized=!!next;if(normalized===value)return;value=normalized;onChange(normalized)}})}
-        catch(error){console.warn('GV HiPS gate could not observe '+name,error)}
-    }
-    const changed=next=>{if(next){state.suspendStartedAt=performance.now();return}if(!suspended())flush()};
-    installFlag('GV_NAV_HIPS_FETCH_SUSPENDED',fetchSuspended,next=>{fetchSuspended=next;changed(next)});
-    installFlag('GV_NAV_HIPS_ZOOM_SUSPENDED',zoomSuspended,next=>{zoomSuspended=next;changed(next)});
-    state.diagnostics=()=>({build:"0170",suspended:suspended(),blocked:state.blocked,syntheticFetch:state.syntheticFetch,queuedFetch:state.pendingFetch.size,queuedXHR:state.pendingXHR.size,queuedImages:state.pendingImages.size,leakedResources:state.leakedResources,lastBlocked:state.lastBlocked,lastResumeAt:state.lastResumeAt});
-    window.GV_NAV_HIPS_GATE_DIAGNOSTICS=state.diagnostics;
-    if(typeof PerformanceObserver!=='undefined'){
-        try{
-            const observer=new PerformanceObserver(list=>{
-                for(const entry of list.getEntries())if(isTile(entry.name)&&suspended()){
-                    state.leakedResources++;state.lastBlocked={transport:'resource-observer-leak',url:entry.name,at:performance.now()};
-                    console.warn('GV HIPS TILE RESOURCE ARRIVED WHILE SUSPENDED',entry.name);
-                }
-            });
-            observer.observe({type:'resource',buffered:true});state.resourceObserver=observer;
-        }catch(_){}
-    }
-})();;
+// Native Android WebView owns HiPS network throttling. Never fake, queue, pause,
+// cancel, or replace tile requests in JavaScript.
+try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}
+window.GV_NAV_HIPS_GATE_DIAGNOSTICS=()=>({native:true,throttling:'GVNative response-stream limiter'});
+;
 const updateDirectionalReticle=()=>{
     if(window.GV_NAV_BACKGROUND_SUSPENDED)return;
     const state=reticle.gvDirectional;
@@ -2115,7 +1979,7 @@ function gvStartRandomNavigationWatchdog(generation){
         try{gvInvalidateNextTripPrewarm('random navigation no-motion watchdog')}catch(error){console.warn('GV WATCHDOG PREWARM INVALIDATION FAILED',error)}
         try{gvSetTravelConstellationGlow(activeDestination?.constellation,Number(activeDestination?.ra),Number(activeDestination?.dec),false)}catch(_){}
         gvNavigationTravelActive=false;
-        window.GV_NAV_HIPS_FETCH_SUSPENDED=false;
+        try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}
         window.GV_NAV_BACKGROUND_SUSPENDED=false;
         navigationInFlight=false;
         gvSetTripCycle(false);
@@ -3414,9 +3278,9 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
     };
     gvNavigationTravelActive=true;
     gvConstellationPollingSuspended=true;
-    // Stop new HiPS tile fetches synchronously before any await or animation frame.
+    // Keep every real HiPS request active; native response bytes are limited to 1%.
     window.GV_NAV_BACKGROUND_SUSPENDED=true;
-    window.GV_NAV_HIPS_FETCH_SUSPENDED=true;
+    try{window.GVNative?.setHiPSThrottle(true)}catch(error){console.error('GV NATIVE HIPS THROTTLE START FAILED',error)}
     gvSetTravelConstellationGlow(constellationName,ra1,dec1,true);
     gvHideEarthDistance();
     const startRaDec=aladin.getRaDec?.()||[HOME.ra,HOME.dec],ra0=Number(startRaDec[0]),dec0=Number(startRaDec[1]),rawFov=aladin.getFov?.(),startFov=Number(Array.isArray(rawFov)?rawFov[0]:rawFov);
@@ -3438,7 +3302,7 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
         const totalSeconds=phase3StartSeconds+phase3Seconds;
         const rotationDelta=gvFlightNormalizeRotationDelta(targetRotation-startRotation);
         let lastSample=-1,tMinusEightStarted=false,zoomInStarted=false,projectionSwitchedAtStageOneEnd=false,movementCompleted=false,firstTripAnimationStopped=false;
-        window.GV_NAV_BACKGROUND_SUSPENDED=true;window.GV_NAV_HIPS_FETCH_SUSPENDED=true;
+        window.GV_NAV_BACKGROUND_SUSPENDED=true;
         const firstTripStarted=performance.now();
         await new Promise((resolve,reject)=>{
             const guardTimer=setTimeout(()=>{firstTripAnimationStopped=true;reject(new Error('GV BUILD 0176 FIRST-TRIP ANIMATION TIMEOUT'))},totalSeconds*1000+5000);
@@ -3447,7 +3311,7 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
                 const elapsed=Math.min(totalSeconds*1000,now-firstTripStarted);travelPresentation.update(elapsed/(totalSeconds*1000));
                 const sample=Math.floor(elapsed/5);
                 window.GV_NAV_BACKGROUND_SUSPENDED=true;
-                window.GV_NAV_HIPS_FETCH_SUSPENDED=elapsed<(totalSeconds-9)*1000;
+                if(elapsed>=(totalSeconds-6)*1000){try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}}
                 if(!tMinusEightStarted&&elapsed>=Math.max(0,totalSeconds-8)*1000){
                     tMinusEightStarted=true;
                     try{console.info('GV T-MINUS-EIGHT WORK WINDOW OPEN',{remainingSeconds:8,firstHomeTrip:true});onTMinusEight?.()}
@@ -3504,7 +3368,7 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
                 }
                 if(elapsed<totalSeconds*1000){requestAnimationFrame(frame);return}
                 firstTripAnimationStopped=true;clearTimeout(guardTimer);
-                window.GV_NAV_HIPS_FETCH_SUSPENDED=false;
+                try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}
                 window.GV_NAV_BACKGROUND_SUSPENDED=false;
                 gvNavigationTravelActive=false;gvConstellationPollingSuspended=false;
                 resolve();
@@ -3512,7 +3376,7 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
                 firstTripAnimationStopped=true;clearTimeout(guardTimer);
                 gvNavigationTravelActive=false;gvConstellationPollingSuspended=false;
                 gvSetTravelConstellationGlow(constellationName,ra1,dec1,false);
-                window.GV_NAV_HIPS_FETCH_SUSPENDED=false;
+                try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}
                 window.GV_NAV_BACKGROUND_SUSPENDED=false;
                 reject(error);
             }};requestAnimationFrame(frame);
@@ -3530,7 +3394,7 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
             // BUILD 0028: only FOV changes during 0–30% and 70–100%.
             // Suspend application polling in both phases; the FOV readout stays live.
             window.GV_NAV_BACKGROUND_SUSPENDED=true; // Preserve the verified zero-stutter rule: app polling stays paused through arrival.
-            window.GV_NAV_HIPS_FETCH_SUSPENDED=(t<(1-9/durationSeconds));
+            if(elapsedMs>=duration-6000){try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}}
             if(!tMinusEightStarted&&t>=tMinusEightThreshold){tMinusEightStarted=true;try{console.info('GV T-MINUS-EIGHT WORK WINDOW OPEN',{remainingSeconds:8,firstHomeTrip:false});onTMinusEight?.()}catch(error){console.error('GV T-MINUS-EIGHT CALLBACK FAILED',error)}}
 
             if(t>=zoomOutCompleteThreshold&&!zoomOutCompleted){
@@ -3576,8 +3440,8 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
             }
             if(t<1){requestAnimationFrame(frame);return}
             if(!destinationCenterApplied){gvSetEarthPointerPosition(ra1,dec1,true);aladin.gotoRaDec(ra1,dec1);updateTravelCoordinate(ra1,dec1,now,true)}
-            setTravelFov(finalFov,true);if(!birdseyeSettled)aladin.setRotation(targetRotation);gvHdTravelRetired=false;applyDirectHdOpacity();gvNavigationTravelActive=false;gvConstellationPollingSuspended=false;gvSyncConstellationCenterLabel(true);try{onArrival?.()}catch(error){console.error('GV 130H ARRIVAL CALLBACK FAILED',error)}console.info('GV HD CROSSFADE RESTORED AT ARRIVAL');window.GV_NAV_HIPS_FETCH_SUSPENDED=false;window.GV_NAV_BACKGROUND_SUSPENDED=false;resolve(prepared);
-        }catch(error){gvNavigationTravelActive=false;gvConstellationPollingSuspended=false;gvSetTravelConstellationGlow(ra1,dec1,false);window.GV_NAV_HIPS_FETCH_SUSPENDED=false;window.GV_NAV_BACKGROUND_SUSPENDED=false;reject(error)}};requestAnimationFrame(frame);
+            setTravelFov(finalFov,true);if(!birdseyeSettled)aladin.setRotation(targetRotation);gvHdTravelRetired=false;applyDirectHdOpacity();gvNavigationTravelActive=false;gvConstellationPollingSuspended=false;gvSyncConstellationCenterLabel(true);try{onArrival?.()}catch(error){console.error('GV 130H ARRIVAL CALLBACK FAILED',error)}console.info('GV HD CROSSFADE RESTORED AT ARRIVAL');try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}window.GV_NAV_BACKGROUND_SUSPENDED=false;resolve(prepared);
+        }catch(error){gvNavigationTravelActive=false;gvConstellationPollingSuspended=false;gvSetTravelConstellationGlow(ra1,dec1,false);try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}window.GV_NAV_BACKGROUND_SUSPENDED=false;reject(error)}};requestAnimationFrame(frame);
     });
     return prepared;
 }
@@ -4199,7 +4063,7 @@ async function showDestination(destination,{firstTrip=false,preloadedPrepared=nu
             console.error('GV BUILD 0164 FIRST-TRIP CHOREOGRAPHY FAILED — FORCING ARRIVAL/AVM RECOVERY',error);
             if(isCurrent()&&activeDestination===presentationDestination){
                 try{aladin.gotoRaDec(presentationDestination.ra,presentationDestination.dec);coordinate?.update(presentationDestination.ra,presentationDestination.dec);gvSetEarthPointerPosition(presentationDestination.ra,presentationDestination.dec,true);aladin.setRotation(Number(presentationDestination.rotation)||0);aladin.setFov(Number(presentationDestination.fov)||v.fov)}catch(recoveryError){console.error('GV BUILD 0164 FIRST-TRIP CAMERA RECOVERY FAILED',recoveryError)}
-                gvNavigationTravelActive=false;window.GV_NAV_HIPS_FETCH_SUSPENDED=false;window.GV_NAV_BACKGROUND_SUSPENDED=false;
+                gvNavigationTravelActive=false;try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}window.GV_NAV_BACKGROUND_SUSPENDED=false;
                 gvSetTravelConstellationGlow(presentationDestination?.constellation,Number(presentationDestination?.ra),Number(presentationDestination?.dec),false);
                 gvSetDestinationRouteIndicator(presentationDestination,false);
                 try{gvActivateStagedHd(presentationDestination)}catch(_){}
