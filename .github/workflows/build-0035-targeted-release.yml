@@ -1281,7 +1281,7 @@ jobs:
                   assert 'TRIANGULUMAUSTRALE:"TRA"' in overlay, "Triangulum Australe alias must resolve to TrA for yellow highlight"
                   assert "gv-constellation-overlay-0026.js" in rc and "VERSION!=='0026'" in rc, "BLD 0191 must pin and require constellation overlay 0026"
               assert "gv-constellation-center-label" in rc and "(top+38+10)+'px'" in rc, "Constellation label placement must remain 10px below SELECT SURVEY"
-              assert "labelLetterCount>12" in rc, "Main-screen names above 12 letters must use two centered rows"
+              assert "letterCount>12" in rc and "labelName.replace(/\\\\s/g,'')" in rc, "Main-screen names above 12 letters must use two centered rows"
               assert "gvConstellationCenterLabel.append(prefix,constellation)" in rc, "Long main-screen labels must render as separate centered rows"
               assert "function gvUpdateTravelConstellationAt(ra,dec,force=false)" in rc, "Live travel-boundary constellation tracking missing"
               assert "function gvRenderTravelConstellationLabel(name)" in rc, "Live travel constellation label renderer missing"
