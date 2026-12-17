@@ -63,7 +63,7 @@ public final class MainActivity extends Activity {
   // tile streams; all concurrent HiPS responses share one 1%-of-baseline budget.
   private volatile boolean hipsThrottleEnabled=false;
   private static final Object HIPS_RATE_LOCK=new Object();
-  private static long hipsBaselineBytes=0L, hipsBaselineStartNs=0L;
+  private static long hipsBaselineWindowBytes=0L, hipsBaselineWindowStartNs=0L;
   private static double hipsBaselineBytesPerSecond=0.0;
   private static long hipsNextByteNs=0L;
 
@@ -147,10 +147,15 @@ public final class MainActivity extends Activity {
     if(count<=0||hipsThrottleEnabled)return;
     synchronized(HIPS_RATE_LOCK){
       long now=System.nanoTime();
-      if(hipsBaselineStartNs==0L)hipsBaselineStartNs=now;
-      hipsBaselineBytes+=count;
-      double elapsed=(now-hipsBaselineStartNs)/1_000_000_000.0;
-      if(elapsed>=0.5)hipsBaselineBytesPerSecond=hipsBaselineBytes/elapsed;
+      if(hipsBaselineWindowStartNs==0L)hipsBaselineWindowStartNs=now;
+      hipsBaselineWindowBytes+=count;
+      double elapsed=(now-hipsBaselineWindowStartNs)/1_000_000_000.0;
+      if(elapsed>=0.5){
+        double sample=hipsBaselineWindowBytes/elapsed;
+        if(sample>0.0)hipsBaselineBytesPerSecond=sample;
+        hipsBaselineWindowBytes=0L;
+        hipsBaselineWindowStartNs=now;
+      }
     }
   }
   private void throttleHiPSBytes(int count)throws IOException{
@@ -160,9 +165,9 @@ public final class MainActivity extends Activity {
       double baseline=hipsBaselineBytesPerSecond;
       // If travel begins before a full baseline window exists, use measured cumulative
       // throughput so far; never substitute a made-up fixed cap.
-      if(baseline<=0.0&&hipsBaselineStartNs>0L){
-        double elapsed=Math.max(0.05,(System.nanoTime()-hipsBaselineStartNs)/1_000_000_000.0);
-        baseline=hipsBaselineBytes/elapsed;
+      if(baseline<=0.0&&hipsBaselineWindowStartNs>0L){
+        double elapsed=Math.max(0.05,(System.nanoTime()-hipsBaselineWindowStartNs)/1_000_000_000.0);
+        baseline=hipsBaselineWindowBytes/elapsed;
       }
       if(baseline<=0.0)return; // no measured normal traffic exists yet
       double budget=Math.max(1.0,baseline*0.01);
@@ -171,6 +176,7 @@ public final class MainActivity extends Activity {
       waitNs=slot-now;
       long duration=(long)Math.ceil((count/budget)*1_000_000_000.0);
       hipsNextByteNs=slot+duration;
+      waitNs+=duration;
     }
     while(waitNs>0L){
       try{long ms=waitNs/1_000_000L;int ns=(int)(waitNs%1_000_000L);Thread.sleep(ms,ns);break;}
