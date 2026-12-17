@@ -1321,8 +1321,9 @@ jobs:
               assert "function gvUpdateTravelConstellationAt(ra,dec,force=false)" in rc and "gvRenderTravelConstellationLabel(name);" in rc, "Travel label must update directly from coordinate classification without waiting for overlay readiness"
               assert "now-gvTravelConstellationLastCheck<80" in rc, "Travel constellation checks must be coalesced to 80ms"
               assert "layer.setCenterConstellation(null)" in rc, "Old reticle highlight must clear at travel start and boundary changes"
-              assert "gvUpdateTravelConstellationAt(pos[0],pos[1])" in rc, "First-trip path must update the active travel constellation"
-              assert "gvUpdateTravelConstellationAt(ra1,dec1,true)" in rc, "Standard travel must refresh the final path constellation"
+              assert "/* BLD 0220: destination constellation remains fixed during travel. */" in rc, "First-trip and standard travel must preserve the destination constellation rather than reclassify during camera motion"
+              assert "if(!phaseTwoCompleted&&t>=.716){phaseTwoCompleted=true;gvRenderTravelConstellationLabel(constellationName)" in rc, "Standard travel must reveal the destination constellation label in the final travel phase"
+              assert "gvSyncConstellationCenterLabel(true)" in rc, "Arrival must restore the final center constellation label"
               assert "const startArrivalHdPreparation=()=>" in rc, "Mid-trip AVM preparation callback missing"
               assert "onTMinusEight:startArrivalHdPreparation" in rc, "T-minus-eight must remain a fallback/first-trip preparation trigger"
               if build == "0172":
