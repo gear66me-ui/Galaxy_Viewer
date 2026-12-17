@@ -1561,7 +1561,7 @@ jobs:
                   assert "onZoomInStart:activateArrivalHdAtZoomInStart" in rc, "Modern build must activate the arrival AVM at zoom-in start"
               else:
                   assert "let arrivalHdPreparationStarted=false,arrivalHdActivationRequested=false;" in rc and "if(arrivalHdPreparationStarted)" in rc and "arrivalHdPreparationStarted=true;" in rc, "Mid-trip AVM preparation must remain idempotent while preserving deferred activation state"
-                  assert "onZoomOutComplete:startArrivalHdPreparation" in rc, "Standard trip must start AVM preparation at translation start"
+                  assert "onZoomOutComplete:retireCurrentHdAtZoomOutComplete" in rc and "startArrivalHdPreparation()}" in rc, "Standard trip must start AVM preparation at zoom-out completion while retiring the outgoing HD layer"
                   assert "GV MID-TRIP AVM IMAGE ACTIVATED" in rc, "Incoming AVM image must activate as soon as the staged layer loads"
               assert "function gvRestoreAfterForeground(reason='foreground')" in rc, "Bounded foreground AVM restoration retry missing"
               assert "GV FOREGROUND HD RESTORE REQUEST ACCEPTED" in rc, "Foreground AVM restore diagnostics missing"
