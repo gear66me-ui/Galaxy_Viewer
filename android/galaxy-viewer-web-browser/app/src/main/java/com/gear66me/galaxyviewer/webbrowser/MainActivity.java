@@ -135,7 +135,7 @@ public final class MainActivity extends Activity {
         responseHeaders.put(entry.getKey(),String.join(", ",entry.getValue()));
       }
       if(mime==null)mime="application/octet-stream";
-      InputStream limited=new HiPSRateInputStream(raw,this);
+      InputStream limited=new HiPSRateInputStream(raw,this,connection);
       return new WebResourceResponse(mime,encoding, status,connection.getResponseMessage()==null?"OK":connection.getResponseMessage(),responseHeaders,limited);
     }catch(Exception error){
       if(connection!=null)connection.disconnect();
@@ -185,14 +185,15 @@ public final class MainActivity extends Activity {
   }
   private static final class HiPSRateInputStream extends java.io.FilterInputStream{
     private final MainActivity owner;
-    HiPSRateInputStream(InputStream input,MainActivity activity){super(input);owner=activity;}
+    private final HttpURLConnection connection;
+    HiPSRateInputStream(InputStream input,MainActivity activity,HttpURLConnection conn){super(input);owner=activity;connection=conn;}
     @Override public int read()throws IOException{
       int value=super.read();if(value>=0){if(owner.hipsThrottleEnabled)owner.throttleHiPSBytes(1);else owner.recordNormalHiPSBytes(1);}return value;
     }
     @Override public int read(byte[] buffer,int offset,int length)throws IOException{
       int count=super.read(buffer,offset,length);if(count>0){if(owner.hipsThrottleEnabled)owner.throttleHiPSBytes(count);else owner.recordNormalHiPSBytes(count);}return count;
     }
-    @Override public void close()throws IOException{try{super.close();}finally{}}
+    @Override public void close()throws IOException{try{super.close();}finally{connection.disconnect();}}
   }
 
   // Resolve static observatory artwork from APK assets instead of the network.
