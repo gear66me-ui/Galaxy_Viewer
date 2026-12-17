@@ -813,10 +813,16 @@ function gvLinearEarthDistanceEstimate(ra,dec){
     return {distanceMly,progress,movedDegrees,totalDegrees,label,anchorName:String(anchor?.name||anchor?.objectName||'selected galaxy')};
 }
 let gvEarthDistanceLinearLabel=null;
+let gvEarthDistanceLastTravelSyncAt=0;
 function gvSyncEarthDistanceToCenter(allowDuringTravel=false){
     const banner=document.getElementById('gv-earth-distance-banner');
     if(!banner||gvStartupMollweideScreen||!gvEarthPointerActive)return;
     if(gvNavigationTravelActive&&!allowDuringTravel)return;
+    if(gvNavigationTravelActive&&allowDuringTravel){
+        const now=performance.now();
+        if(now-gvEarthDistanceLastTravelSyncAt<100)return;
+        gvEarthDistanceLastTravelSyncAt=now;
+    }
     try{
         const center=typeof aladin.getRaDec==='function'?aladin.getRaDec():null;
         const ra=Number(Array.isArray(center)?center[0]:(center?.ra??center?.[0]));
@@ -3432,14 +3438,14 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
                     // BUILD 0175: Phase 2 (28.4–71.6%): translation/rotation with 1s more overlap against both zoom stages.
                     if(t<=zoomInThreshold&&state.fov>=GV_HD_RETIRE_FOV&&!gvHdTravelRetired){gvHdTravelRetired=true;applyDirectHdOpacity();console.info('GV HD RETIRED — 50° FOV THRESHOLD',{fov:Number(state.fov.toFixed(2))});}
                     setTravelFov(state.fov);
-                    if(state.translation>0&&state.translation<1){const pos=gvFlightGreatCirclePosition(ra0,dec0,ra1,dec1,state.translation);gvSetEarthPointerPosition(pos[0],pos[1],true);aladin.gotoRaDec(pos[0],pos[1]);updateTravelCoordinate(pos[0],pos[1],now);/* BLD 0220: destination constellation remains fixed during travel. */}
-                    else if(state.translation>=1&&!destinationCenterApplied){gvSetEarthPointerPosition(ra1,dec1,true);aladin.gotoRaDec(ra1,dec1);updateTravelCoordinate(ra1,dec1,now,true);/* BLD 0220: no in-flight constellation re-identification. */;destinationCenterApplied=true}
+                    if(state.translation>0&&state.translation<1){const pos=gvFlightGreatCirclePosition(ra0,dec0,ra1,dec1,state.translation);gvSetEarthPointerPosition(pos[0],pos[1],true);aladin.gotoRaDec(pos[0],pos[1]);updateTravelCoordinate(pos[0],pos[1],now);gvSyncEarthDistanceToCenter(true);/* BLD 0220: destination constellation remains fixed during travel. */}
+                    else if(state.translation>=1&&!destinationCenterApplied){gvSetEarthPointerPosition(ra1,dec1,true);aladin.gotoRaDec(ra1,dec1);updateTravelCoordinate(ra1,dec1,now,true);gvSyncEarthDistanceToCenter(true);/* BLD 0220: no in-flight constellation re-identification. */;destinationCenterApplied=true}
                     if(Math.abs(state.rotation-startRotation)>0.0001)aladin.setRotation(state.rotation);
                     lastSample=sample;
                 }
             }
             if(t<1){requestAnimationFrame(frame);return}
-            if(!destinationCenterApplied){gvSetEarthPointerPosition(ra1,dec1,true);aladin.gotoRaDec(ra1,dec1);updateTravelCoordinate(ra1,dec1,now,true)}
+            if(!destinationCenterApplied){gvSetEarthPointerPosition(ra1,dec1,true);aladin.gotoRaDec(ra1,dec1);updateTravelCoordinate(ra1,dec1,now,true);gvSyncEarthDistanceToCenter(true)}
             setTravelFov(finalFov,true);if(!birdseyeSettled)aladin.setRotation(targetRotation);gvHdTravelRetired=false;applyDirectHdOpacity();gvNavigationTravelActive=false;gvConstellationPollingSuspended=false;gvSyncConstellationCenterLabel(true);try{onArrival?.()}catch(error){console.error('GV 130H ARRIVAL CALLBACK FAILED',error)}console.info('GV HD CROSSFADE RESTORED AT ARRIVAL');try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}window.GV_NAV_BACKGROUND_SUSPENDED=false;resolve(prepared);
         }catch(error){gvNavigationTravelActive=false;gvConstellationPollingSuspended=false;gvSetTravelConstellationGlow(ra1,dec1,false);try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}window.GV_NAV_BACKGROUND_SUSPENDED=false;reject(error)}};requestAnimationFrame(frame);
     });
