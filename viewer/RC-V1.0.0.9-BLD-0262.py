@@ -813,6 +813,7 @@ function gvLinearEarthDistanceEstimate(ra,dec){
     return {distanceMly,progress,movedDegrees,totalDegrees,label,anchorName:String(anchor?.name||anchor?.objectName||'selected galaxy')};
 }
 let gvEarthDistanceLinearLabel=null;
+const GV_EARTH_DISTANCE_TRAVEL_SYNC_INTERVAL_MS=100;
 let gvEarthDistanceLastTravelSyncAt=0;
 function gvSyncEarthDistanceToCenter(allowDuringTravel=false){
     const banner=document.getElementById('gv-earth-distance-banner');
@@ -820,7 +821,7 @@ function gvSyncEarthDistanceToCenter(allowDuringTravel=false){
     if(gvNavigationTravelActive&&!allowDuringTravel)return;
     if(gvNavigationTravelActive&&allowDuringTravel){
         const now=performance.now();
-        if(now-gvEarthDistanceLastTravelSyncAt<100)return;
+        if(now-gvEarthDistanceLastTravelSyncAt<GV_EARTH_DISTANCE_TRAVEL_SYNC_INTERVAL_MS)return;
         gvEarthDistanceLastTravelSyncAt=now;
     }
     try{
