@@ -1318,7 +1318,7 @@ jobs:
               assert "||!gvEarthPointerArrivalPresentationReady){gvHideEarthDistance();return;}" in rc, "Earth distance banner must reject pre-arrival display"
               assert "if(!allowDuringTravel&&gvEarthDistanceArrivalDestination" in rc, "Arrival hold must not block live travel distance updates"
               assert "!allowDuringTravel&&gvEarthDistanceArrivalDestination&&" in rc, "Live travel updates must not overwrite fixed arrival ruler calibration"
-              assert "Do this before overlay readiness checks so the label never waits for arrival or artwork loading." in rc, "Travel label update must not depend on overlay readiness"
+              assert "function gvUpdateTravelConstellationAt(ra,dec,force=false)" in rc and "gvRenderTravelConstellationLabel(name);" in rc, "Travel label must update directly from coordinate classification without waiting for overlay readiness"
               assert "now-gvTravelConstellationLastCheck<80" in rc, "Travel constellation checks must be coalesced to 80ms"
               assert "layer.setCenterConstellation(null)" in rc, "Old reticle highlight must clear at travel start and boundary changes"
               assert "gvUpdateTravelConstellationAt(pos[0],pos[1])" in rc, "First-trip path must update the active travel constellation"
