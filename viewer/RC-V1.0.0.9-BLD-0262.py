@@ -425,7 +425,7 @@ window.GV_NAV_BACKGROUND_SUSPENDED=false;
 try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}
 window.GV_NAV_HIPS_ZOOM_SUSPENDED=false;
 window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;
-// BUILD 0171: suppress suspended HiPS tile traffic by substituting local fake data URLs for fetch/XHR/image requests; restore real URLs only after travel ends.
+// BUILD 0263: native Android response-stream limiter controls actual HiPS tile bytes during travel.
 // BUILD 0031: gate only HiPS tile traffic independently of app polling.
 // Restrict the gate to standard HiPS tile paths; survey metadata and app APIs remain available.
 // Native Android WebView owns HiPS network throttling. Never fake, queue, pause,
@@ -3301,7 +3301,7 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
         const phase3StartSeconds=phase2StartSeconds+phase2Seconds-2.0;
         const totalSeconds=phase3StartSeconds+phase3Seconds;
         const rotationDelta=gvFlightNormalizeRotationDelta(targetRotation-startRotation);
-        let lastSample=-1,tMinusEightStarted=false,zoomInStarted=false,projectionSwitchedAtStageOneEnd=false,movementCompleted=false,firstTripAnimationStopped=false;
+        let lastSample=-1,tMinusEightStarted=false,zoomInStarted=false,projectionSwitchedAtStageOneEnd=false,movementCompleted=false,firstTripAnimationStopped=false,hipsThrottleRestored=false;
         window.GV_NAV_BACKGROUND_SUSPENDED=true;
         const firstTripStarted=performance.now();
         await new Promise((resolve,reject)=>{
@@ -3311,7 +3311,7 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
                 const elapsed=Math.min(totalSeconds*1000,now-firstTripStarted);travelPresentation.update(elapsed/(totalSeconds*1000));
                 const sample=Math.floor(elapsed/5);
                 window.GV_NAV_BACKGROUND_SUSPENDED=true;
-                if(elapsed>=(totalSeconds-6)*1000){try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}}
+                if(!hipsThrottleRestored&&elapsed>=(totalSeconds-6)*1000){hipsThrottleRestored=true;try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}}
                 if(!tMinusEightStarted&&elapsed>=Math.max(0,totalSeconds-8)*1000){
                     tMinusEightStarted=true;
                     try{console.info('GV T-MINUS-EIGHT WORK WINDOW OPEN',{remainingSeconds:8,firstHomeTrip:true});onTMinusEight?.()}
@@ -3386,7 +3386,7 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
         try{onArrival?.()}catch(error){console.error('GV 130H ARRIVAL CALLBACK FAILED',error)}
         return prepared;
     }
-    const durationSeconds=25,duration=durationSeconds*1000,started=performance.now(),zoomInThreshold=.52,zoomOutCompleteThreshold=.48,tMinusEightThreshold=Math.max(0,1-8/durationSeconds);let lastSample=-1,destinationCenterApplied=false,birdseyeSettled=false,zoomInStarted=false,zoomOutCompleted=false,projectionSwitchedAtApex=false,tMinusEightStarted=false;let phaseTwoCompleted=false;
+    const durationSeconds=25,duration=durationSeconds*1000,started=performance.now(),zoomInThreshold=.52,zoomOutCompleteThreshold=.48,tMinusEightThreshold=Math.max(0,1-8/durationSeconds);let lastSample=-1,destinationCenterApplied=false,birdseyeSettled=false,zoomInStarted=false,zoomOutCompleted=false,projectionSwitchedAtApex=false,tMinusEightStarted=false,hipsThrottleRestored=false;let phaseTwoCompleted=false;
     await new Promise((resolve,reject)=>{
         const frame=now=>{try{if(!isCurrent())throw new Error('GV RANDOM NAVIGATION SUPERSEDED');
             const elapsedMs=now-started,t=Math.min(1,elapsedMs/duration),sample=Math.floor(elapsedMs/5);travelPresentation.update(t);
@@ -3394,7 +3394,7 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
             // BUILD 0028: only FOV changes during 0–30% and 70–100%.
             // Suspend application polling in both phases; the FOV readout stays live.
             window.GV_NAV_BACKGROUND_SUSPENDED=true; // Preserve the verified zero-stutter rule: app polling stays paused through arrival.
-            if(elapsedMs>=duration-6000){try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}}
+            if(!hipsThrottleRestored&&elapsedMs>=duration-6000){hipsThrottleRestored=true;try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS THROTTLE RESTORE FAILED',error)}}
             if(!tMinusEightStarted&&t>=tMinusEightThreshold){tMinusEightStarted=true;try{console.info('GV T-MINUS-EIGHT WORK WINDOW OPEN',{remainingSeconds:8,firstHomeTrip:false});onTMinusEight?.()}catch(error){console.error('GV T-MINUS-EIGHT CALLBACK FAILED',error)}}
 
             if(t>=zoomOutCompleteThreshold&&!zoomOutCompleted){
