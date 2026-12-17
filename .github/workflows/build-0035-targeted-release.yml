@@ -1263,10 +1263,11 @@ jobs:
               subprocess.run(["node","--check","/tmp/gv-build-0259-runtime.js"],check=True)
               print("BLD 0259 WAVE 1 VERIFIED: Python/JS syntax, unchanged 8s/7s/8s choreography and RAF cadence, FOV guard, 10Hz coordinates, exact arrival, HD crossfade, Earth-distance recovery, Earth pointer timer, 250ms watchdog.")
           else:
-              assert "const overlays=" in rc and "gvSetSkyOverlaysEnabled(false);" in rc, "IAU zones and constellation diagrams must remain hidden until first Random Galaxy"
-              assert "gvSetSkyOverlaysEnabled(false);" in rc and "gvFirstRandomOverlayRevealPending=true;" in rc, "BLD 0191 must defer both sky overlays until first Random Galaxy"
-              assert "if(!gvOverlayManualOverride)" in rc, "Manual OFF selection must override automatic first-trip reveal"
-              assert "gvSetSkyOverlaysEnabled(action==='CONSTELLATIONS ON')" in rc and "const zones=regions?.overlay;" in rc and "else zones.hide?.()" in rc and "gvSetConstellationsEnabled(on);" in rc, "Manual constellation switch must control both overlay systems"
+              assert "overlay.hide();" in rc and "let gvConstellationPromise=null;" in rc, "IAU zones must start hidden and constellation diagrams must not mount before enabled"
+              assert "gvFirstRandomOverlayRevealPending=true;" in rc and "if(gvFirstRandomOverlayRevealPending)" in rc, "First Random Galaxy reveal must remain pending at startup"
+              first_reveal=rc[rc.index("if(gvFirstRandomOverlayRevealPending)"):rc.index("if(gvSurveyMode)",rc.index("if(gvFirstRandomOverlayRevealPending)"))]
+              assert "if(!gvOverlayManualOverride)" in first_reveal and "gvSetSkyOverlaysEnabled(true);" in first_reveal, "Manual OFF selection must override automatic first-trip reveal"
+              assert "gvSetSkyOverlaysEnabled(action==='CONSTELLATIONS ON')" in rc and "const zones=window.GalaxyViewerConstellationRegions?.overlay;" in rc and "else zones?.hide?.()" in rc and "gvSetConstellationsEnabled(on);" in rc, "Manual constellation switch must control both overlay systems"
               assert "if(!hamburger.root.__gvConstellationsEnabled)" in rc, "Travel constellation highlights must respect the OFF state"
               if build == "0192":
                   overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0029.js").read_text()
