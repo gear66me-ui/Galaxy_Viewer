@@ -4033,24 +4033,32 @@ async function showDestination(destination,{firstTrip=false,preloadedPrepared=nu
             arrivalHdPreparationStarted=false;
         }
         arrivalHdPreparationStarted=true;
-        console.info('GV MID-TRIP AVM PREPARATION STARTED',{name:presentationDestination?.name||presentationDestination?.objectName||''});
-        ensurePrepared()
+        console.info('GV AVM PRE-TAKEOFF PREPARATION STARTED',{name:presentationDestination?.name||presentationDestination?.objectName||''});
+        return ensurePrepared()
             .then(prepared=>installWhenReady(prepared,{stage:true}))
             .then(ready=>{
-                if(!ready||!isCurrent()||activeDestination!==presentationDestination)return;
-                console.info('GV MID-TRIP AVM STAGED READY — WAITING FOR ZOOM-IN STAGE',{name:presentationDestination?.name||presentationDestination?.objectName||''});if(arrivalHdActivationRequested){const activated=gvActivateStagedHd(presentationDestination);console.info('GV ARRIVAL AVM ACTIVATED AT ZOOM-IN STAGE START',{activated,name:presentationDestination?.name||presentationDestination?.objectName||''});}
+                if(!ready||!isCurrent()||activeDestination!==presentationDestination)return false;
+                console.info('GV AVM IMAGE FULLY STAGED BEFORE ZOOM-IN',{name:presentationDestination?.name||presentationDestination?.objectName||'',layer:directHdStaged?.layerName||''});
+                if(arrivalHdActivationRequested){const activated=gvActivateStagedHd(presentationDestination);console.info('GV ARRIVAL AVM ACTIVATED AT ZOOM-IN STAGE START',{activated,name:presentationDestination?.name||presentationDestination?.objectName||''});}
+                return true;
             })
             .catch(error=>{
                 arrivalHdPreparationStarted=false;
-                console.error('GV MID-TRIP AVM PREPARATION/ACTIVATION FAILED',error);
+                console.error('GV AVM PRE-TAKEOFF PREPARATION FAILED',error);
+                return false;
             });
     };
     window.GV_RETRY_MID_TRIP_AVM=()=>{if(gvNavigationTravelActive)startArrivalHdPreparation()};
     // ROLL 0085: any existing next-trip HD prewarm continues in the background.
     // For a cold destination, the existing T-minus-eight hook starts preparation;
     // arrival retains its awaited safety net. Neither path delays camera takeoff.
-    // Register presentation artwork before camera motion.
+    // AVM image must be decoded and installed as a staged Aladin layer BEFORE
+    // camera zoom-in begins. Prepare it before takeoff so every trip (including
+    // the first trip) has the complete destination image ready at the zoom-in handoff.
     if(!isCurrent())return v.destination;
+    await startArrivalHdPreparation();
+    if(!isCurrent()||activeDestination!==presentationDestination)return v.destination;
+    // Register presentation artwork before camera motion.
     startTravelCard();
     startTravelWork();    // BUILD 0011: the current galaxy HD remains visible through zoom-out,
     // translation and rotation. At zoom-in start the current HD is retired,
@@ -4058,7 +4066,7 @@ async function showDestination(destination,{firstTrip=false,preloadedPrepared=nu
     if(firstTrip){
         const provisional={imageCenter:[v.ra,v.dec],finalFov:v.fov,rotation:v.rotation};
         console.info('GV ROLL 0085 CAMERA TAKEOFF',{name:presentationDestination?.name||presentationDestination?.objectName||''});
-        const travelPromise=gvFly130H(provisional,{firstHomeTrip:true,switchToSphericalAtApex:true,constellationName:presentationDestination?.constellation||presentationBase?.constellation||'',registeredPromise:registeredTravelPromise,isCurrent,onTMinusEight:startArrivalHdPreparation,onArrival:()=>{gvActivateStagedHd(presentationDestination);gvSetDestinationRouteIndicator(presentationDestination,false)}});
+        const travelPromise=gvFly130H(provisional,{firstHomeTrip:true,switchToSphericalAtApex:true,constellationName:presentationDestination?.constellation||presentationBase?.constellation||'',registeredPromise:registeredTravelPromise,isCurrent,onZoomInStart:()=>{arrivalHdActivationRequested=true;const activated=gvActivateStagedHd(presentationDestination);console.info('GV FIRST-TRIP AVM ACTIVATED AT ZOOM-IN START',{activated,name:presentationDestination?.name||''})},onTMinusEight:startArrivalHdPreparation,onArrival:()=>{gvActivateStagedHd(presentationDestination);gvSetDestinationRouteIndicator(presentationDestination,false)}});
         try{await travelPromise}catch(error){
             console.error('GV BUILD 0164 FIRST-TRIP CHOREOGRAPHY FAILED — FORCING ARRIVAL/AVM RECOVERY',error);
             if(isCurrent()&&activeDestination===presentationDestination){
