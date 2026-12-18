@@ -4272,6 +4272,10 @@ async function gvNavigateSurveyIndex(nextIndex){
     const previousIndex=gvSurveyMode.index;
     const previousPendingIndex=Number.isInteger(gvSurveyMode.pendingIndex)?gvSurveyMode.pendingIndex:Math.max(0,previousIndex);
     const destination=gvSurveyMode.records[index];
+    // Manual survey selection must initialize the same destination banner and
+    // animated trident used by Random Galaxy before any asynchronous travel work.
+    gvSetDestinationRouteIndicator(destination,true);
+    gvSetTravelConstellationGlow(destination?.constellation,Number(destination?.ra),Number(destination?.dec),true);
     gvCancelProviderAll();
     document.getElementById('gv-universe-context')?.remove();
     document.getElementById('gv-we-are-here')?.remove();
@@ -4307,6 +4311,7 @@ async function gvNavigateSurveyIndex(nextIndex){
         navigationInFlight=false;
         gvSyncSurveySelectButton();
         gvSetTripCycle(false);
+        gvSetDestinationRouteIndicator(null,false);
         galaxyNavigator.setTraveling?.(false);
         galaxyNavigator.setBusy(false);
         updateNavigationAvailability();
