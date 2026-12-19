@@ -2755,19 +2755,19 @@ let gvAutoZoom=null;
 // SINGLE HD TRAVEL AUTHORITY — keep the active raster registered during
 // Random Galaxy travel. Visibility is retired only by the 55° FOV rule below.
 let gvHdTravelHoldAt=0;
-// RELEASE BUILD 0018: suspend HiPS tile traffic synchronously at navigation start and for slider, wheel, and pinch zoom.
-// BUILD 0026 TEST: archive-style manual zoom behavior.
-// Keep expensive distance/ruler work quiet during a native or custom zoom gesture,
-// but do not suspend HiPS traffic or force an artificial FOV nudge on release.
+// RELEASE BUILD 0018: apply the native 1% HiPS response-byte limiter during slider, wheel, and pinch zoom.
+// Keep camera RAF cadence unchanged; restore normal HiPS throughput 350 ms after the last zoom input.
 function gvSuspendHiPSForManualZoom(){
     if(window.GV_NAV_HIPS_ZOOM_RESUME_TIMER){clearTimeout(window.GV_NAV_HIPS_ZOOM_RESUME_TIMER);window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;}
     gvZoomInteractionActive=true;
+    try{window.GVNative?.setHiPSThrottle(true)}catch(error){console.error('GV NATIVE HIPS ZOOM THROTTLE START FAILED',error)}
 }
 function gvResumeHiPSAfterManualZoom(){
     if(window.GV_NAV_HIPS_ZOOM_RESUME_TIMER)clearTimeout(window.GV_NAV_HIPS_ZOOM_RESUME_TIMER);
     window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=setTimeout(()=>{
         window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;
         gvZoomInteractionActive=false;
+        if(!gvNavigationTravelActive){try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS ZOOM THROTTLE RESTORE FAILED',error)}}
         gvScheduleEarthDistanceAfterZoom();
     },350);
 }
