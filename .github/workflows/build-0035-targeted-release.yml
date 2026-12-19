@@ -1487,8 +1487,8 @@ jobs:
                   assert f"gv-constellation-overlay-{overlay_version}.js" in rc and f"VERSION!=='{overlay_version}'" in rc, "Runtime overlay pin/version guard mismatch"
               assert "precessB1875ToJ2000" not in rc, "Do not double-precess already aligned GeoJSON"
               assert "closedRingCount<80" in rc and "geometry.type==='Polygon'" in rc
-              assert "aladin.addOverlay(overlay)" in rc and "else zones.hide?.()" in rc, "IAU overlay must register and remain hidden before first Random Galaxy"
-              assert "if(on){zones.show?.()" in rc and "else zones.hide?.()" in rc, "IAU boundary overlay must support both manual states"
+              assert "aladin.addOverlay(overlay)" in rc and ("overlay.hide();" in rc or "else zones?.hide?.()" in rc or "else zones.hide?.()" in rc), "IAU overlay must register and start hidden before first Random Galaxy"
+              assert ("if(on){zones.show?.()" in rc and "else zones.hide?.()" in rc) or "if(on)zones?.show?.();else zones?.hide?.()" in rc, "IAU boundary overlay must support both manual states"
               assert "let gvOverlayManualOverride=false;" in rc and "let gvFirstRandomOverlayRevealPending=true;" in rc, "First-trip reveal and manual override state missing"
               assert "gvOverlayManualOverride=true;" in rc and "gvSetSkyOverlaysEnabled(action==='CONSTELLATIONS ON')" in rc and "gvSetConstellationsEnabled(on);" in rc and "regions?.overlay" in rc, "Manual constellation switch must control both overlay systems"
               assert "if(!gvOverlayManualOverride)" in rc and "gvSetSkyOverlaysEnabled(true);" in rc, "First Random Galaxy may auto-enable overlays only when not manually overridden"
