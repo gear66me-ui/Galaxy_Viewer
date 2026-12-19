@@ -1465,17 +1465,27 @@ jobs:
               assert "function gvStartConstellationPolling(){" in rc and "gvConstellationsActive" in rc, "Constellation polling must start only when enabled"
               assert "if(!gvConstellationsActive)return;" in rc, "Constellation center and artwork refreshes must be gated while disabled"
               assert "setTimeout(()=>gvSyncConstellationCenterLabel(true),0)" in rc, "Refresh constellation highlight after navigation arrival"
-              overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0026.js").read_text()
-              assert 'const VERSION = "0026"' in overlay, "Constellation overlay 0026 missing"
-              assert "const NAME_ALIASES=Object.freeze({" in overlay, "Constellation alias map must be allocated once, not per center update"
-              assert "if(centerEntry===found&&centerName===(name||null))return !!found;" in overlay, "Avoid redundant center highlight redraws"
-              assert "setHoverConstellation(name)" in overlay and "clearHoverConstellation()" in overlay, "Hover highlight API must be available"
-              assert "gv-constellation-overlay-0026.js" in rc and "4b26a9c3e73ef381d18ed76941c8ee6c93a90333" in rc and "VERSION!=='0026'" in rc, "BLD 0191 must pin and require overlay 0026"
-              assert "gvInstallConstellationHover()" in rc and "aladin.pix2world?.(x,y)" in rc, "Mouse hover must resolve the sky coordinate under the pointer"
-              assert "color:'#FFE066'" in rc and 'font:\'400 12.6px/1 "GV Space Age",sans-serif\'' in rc, "Constellation label must use Random Galaxy highlight gold and SELECT SURVEY typography"
+              if build == "0191":
+                  overlay = (root / "viewer/modules/constellation-overlay/gv-constellation-overlay-0026.js").read_text()
+                  assert 'const VERSION = "0026"' in overlay, "Constellation overlay 0026 missing"
+                  assert "const NAME_ALIASES=Object.freeze({" in overlay, "Constellation alias map must be allocated once, not per center update"
+                  assert "if(centerEntry===found&&centerName===(name||null))return !!found;" in overlay, "Avoid redundant center highlight redraws"
+                  assert "setHoverConstellation(name)" in overlay and "clearHoverConstellation()" in overlay, "Hover highlight API must be available"
+                  assert "gv-constellation-overlay-0026.js" in rc and "4b26a9c3e73ef381d18ed76941c8ee6c93a90333" in rc and "VERSION!=='0026'" in rc, "BLD 0191 must pin and require overlay 0026"
+                  assert "gvInstallConstellationHover()" in rc and "aladin.pix2world?.(x,y)" in rc, "Mouse hover must resolve the sky coordinate under the pointer"
+                  assert "color:'#FFE066'" in rc and 'font:\'400 12.6px/1 "GV Space Age",sans-serif\'' in rc, "Constellation label must use Random Galaxy highlight gold and SELECT SURVEY typography"
+                  assert "GV_IAU_BOUNDARY_COLOR='#244568'" in rc and "GV_IAU_BOUNDARY_WIDTH=0.60" in rc and "GV_IAU_BOUNDARY_OPACITY=0.72" in rc, "IAU zone boundaries must use the selected darker blue styling"
+                  assert 'const COLOR = "#8FD8FF", WIDTH = 0.42, HIGHLIGHT_COLOR = "#FFE45C", HIGHLIGHT_WIDTH = 0.95;' in overlay, "BLD 0191 asterisms must use Arctic blue and thick yellow hover highlight"
+              else:
+                  overlay_match = re.search(r"constellationOverlayUrl:'[^']*gv-constellation-overlay-(\\d+)\\.js", rc)
+                  assert overlay_match, "Active constellation overlay URL/version missing"
+                  overlay_version = overlay_match.group(1)
+                  overlay = (root / f"viewer/modules/constellation-overlay/gv-constellation-overlay-{overlay_version}.js").read_text()
+                  assert f'const VERSION = "{overlay_version}"' in overlay, "Active constellation overlay version mismatch"
+                  assert "const NAME_ALIASES=Object.freeze({" in overlay, "Active constellation alias map missing"
+                  assert "setCenterConstellation(name)" in overlay and "setTravelGlow(name,active)" in overlay, "Active constellation overlay API missing"
+                  assert f"gv-constellation-overlay-{overlay_version}.js" in rc and f"VERSION!=='{overlay_version}'" in rc, "Runtime overlay pin/version guard mismatch"
               assert "precessB1875ToJ2000" not in rc, "Do not double-precess already aligned GeoJSON"
-              assert "GV_IAU_BOUNDARY_COLOR='#244568'" in rc and "GV_IAU_BOUNDARY_WIDTH=0.60" in rc and "GV_IAU_BOUNDARY_OPACITY=0.72" in rc, "IAU zone boundaries must use the selected darker blue styling"
-              assert 'const COLOR = "#8FD8FF", WIDTH = 0.42, HIGHLIGHT_COLOR = "#FFE45C", HIGHLIGHT_WIDTH = 0.95;' in overlay, "BLD 0191 asterisms must use Arctic blue and thick yellow hover highlight"
               assert "closedRingCount<80" in rc and "geometry.type==='Polygon'" in rc
               assert "aladin.addOverlay(overlay)" in rc and "else zones.hide?.()" in rc, "IAU overlay must register and remain hidden before first Random Galaxy"
               assert "if(on){zones.show?.()" in rc and "else zones.hide?.()" in rc, "IAU boundary overlay must support both manual states"
