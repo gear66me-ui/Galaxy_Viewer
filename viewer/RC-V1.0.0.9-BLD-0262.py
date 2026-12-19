@@ -3275,12 +3275,6 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
         if(force||now-lastTravelCoordinateUpdateAt>=100){
             coordinate?.update(ra,dec);
             lastTravelCoordinateUpdateAt=now;
-            // Keep the Earth-distance estimate and bearing synchronized with the live reticle during translation.
-            if(force||now-gvEarthDistanceLastTravelSyncAt>=GV_EARTH_DISTANCE_TRAVEL_SYNC_INTERVAL_MS){
-                gvEarthDistanceLastTravelSyncAt=now;
-                gvSyncEarthDistanceToCenter(true);
-                gvUpdateEarthBearingPointer();
-            }
         }
     };
     gvNavigationTravelActive=true;
