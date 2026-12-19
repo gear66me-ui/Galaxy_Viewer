@@ -1168,7 +1168,10 @@ jobs:
               assert "function gvRenderTravelConstellationLabel(name)" in rc, "Live travel constellation label renderer missing"
               assert "gvRenderTravelConstellationLabel(name);" in rc, "Travel boundary changes must update the visible constellation name immediately"
               assert "async function gvShowEarthDistance(destination,alreadyResolvedRuntimeRecord=false,allowDuringTravel=false)" in rc, "Earth distance display must accept live travel updates"
-              assert "gvSyncEarthDistanceToCenter(true)" in rc, "Translation frames must refresh Earth distance from the live reticle center"
+              flight_start=rc.index("async function gvFly130H(")
+              flight_end=rc.index("// SECTION 034",flight_start)
+              flight=rc[flight_start:flight_end]
+              assert "gvSyncEarthDistanceToCenter(true)" not in flight, "Earth-distance synchronization must remain outside camera translation frames"
               assert "gvUpdateEarthBearingPointer();" in rc, "Live distance refresh must also update the Earth pointer bearing"
               assert "const visible=gvEarthPointerActive&&gvEarthPointerArrivalPresentationReady&&!gvStartupMollweideScreen&&gvEarthPointerFovVisible();" in rc, "Earth pointer visibility must use the proven Build 0112 arrival/travel gate"
               assert "reticle.appendChild(rotor);" in rc and "pointer.src=fresh(GV_EARTH_POINTER_URL);" in rc, "Earth pointer image must be mounted inside the center reticle"
