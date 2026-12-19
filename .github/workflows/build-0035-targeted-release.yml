@@ -2142,7 +2142,7 @@ jobs:
               compile(source, "viewer/RC-V1.0.0.9-BLD-0263.py", "exec")
               assert 'BUILD_NUMBER = "0263"' in source
               assert "const GV200001_BUILD='0263'" in source and "const GV_RUNTIME='0263';" in source
-              match = re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', source, re.S)
+              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
               assert match, "BLD 0263 embedded JavaScript extraction failed"
               runtime = match.group(1)
               assert "let gvTimedZoomFrame=0;" in runtime and "let gvZoomControllerGeneration=0;" in runtime
