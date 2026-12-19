@@ -4272,8 +4272,18 @@ async function gvNavigateSurveyIndex(nextIndex){
     const previousIndex=gvSurveyMode.index;
     const previousPendingIndex=Number.isInteger(gvSurveyMode.pendingIndex)?gvSurveyMode.pendingIndex:Math.max(0,previousIndex);
     const destination=gvSurveyMode.records[index];
-    // Manual survey selection must initialize the same destination banner and
-    // animated trident used by Random Galaxy before any asynchronous travel work.
+    const firstTrip=routeIndex===0;
+    // A manually selected first destination must reveal both constellation
+    // systems just like the first Random Galaxy trip: IAU zones and wire sticks.
+    if(firstTrip){
+        gvFirstRandomOverlayRevealPending=false;
+        hamburger.root.__gvConstellationsEnabled=true;
+        hamburger.root.querySelector('[data-gv-menu-action="CONSTELLATIONS"] .gv-reticle-mini')?.classList.add('gv-on');
+        hamburger.root.querySelector('[data-gv-menu-action="CONSTELLATIONS"] .gv-viewer-menu-label')?.setAttribute('aria-pressed','true');
+        gvSetSkyOverlaysEnabled(true);
+    }
+    // Initialize the destination banner and animated trident before any
+    // asynchronous travel work begins.
     gvSetDestinationRouteIndicator(destination,true);
     gvSetTravelConstellationGlow(destination?.constellation,Number(destination?.ra),Number(destination?.dec),true);
     gvCancelProviderAll();
