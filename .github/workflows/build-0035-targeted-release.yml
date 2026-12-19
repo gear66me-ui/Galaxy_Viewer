@@ -1477,7 +1477,7 @@ jobs:
                   assert "GV_IAU_BOUNDARY_COLOR='#244568'" in rc and "GV_IAU_BOUNDARY_WIDTH=0.60" in rc and "GV_IAU_BOUNDARY_OPACITY=0.72" in rc, "IAU zone boundaries must use the selected darker blue styling"
                   assert 'const COLOR = "#8FD8FF", WIDTH = 0.42, HIGHLIGHT_COLOR = "#FFE45C", HIGHLIGHT_WIDTH = 0.95;' in overlay, "BLD 0191 asterisms must use Arctic blue and thick yellow hover highlight"
               else:
-                  overlay_match = re.search(r"constellationOverlayUrl:'[^']*gv-constellation-overlay-(\\d+)\\.js", rc)
+                  overlay_match = re.search(r"constellationOverlayUrl:'[^']*gv-constellation-overlay-(\d+)\.js", rc)
                   assert overlay_match, "Active constellation overlay URL/version missing"
                   overlay_version = overlay_match.group(1)
                   overlay = (root / f"viewer/modules/constellation-overlay/gv-constellation-overlay-{overlay_version}.js").read_text()
