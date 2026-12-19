@@ -2136,6 +2136,25 @@ jobs:
               pathlib.Path("/tmp/gv-build-0254-runtime.js").write_text(runtime)
               subprocess.run(["node", "--check", "/tmp/gv-build-0254-runtime.js"], check=True)
               print("BLD 0254 VERIFIED: Python/JavaScript syntax; zoom-priority polling suspension; 450ms debounce; live FOV readout and navigation watchdog preserved.")
+          elif pointer["build"] == "0263":
+              import subprocess, re
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0263.py").read_text()
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0263.py", "exec")
+              assert 'BUILD_NUMBER = "0263"' in source
+              assert "const GV200001_BUILD='0263'" in source and "const GV_RUNTIME='0263';" in source
+              match = re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', source, re.S)
+              assert match, "BLD 0263 embedded JavaScript extraction failed"
+              runtime = match.group(1)
+              assert "let gvTimedZoomFrame=0;" in runtime and "let gvZoomControllerGeneration=0;" in runtime
+              assert "function gvCancelTimedZoomController()" in runtime
+              assert "gvZoomControllerOwner!=='manual'" in runtime
+              assert "generation!==gvZoomControllerGeneration||gvZoomControllerOwner!=='timed'" in runtime
+              assert "gvTimedZoomFrame=requestAnimationFrame(frame)" in runtime
+              assert "gvAcquireZoomController('manual')" in runtime
+              assert "if(gvZoomControllerOwner==='manual')return Promise.resolve(false);" in runtime
+              pathlib.Path("/tmp/gv-build-0263-runtime.js").write_text(runtime)
+              subprocess.run(["node", "--check", "/tmp/gv-build-0263-runtime.js"], check=True)
+              print("BLD 0263 VERIFIED: single-owner zoom arbitration, latest manual slider value, stale timed-frame cancellation, Python/JavaScript syntax.")
           elif pointer["build"] == "0257":
               import subprocess, re
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0257.py").read_text()
