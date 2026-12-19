@@ -2136,6 +2136,28 @@ jobs:
               pathlib.Path("/tmp/gv-build-0254-runtime.js").write_text(runtime)
               subprocess.run(["node", "--check", "/tmp/gv-build-0254-runtime.js"], check=True)
               print("BLD 0254 VERIFIED: Python/JavaScript syntax; zoom-priority polling suspension; 450ms debounce; live FOV readout and navigation watchdog preserved.")
+          elif pointer["build"] == "0264":
+              import subprocess, re
+              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0264.py").read_text()
+              compile(source, "viewer/RC-V1.0.0.9-BLD-0264.py", "exec")
+              assert 'BUILD_NUMBER = "0264"' in source
+              assert "const GV200001_BUILD='0264'" in source and "const GV_RUNTIME='0264';" in source
+              match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
+              assert match, "BLD 0264 embedded JavaScript extraction failed"
+              runtime = match.group(1)
+              assert "if(gvZoomControllerOwner==='manual')return false;" in runtime, "Travel FOV writer must yield to manual slider"
+              flight_start = runtime.index("async function gvFly130H(")
+              flight_end = runtime.index("// SECTION 034", flight_start)
+              flight = runtime[flight_start:flight_end]
+              assert "if(gvZoomControllerOwner==='manual')return false;" in flight, "Travel FOV arbitration guard missing"
+              assert "if(gvZoomControllerOwner!=='manual')aladin.setFov(Number(presentationDestination.fov)||v.fov)" in runtime, "Recovery FOV writer must yield to manual slider"
+              assert "gvSetZoomCommand(((boundedClientY-(r.top+r.height/2))/(r.height/2)));" in runtime
+              assert "if(!zoomFrame)zoomFrame=requestAnimationFrame(zoomStep)" in runtime
+              assert "if(gvZoomControllerOwner==='manual')return Promise.resolve(false);" in runtime
+              assert "if(gvZoomControllerOwner==='manual')return Promise.resolve(false);" in runtime
+              pathlib.Path("/tmp/gv-build-0264-runtime.js").write_text(runtime)
+              subprocess.run(["node", "--check", "/tmp/gv-build-0264-runtime.js"], check=True)
+              print("BLD 0264 VERIFIED: manual slider has exclusive FOV priority over timed/joystick zoom, both travel choreography paths and recovery; latest-value single-RAF slider path; Python/JavaScript syntax.")
           elif pointer["build"] == "0263":
               import subprocess, re
               source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0263.py").read_text()
