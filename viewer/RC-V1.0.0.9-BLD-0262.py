@@ -3296,7 +3296,7 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
         }
         if(firstHomeTrip){
         // BUILD 0258 — add 2s to first-trip Stage 1; preserve both 2s overlaps.
-        const phase1Seconds=8.0,phase2Seconds=7.0,phase3Seconds=8.0;
+        const phase1Seconds=8.0,phase2Seconds=7.0,phase3Seconds=9.0;
         const phase2StartSeconds=phase1Seconds-2.0;
         const phase3StartSeconds=phase2StartSeconds+phase2Seconds-2.0;
         const totalSeconds=phase3StartSeconds+phase3Seconds;
