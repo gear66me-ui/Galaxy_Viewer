@@ -3118,6 +3118,7 @@ function gvActivateStagedHd(destination){
         if(previous?.layerName&&previous?.overlay&&previous.layerName!==staged.layerName){try{aladin.removeImageLayer?.(previous.layerName)}catch(_){}}
         if(previous?.objectUrl&&previous.objectUrl!==staged.objectUrl)gvReleaseHdObjectUrl(previous.objectUrl);
         console.info('GV HD STAGED LAYER ACTIVATED AT ARRIVAL',{layer:staged.layerName,previousLayer:previous?.layerName||null});
+        console.info('GV MID-TRIP AVM IMAGE ACTIVATED',{layer:staged.layerName,destination:staged.destination?.name||staged.destination?.objectName||''});
         gvMandatoryImageMemorySweep('staged-hd-arrival');
         return true;
     }catch(error){console.error('GV HD STAGED LAYER ACTIVATION FAILED',error);return false}
