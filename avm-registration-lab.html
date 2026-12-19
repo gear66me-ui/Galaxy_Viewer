@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galaxy Viewer — AVM Registration Lab</title>
+<link rel="stylesheet" href="https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.css">
+<script src="https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.js"></script>
+<style>
+:root{color-scheme:dark;--cyan:#7bdcff;--panel:#10243c;--line:#2c6b9b}*{box-sizing:border-box}body{margin:0;background:#030914;color:#e7f6ff;font:15px system-ui, sans-serif}header{padding:14px 18px;background:#08182a;border-bottom:1px solid #23557c}h1{font-size:20px;margin:0;color:#aeeaff}header p{margin:5px 0 0;color:#9cb9cf;font-size:13px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;padding:12px;max-width:1500px;margin:auto}#aladin-lite-div{height:calc(100vh - 115px);min-height:520px;border:1px solid #24638e;border-radius:12px;overflow:hidden;background:#000}.panel{background:linear-gradient(160deg,#132e4c,#071629);border:1px solid #28638c;border-radius:12px;padding:14px;overflow:auto;max-height:calc(100vh - 115px)}h2{font-size:15px;color:#9fe7ff;margin:0 0 10px}.field{margin:9px 0}label{display:block;color:#b9d8ec;font-size:12px;margin-bottom:4px}input{width:100%;padding:8px;border:1px solid #35688b;border-radius:7px;background:#061321;color:#fff}input[type=range]{padding:0;accent-color:#56dfff}button{background:#12446a;border:1px solid #63cfff;color:#effbff;border-radius:8px;padding:9px 12px;font-weight:650;cursor:pointer;margin:4px 3px 4px 0}button:hover{background:#1b5b87}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.status{font-size:12px;line-height:1.5;color:#a9c5d8;white-space:pre-wrap;margin-top:10px}.readout{font-size:12px;color:#aeeaff}.note{font-size:12px;color:#9cb9cf;line-height:1.5}.divider{border:0;border-top:1px solid #28516e;margin:14px 0}@media(max-width:850px){.layout{grid-template-columns:1fr}#aladin-lite-div{height:60vh;min-height:430px}.panel{max-height:none}}
+</style></head>
+<body>
+<header><h1>AVM / Aladin Registration Lab</h1><p>Compare a sky survey with an AVM-registered image. The image WCS is anchored at CRPIX → CRVAL, not assumed to be centered on the pixel midpoint.</p></header>
+<div class="layout"><div id="aladin-lite-div"></div><aside class="panel">
+<h2>Image source</h2>
+<div class="field"><label>AVM image URL</label><input id="imageUrl" value="https://storage.noirlab.edu/media/archives/images/screen/noao-m33_oar.jpg"></div>
+<div class="field"><label>Or load a local JPEG/PNG</label><input id="localFile" type="file" accept="image/jpeg,image/png"></div>
+<div class="field"><label>Base survey</label><input id="survey" value="P/DSS2/color"></div>
+<div class="grid"><div class="field"><label>Target RA (degrees)</label><input id="ra" type="number" step="any" value="23.95379718"></div><div class="field"><label>Target Dec (degrees)</label><input id="dec" type="number" step="any" value="30.71544635"></div></div>
+<div class="grid"><div class="field"><label>Image width (px)</label><input id="width" type="number" value="8107"></div><div class="field"><label>Image height (px)</label><input id="height" type="number" value="8270"></div></div>
+<h2>AVM / WCS registration</h2>
+<div class="grid"><div class="field"><label>CRPIX1 (FITS 1-based)</label><input id="crpix1" type="number" step="any" value="518.0670643"></div><div class="field"><label>CRPIX2 (FITS 1-based)</label><input id="crpix2" type="number" step="any" value="3724.444275"></div></div>
+<div class="grid"><div class="field"><label>CRVAL1 (RA degrees)</label><input id="crval1" type="number" step="any" value="23.95379718"></div><div class="field"><label>CRVAL2 (Dec degrees)</label><input id="crval2" type="number" step="any" value="30.71544635"></div></div>
+<div class="grid"><div class="field"><label>CDELT1 (deg/px)</label><input id="cdelt1" type="number" step="any" value="-0.000118"></div><div class="field"><label>CDELT2 (deg/px)</label><input id="cdelt2" type="number" step="any" value="0.000118"></div></div>
+<div class="field"><label>CROTA2 (degrees)</label><input id="rotation" type="number" step="any" value="179.3653773"></div>
+<div class="field"><label>AVM image opacity: <span id="opacityValue">55%</span></label><input id="opacity" type="range" min="0" max="100" value="55"></div>
+<button id="load">Load / register AVM image</button><button id="center">Center on AVM CRVAL</button><button id="reset">Reset M33 values</button>
+<hr class="divider"><h2>Registration diagnostics</h2><div id="diagnostics" class="readout">Waiting for image…</div><div id="status" class="status">Initializing Aladin Lite…</div>
+<hr class="divider"><p class="note">Important: this page tests the AVM WCS supplied in the fields. It does not silently substitute the image midpoint for CRPIX. If the JPEG contains embedded XMP AVM metadata, compare those values with the fields above. A local file is previewed in this browser only.</p>
+</aside></div>
+<script>
+let aladin=null, avmLayer=null, localObjectUrl=null;
+const $=id=>document.getElementById(id);
+const num=id=>Number($(id).value);
+const setStatus=t=>$('status').textContent=t;
+const defaults={imageUrl:'https://storage.noirlab.edu/media/archives/images/screen/noao-m33_oar.jpg',survey:'P/DSS2/color',ra:23.95379718,dec:30.71544635,width:8107,height:8270,crpix1:518.0670643,crpix2:3724.444275,crval1:23.95379718,crval2:30.71544635,cdelt1:-0.000118,cdelt2:0.000118,rotation:179.3653773};
+function diagnostics(){const dx=num('crpix1')-(num('width')+1)/2,dy=num('crpix2')-(num('height')+1)/2;const sx=dx*num('cdelt1'),sy=dy*num('cdelt2');$('diagnostics').textContent='CRPIX minus geometric midpoint: '+dx.toFixed(2)+' px, '+dy.toFixed(2)+' px\nApprox. tangent-plane displacement (unrotated): '+sx.toFixed(5)+'°, '+sy.toFixed(5)+'°\nReference sky coordinate: '+num('crval1').toFixed(8)+'°, '+num('crval2').toFixed(8)+'°\nWCS handedness: '+(num('cdelt1')<0?'negative RA pixel axis':'positive RA pixel axis');}
+function wcs(){return {NAXIS:2,NAXIS1:num('width'),NAXIS2:num('height'),CTYPE1:'RA---TAN',CTYPE2:'DEC--TAN',CRPIX1:num('crpix1'),CRPIX2:num('crpix2'),CRVAL1:num('crval1'),CRVAL2:num('crval2'),CDELT1:num('cdelt1'),CDELT2:num('cdelt2'),CROTA2:num('rotation'),EQUINOX:2000.0};}
+async function loadImage(){if(!aladin){setStatus('Aladin is not initialized.');return;}const url=localObjectUrl||$('imageUrl').value.trim();if(!url){setStatus('Enter an image URL or select a local image.');return;}try{if(avmLayer){aladin.removeImageLayer('avm-registration');avmLayer=null;}const img=A.image(url,{name:'AVM registration test',imgFormat:'jpeg',wcs:wcs(),opacity:num('opacity')/100});aladin.setOverlayImageLayer(img,'avm-registration');avmLayer=aladin.getOverlayImageLayer('avm-registration');if(avmLayer?.setOpacity)avmLayer.setOpacity(num('opacity')/100);aladin.gotoRaDec(num('ra'),num('dec'));aladin.setFoV(1.15);diagnostics();setStatus('AVM image submitted with explicit WCS. Compare the survey and overlay at the same sky coordinates. If the image fails to load, check that the image host permits browser cross-origin access.');}catch(e){setStatus('Could not load AVM image: '+(e?.message||e));}}
+function applyOpacity(){const v=num('opacity')/100;$('opacityValue').textContent=Math.round(v*100)+'%';if(avmLayer?.setOpacity)avmLayer.setOpacity(v);else if(avmLayer?.setOptions)avmLayer.setOptions({opacity:v});}
+$('load').onclick=loadImage;$('center').onclick=()=>{if(aladin){aladin.gotoRaDec(num('crval1'),num('crval2'));setStatus('Centered on AVM CRVAL1/CRVAL2.');}};
+$('opacity').oninput=applyOpacity;
+$('localFile').onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(localObjectUrl)URL.revokeObjectURL(localObjectUrl);localObjectUrl=URL.createObjectURL(f);$('imageUrl').value=f.name;setStatus('Local file selected: '+f.name+'. Click Load / register AVM image. Enter or verify its AVM WCS values before loading.');};
+$('reset').onclick=()=>{for(const [k,v] of Object.entries(defaults))$(k).value=v;$('localFile').value='';if(localObjectUrl){URL.revokeObjectURL(localObjectUrl);localObjectUrl=null;}$('opacity').value=55;applyOpacity();diagnostics();loadImage();};
+for(const id of ['width','height','crpix1','crpix2','crval1','crval2','cdelt1','cdelt2','rotation'])$(id).addEventListener('input',diagnostics);
+A.init.then(()=>{aladin=A.aladin('#aladin-lite-div',{survey:'P/DSS2/color',target:'23.95379718 30.71544635',fov:1.15,cooFrame:'ICRS',showReticle:true,showCooGrid:false,showLayersControl:true,showFullscreenControl:true,projection:'TAN'});setStatus('Aladin Lite ready. Loading the NOIRLab M33 AVM image…');diagnostics();loadImage();}).catch(e=>setStatus('Aladin initialization failed: '+(e?.message||e)));
+</script></body></html>
