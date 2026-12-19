@@ -2823,6 +2823,7 @@ function gvSettleAutoZoom(result=false){
     try{done(result)}catch(_){}
 }
 function gvEnergizeZoomJoystick(command,targetFov,{attackMs=500,landingMs=2500,approachMs=500,linearLanding=true,onApproach=null}={}){
+    if(gvZoomControllerOwner==='manual')return Promise.resolve(false);
     const target=Number(targetFov),direction=Math.sign(Number(command));
     if(!Number.isFinite(target)||target<=0||!direction)return Promise.resolve(false);
     const raw=aladin.getFov?.(),start=Number(Array.isArray(raw)?raw[0]:raw);
@@ -2832,6 +2833,7 @@ function gvEnergizeZoomJoystick(command,targetFov,{attackMs=500,landingMs=2500,a
     return new Promise(resolve=>{gvAutoZoom={target,start,direction,started:performance.now(),attackMs,landingMs,approachMs,linearLanding,onApproach,approachStarted:false,resolve};gvSetZoomCommand(direction*.035);if(!zoomFrame)zoomFrame=requestAnimationFrame(zoomStep)});
 }
 function gvTimedZoomToTarget(targetFov,{durationMs=null,attackMs=500,releaseMs=500}={}){
+    if(gvZoomControllerOwner==='manual')return Promise.resolve(false);
     const target=Number(targetFov),raw=aladin.getFov?.(),start=Number(Array.isArray(raw)?raw[0]:raw);
     if(!Number.isFinite(target)||target<=0||!Number.isFinite(start)||start<=0)return Promise.resolve(false);
     gvSettleAutoZoom(false);
