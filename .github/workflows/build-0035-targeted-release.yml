@@ -2150,12 +2150,16 @@ jobs:
               pathlib.Path("/tmp/gv-build-0254-runtime.js").write_text(runtime)
               subprocess.run(["node", "--check", "/tmp/gv-build-0254-runtime.js"], check=True)
               print("BLD 0254 VERIFIED: Python/JavaScript syntax; zoom-priority polling suspension; 450ms debounce; live FOV readout and navigation watchdog preserved.")
-          elif pointer["build"] == "0264":
+          elif pointer["build"] in ("0264", "0269"):
               import subprocess, re
-              source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0264.py").read_text()
-              compile(source, "viewer/RC-V1.0.0.9-BLD-0264.py", "exec")
-              assert 'BUILD_NUMBER = "0264"' in source
-              assert "const GV200001_BUILD='0264'" in source and "const GV_RUNTIME='0264';" in source
+              build_id = pointer["build"]
+              source_path = f"viewer/RC-V1.0.0.9-BLD-{build_id}.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              assert f'BUILD_NUMBER = "{build_id}"' in source
+              assert f"const GV200001_BUILD='{build_id}'" in source and f"const GV_RUNTIME='{build_id}';" in source
+              if build_id == "0269":
+                  assert "const phase1Seconds=8.0,phase2Seconds=7.0,phase3Seconds=9.0;" in source, "BLD 0269 must restore the pre-change 8/7/9 first-trip timing"
               match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
               assert match, "BLD 0264 embedded JavaScript extraction failed"
               runtime = match.group(1)
