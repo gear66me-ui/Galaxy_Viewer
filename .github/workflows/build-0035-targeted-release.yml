@@ -1494,7 +1494,7 @@ jobs:
               assert "aladin.addOverlay(overlay)" in rc and ("overlay.hide();" in rc or "else zones?.hide?.()" in rc or "else zones.hide?.()" in rc), "IAU overlay must register and start hidden before first Random Galaxy"
               assert ("if(on){zones.show?.()" in rc and "else zones.hide?.()" in rc) or "if(on)zones?.show?.();else zones?.hide?.()" in rc, "IAU boundary overlay must support both manual states"
               assert "let gvOverlayManualOverride=false;" in rc and "let gvFirstRandomOverlayRevealPending=true;" in rc, "First-trip reveal and manual override state missing"
-              assert "gvOverlayManualOverride=true;" in rc and "gvSetSkyOverlaysEnabled(action==='CONSTELLATIONS ON')" in rc and "gvSetConstellationsEnabled(on);" in rc and "regions?.overlay" in rc, "Manual constellation switch must control both overlay systems"
+              assert "gvOverlayManualOverride=true;" in rc and "gvSetSkyOverlaysEnabled(action==='CONSTELLATIONS ON')" in rc and "gvSetConstellationsEnabled(on);" in rc and "GalaxyViewerConstellationRegions?.overlay" in rc, "Manual constellation switch must control both overlay systems"
               assert "if(!gvOverlayManualOverride)" in rc and "gvSetSkyOverlaysEnabled(true);" in rc, "First Random Galaxy may auto-enable overlays only when not manually overridden"
               assert "if(!hamburger.root.__gvConstellationsEnabled)" in rc, "Travel constellation glow must respect manual OFF state"
               pins = set(re.findall(r"https://cdn\.jsdelivr\.net/gh/gear66me-ui/Galaxy_Viewer@([0-9a-f]{40})", rc))
