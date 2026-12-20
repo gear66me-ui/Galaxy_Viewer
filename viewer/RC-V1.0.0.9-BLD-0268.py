@@ -3358,8 +3358,8 @@ async function gvFly130H(prepared,{firstHomeTrip=false,onZoomInStart=null,onZoom
             }catch(error){console.error('GV 130H FIRST-TRIP REGISTERED DESTINATION PREPARE FAILED',error)}
         }
         if(firstHomeTrip){
-        // BUILD 0258 — add 2s to first-trip Stage 1; preserve both 2s overlaps.
-        const phase1Seconds=8.0,phase2Seconds=7.0,phase3Seconds=9.0;
+        // BLD 0268 — add 1s to first-trip Stage 1 only; preserve both 2s overlaps.
+        const phase1Seconds=9.0,phase2Seconds=7.0,phase3Seconds=9.0;
         const phase2StartSeconds=phase1Seconds-2.0;
         const phase3StartSeconds=phase2StartSeconds+phase2Seconds-2.0;
         const totalSeconds=phase3StartSeconds+phase3Seconds;
