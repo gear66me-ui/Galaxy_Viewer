@@ -2717,6 +2717,37 @@ zoomControl.thumb.style.top='79px';
     place();
     console.info('GV0062 ZOOM TOUCH CORRIDOR INSTALLED',{extraFraction:2/3});
 })();
+
+// BLD 0269 touch isolation: the right-side HUD corridor is inert except for the zoom hit target.
+// This prevents taps/pinches in the circled HUD area from reaching Aladin or other controls.
+(function gvInstallRightHudTouchDeadZone(){
+    const host=document.getElementById('aladin-cosmic-command-test');
+    if(!host||!zoomControl?.hit)return;
+    const inDeadZone=(x,y)=>{
+        const r=host.getBoundingClientRect();
+        if(!r.width||!r.height)return false;
+        return x>=r.left+r.width*.585 && x<=r.right &&
+               y>=r.top+r.height*.145 && y<=r.top+r.height*.745;
+    };
+    const isZoomTarget=target=>target===zoomControl.hit||zoomControl.hit.contains(target);
+    const block=(e)=>{
+        if(isZoomTarget(e.target))return false;
+        const points=e.changedTouches?.length?[...e.changedTouches]:e.touches?.length?[...e.touches]:[e];
+        const inside=points.some(p=>inDeadZone(Number(p.clientX),Number(p.clientY)));
+        if(!inside)return false;
+        e.preventDefault?.();
+        e.stopPropagation?.();
+        e.stopImmediatePropagation?.();
+        return true;
+    };
+    for(const type of ['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','touchcancel']){
+        host.addEventListener(type,e=>{
+            const blocked=block(e);
+            if(blocked&&(type==='pointerup'||type==='pointercancel')&&gvZoomControllerOwner==='manual')releaseZoom();
+        },{capture:true,passive:false});
+    }
+    console.info('GV RIGHT HUD TOUCH DEAD ZONE INSTALLED',{leftFraction:.585,topFraction:.145,bottomFraction:.745,exception:'zoom slider hit target'});
+})();
 const gvFovReadout=document.createElement('div');
 gvFovReadout.innerHTML='<span id="gv-fov-title"><span id="gv-fov-f">F</span><span id="gv-fov-rest">OV °</span></span><span id="gv-fov-int">360</span><span id="gv-fov-dot">.</span><span id="gv-fov-frac">000</span>';
 Object.assign(gvFovReadout.style,{position:'absolute',right:'2px',top:'calc(50% - 108px)',zIndex:'7313',width:'74.4px',height:'19.44px',padding:'0',border:'1px solid rgba(124,203,255,.92)',borderRadius:'4.8px',background:'linear-gradient(145deg,rgba(4,20,48,.96),rgba(12,52,116,.96))',boxShadow:'0 0 5px rgba(158,230,255,.95),0 0 12px rgba(46,172,255,.72)',font:'400 10.32px/19.44px "GV Space Age","Space Age",Arial,sans-serif',letterSpacing:'.36px',color:'#8fe7ff',textShadow:'0 0 3px #d8f8ff,0 0 8px rgba(66,195,255,.95)',whiteSpace:'nowrap',pointerEvents:'none'});Object.assign(gvFovReadout.querySelector('#gv-fov-title').style,{position:'absolute',left:'50%',top:'-16.8px',transform:'translateX(-50%)',lineHeight:'10.8px',fontSize:'8.64px',color:'#8fe7ff'});Object.assign(gvFovReadout.querySelector('#gv-fov-f').style,{position:'relative',left:'4.8px'});Object.assign(gvFovReadout.querySelector('#gv-fov-rest').style,{position:'relative',left:'4.8px'});Object.assign(gvFovReadout.querySelector('#gv-fov-int').style,{position:'absolute',right:'38.4px',width:'30.24px',textAlign:'right',fontVariantNumeric:'tabular-nums'});Object.assign(gvFovReadout.querySelector('#gv-fov-dot').style,{position:'absolute',left:'34.8px',width:'4.8px',textAlign:'center'});Object.assign(gvFovReadout.querySelector('#gv-fov-frac').style,{position:'absolute',left:'39.6px',width:'25.92px',textAlign:'left',fontVariantNumeric:'tabular-nums'});
