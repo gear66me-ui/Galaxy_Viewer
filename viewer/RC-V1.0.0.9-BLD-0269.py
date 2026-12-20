@@ -320,7 +320,7 @@ const HOME=Object.freeze({
     ra:266.41683,
     dec:-29.00781,
     fov:360,
-    rotation:0
+    rotation:60.2
 });
 
 const gvSpaceAgeReady=window.GVFontsReady.ensure('navigator');
