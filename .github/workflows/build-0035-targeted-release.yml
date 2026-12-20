@@ -1149,7 +1149,7 @@ jobs:
               first_reveal=rc[rc.index("if(gvFirstRandomOverlayRevealPending)"):rc.index("if(gvSurveyMode)",rc.index("if(gvFirstRandomOverlayRevealPending)"))]
               assert "if(!gvOverlayManualOverride)" in first_reveal and "gvSetSkyOverlaysEnabled(true);" in first_reveal, "Manual OFF selection must override automatic first-trip reveal"
               overlay_toggle_start=rc.index("function gvSetSkyOverlaysEnabled(enabled)")
-              overlay_toggle_end=rc.index("\\n}",overlay_toggle_start)+2
+              overlay_toggle_end=rc.index("\n}",overlay_toggle_start)+2
               overlay_toggle=rc[overlay_toggle_start:overlay_toggle_end]
               assert "gvSetConstellationsEnabled(on);" in overlay_toggle and "zones?.show?.()" in overlay_toggle and "zones?.hide?.()" in overlay_toggle, "Shared constellation toggle must control both constellation diagrams and IAU zones"
               assert "gvSetSkyOverlaysEnabled(action==='CONSTELLATIONS ON')" in rc, "Manual constellation menu action must use the shared toggle"
