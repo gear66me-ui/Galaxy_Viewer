@@ -3988,7 +3988,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pageshow',()=>{if(document.visibilityState==='visible')setTimeout(()=>{try{gvRefreshTravelConstellationArtwork()}catch(_){};try{window.GV_RETRY_MID_TRIP_AVM?.()}catch(_){}},300)});
 
-// BLD 0275 — post-arrival FOV diagnostic. This writes directly to Aladin;
+// BLD 0274 — post-arrival FOV diagnostic. This writes directly to Aladin;
 // it never actuates the on-screen zoom slider or its command/RAF controller.
 async function gvRunArrivalFovDiagnostic(destination,isCurrent=()=>true){
     if(!isCurrent()||activeDestination!==destination)return false;
@@ -3999,10 +3999,10 @@ async function gvRunArrivalFovDiagnostic(destination,isCurrent=()=>true){
     const originalFov=readFov();
     if(!Number.isFinite(originalFov)||originalFov<=0)return false;
     const targetFov=90;
-    const legDurationMs=1800;
+    const legDurationMs=25000;
     const started=performance.now();
-    const smooth=p=>p*p*(3-2*p);
-    console.info('GV ARRIVAL FOV DIAGNOSTIC START',{originalFov,targetFov,method:'direct aladin.setFov; zoom slider untouched',destination:destination?.name||destination?.objectName||''});
+    const smooth=p=>gvFlightNavigationSmootherstep(p);
+    console.info('GV ARRIVAL FOV DIAGNOSTIC BLD 0275 START',{originalFov,targetFov,method:'direct aladin.setFov; zoom slider untouched',destination:destination?.name||destination?.objectName||''});
     const animateLeg=(from,to)=>new Promise(resolve=>{
         const legStarted=performance.now();
         const frame=now=>{
