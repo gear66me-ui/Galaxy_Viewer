@@ -2892,77 +2892,27 @@ function releaseZoom(){
     if(zoomFrame){cancelAnimationFrame(zoomFrame);zoomFrame=0}
     zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+zoomControl.rail.offsetHeight/2}px`;
 }
-// BLD 0277 — exclusive full-screen touch gate while the zoom slider is held.
-// Only the initiating pointer is allowed to reach the slider. A transparent
-// viewport shield blocks every other touch target, including Aladin gestures.
-let gvZoomJoystickPointerId=null;
+// BLD 0282: full-panel manual zoom input; no thumb-only touch restriction or viewport shield.
 const gvZoomThumbButton=zoomControl.thumb;
-// The thumb alone accepts initial touch; rail, panel and hit corridor are inert.
-zoomControl.panel.style.pointerEvents='none';
+let gvZoomJoystickPointerId=null;
+zoomControl.panel.style.pointerEvents='auto';
 zoomControl.hit.style.pointerEvents='none';
 zoomControl.hit.style.display='none';
-Object.assign(gvZoomThumbButton.style,{boxSizing:'border-box',pointerEvents:'auto',touchAction:'none',zIndex:'4',width:'18px',height:'18px',cursor:'grab',webkitTapHighlightColor:'transparent'});
-let gvZoomInputShield=null;
-const gvZoomJoystickOwnsTouch=()=>gvZoomJoystickPointerId!==null;
-const gvCreateZoomInputShield=()=>{
-    if(gvZoomInputShield?.isConnected)return;
-    const shield=document.createElement('div');
-    shield.id='gv-zoom-exclusive-touch-shield';
-    Object.assign(shield.style,{
-        position:'fixed',inset:'0',zIndex:'7311',background:'transparent',
-        pointerEvents:'auto',touchAction:'none',userSelect:'none',
-        webkitUserSelect:'none',webkitTapHighlightColor:'transparent'
-    });
-    for(const type of ['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','touchcancel','gesturestart','gesturechange','gestureend']){
-        shield.addEventListener(type,event=>{
-            if(event.cancelable)event.preventDefault();
-            event.stopImmediatePropagation();
-        },{capture:true,passive:false});
-    }
-    document.documentElement.style.touchAction='none';
-    document.body.style.touchAction='none';
-    document.documentElement.style.webkitTapHighlightColor='transparent';
-    document.body.style.webkitTapHighlightColor='transparent';
-    document.body.appendChild(shield);
-    gvZoomInputShield=shield;
-};
-const gvRemoveZoomInputShield=()=>{
-    gvZoomInputShield?.remove();
-    gvZoomInputShield=null;
-    document.documentElement.style.touchAction='';
-    document.body.style.touchAction='';
-    document.documentElement.style.webkitTapHighlightColor='';
-    document.body.style.webkitTapHighlightColor='';
-};
-const gvBlockCompetingZoomInput=event=>{
-    if(!gvZoomJoystickOwnsTouch())return;
-    if(event.type.startsWith('pointer')&&event.pointerId===gvZoomJoystickPointerId)return;
-    if(event.cancelable)event.preventDefault();
-    event.stopImmediatePropagation();
-};
-for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])document.addEventListener(type,gvBlockCompetingZoomInput,{capture:true,passive:false});
-for(const type of ['touchstart','touchmove','touchend','touchcancel','gesturestart','gesturechange','gestureend'])document.addEventListener(type,gvBlockCompetingZoomInput,{capture:true,passive:false});
-zoomControl.hit.style.touchAction='none';
-zoomControl.hit.style.webkitTapHighlightColor='transparent';
 zoomControl.panel.style.touchAction='none';
 zoomControl.panel.style.zIndex='7312';
-gvZoomThumbButton.addEventListener('pointerdown',e=>{
-    if(gvZoomJoystickOwnsTouch()&&e.pointerId!==gvZoomJoystickPointerId){
-        if(e.cancelable)e.preventDefault();
-        e.stopImmediatePropagation();
-        return;
-    }
+Object.assign(gvZoomThumbButton.style,{boxSizing:'border-box',pointerEvents:'none',touchAction:'none',zIndex:'4',width:'18px',height:'18px',cursor:'grab',webkitTapHighlightColor:'transparent'});
+zoomControl.panel.addEventListener('pointerdown',e=>{
     if(e.button!==undefined&&e.button!==0)return;
     e.preventDefault();e.stopPropagation();
     gvZoomJoystickPointerId=e.pointerId;
-    gvCreateZoomInputShield();
-    try{gvZoomThumbButton.setPointerCapture(e.pointerId)}catch(_){}
+    try{zoomControl.panel.setPointerCapture(e.pointerId)}catch(_){}
     setZoomCommandFromY(e.clientY);
 },{passive:false});
-gvZoomThumbButton.addEventListener('pointermove',e=>{
+zoomControl.panel.addEventListener('pointermove',e=>{
     if(e.pointerId!==gvZoomJoystickPointerId)return;
     if(e.buttons===0&&e.pointerType!=='touch')return;
-    e.preventDefault();e.stopPropagation();setZoomCommandFromY(e.clientY);
+    e.preventDefault();e.stopPropagation();
+    setZoomCommandFromY(e.clientY);
 },{passive:false});
 const gvReleaseZoomJoystick=e=>{
     if(gvZoomJoystickPointerId===null)return;
@@ -2971,10 +2921,9 @@ const gvReleaseZoomJoystick=e=>{
     gvZoomJoystickPointerId=null;
     e?.stopPropagation?.();
     releaseZoom();
-    gvRemoveZoomInputShield();
-    try{if(gvZoomThumbButton.hasPointerCapture?.(pointerId))gvZoomThumbButton.releasePointerCapture(pointerId)}catch(_){}
+    try{if(zoomControl.panel.hasPointerCapture?.(pointerId))zoomControl.panel.releasePointerCapture(pointerId)}catch(_){}
 };
-for(const type of ['pointerup','pointercancel','lostpointercapture'])gvZoomThumbButton.addEventListener(type,gvReleaseZoomJoystick,{passive:true});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])zoomControl.panel.addEventListener(type,gvReleaseZoomJoystick,{passive:true});
 
 // BLD 0268: wheel and pinch are camera commands, not merely HiPS throttle signals.
 // Every direct gesture invalidates older slider/joystick/timed RAF writers before applying FOV.
