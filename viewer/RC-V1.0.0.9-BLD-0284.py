@@ -2889,6 +2889,7 @@ zoomControl.panel.style.zIndex='7312';
 Object.assign(gvZoomTrackInput.style,{display:'block',pointerEvents:'auto',touchAction:'none',zIndex:'3',cursor:'ns-resize',background:'transparent'});
 Object.assign(gvZoomThumbButton.style,{boxSizing:'border-box',pointerEvents:'none',touchAction:'none',zIndex:'4',width:'18px',height:'18px',cursor:'ns-resize',webkitTapHighlightColor:'transparent'});
 gvZoomTrackInput.addEventListener('pointerdown',e=>{
+    if(gvZoomJoystickPointerId!==null)return;
     if(e.button!==undefined&&e.button!==0)return;
     e.preventDefault();e.stopPropagation();
     gvZoomJoystickPointerId=e.pointerId;
@@ -2942,11 +2943,13 @@ function gvPinchDistance(touches){
     return Math.hypot(dx,dy);
 }
 compassRoot.addEventListener('wheel',e=>{
+    if(gvZoomJoystickPointerId!==null)return;
     if(!compassRoot.contains(e.target))return;
     e.preventDefault();e.stopPropagation();
     gvApplyGestureZoom(Math.exp(Math.max(-1.2,Math.min(1.2,e.deltaY*.0015))),'wheel');
 },{capture:true,passive:false});
 compassRoot.addEventListener('touchstart',e=>{
+    if(gvZoomJoystickPointerId!==null)return;
     if(e.touches&&e.touches.length>=2){
         e.preventDefault();e.stopPropagation();
         gvNativePinchZoomActive=true;
@@ -2955,6 +2958,7 @@ compassRoot.addEventListener('touchstart',e=>{
     }
 },{capture:true,passive:false});
 compassRoot.addEventListener('touchmove',e=>{
+    if(gvZoomJoystickPointerId!==null)return;
     if(gvNativePinchZoomActive&&e.touches&&e.touches.length>=2){
         e.preventDefault();e.stopPropagation();
         const distance=gvPinchDistance(e.touches);
