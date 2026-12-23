@@ -2359,6 +2359,20 @@ let directHdLayerSequence=0;
 let directHdLayerName=DIRECT_HD_LAYER;
 const CANVAS_IMAGE_PROXY='https://gv-cloudflare-auto-astrometry-curator-0015.gear66me.workers.dev/api/image?url=';
 const MAX_BLEND_DIMENSION=768;
+const VIGNETTE=Object.freeze({diameter:1.04,core:0.72,mid1:0.42,mid2:0.72,mid3:0.90,alpha1:0.90,alpha2:0.52,alpha3:0.16});
+const GV_VIGNETTE_EXCEPTIONS=Object.freeze({
+    potw1947a:Object.freeze({mode:'edge-only',edgeBlend:0.10,decay:1.25})
+});
+function gvVignetteException(destination,record){
+    const values=[
+        record?.archiveId,record?.id,record?.imageUrl,record?.selectedImageUrl,record?.sourceUrl,
+        destination?.archiveId,destination?.id,destination?.imageUrl,destination?.selectedImageUrl,destination?.sourceUrl
+    ].map(value=>String(value||'').toLowerCase());
+    for(const [key,config] of Object.entries(GV_VIGNETTE_EXCEPTIONS)){
+        if(values.some(value=>value===key||value.includes(key)))return config;
+    }
+    return null;
+}
 let directHdOverlay=null;
 let directHdDestination=null;
 // BUILD 0007 — capture Android touch gestures at document level so Aladin's
@@ -3040,13 +3054,49 @@ async function gvLoadGate2MImage(url,destination=null,record=null,signal=null){
                 }
                 // Decode-time resize already enforced the pixel budget; no second bitmap copy.
 
-                // Resize only for the existing decode/pixel budget. Draw the full
-                // rectangular source image without alpha modification or edge treatment.
                 canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-                const ctx=canvas.getContext('2d');if(!ctx)throw new Error('HD IMAGE 2D CONTEXT UNAVAILABLE');
+                const ctx=canvas.getContext('2d');if(!ctx)throw new Error('VIGNETTE 2D CONTEXT UNAVAILABLE');
                 ctx.drawImage(workingBitmap,0,0,w,h);
-                const processedBlob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('HD IMAGE PNG ENCODE FAILED')),'image/png'));
-                return {blob:processedBlob,originalBlob,width:w,height:h};
+                const exception=gvVignetteException(destination,record);
+                const p=VIGNETTE,cx=w/2,cy=h/2,actualAspect=Math.max(w/h,h/w),highAspect=actualAspect>1.3;
+                if(exception?.mode==='edge-only'){
+                    const imageData=ctx.getImageData(0,0,w,h),d=imageData.data;
+                    const edgePixels=Math.max(1,Math.min(w,h)*Number(exception.edgeBlend||0));
+                    const decay=Math.max(.1,Number(exception.decay||1));
+                    for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
+                        const i=(yy*w+xx)*4,edgePx=Math.min(xx,yy,w-1-xx,h-1-yy);
+                        const t=Math.max(0,Math.min(1,edgePx/edgePixels));
+                        const smooth=t*t*(3-2*t);
+                        const expTail=(1-Math.exp(-decay*t))/(1-Math.exp(-decay));
+                        const alpha=.72*smooth+.28*expTail;
+                        d[i+3]=Math.round(d[i+3]*Math.max(0,Math.min(1,alpha)));
+                    }
+                    ctx.putImageData(imageData,0,0);
+                }else if(highAspect){
+                    const imageData=ctx.getImageData(0,0,w,h),d=imageData.data,dia=1.31,rx=w*.5*dia,ry=h*.5*dia;
+                    const core=0.68,blend=0.24,decay=1.75;
+                    for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
+                        const i=(yy*w+xx)*4,ex=(xx-cx)/rx,ey=(yy-cy)/ry,er=Math.hypot(ex,ey);
+                        const edgePx=Math.min(xx,yy,w-1-xx,h-1-yy),edgeNorm=edgePx/Math.max(1,Math.min(w,h)*.5);
+                        const rectFade=Math.max(0,Math.min(1,edgeNorm/Math.max(.01,blend)));
+                        const ellipseFade=er<=core?1:Math.max(0,1-(er-core)/Math.max(.001,1-core));
+                        const t=Math.min(rectFade,ellipseFade),smooth=t*t*(3-2*t);
+                        const expTail=(1-Math.exp(-Math.max(.1,decay)*t))/(1-Math.exp(-Math.max(.1,decay)));
+                        const mix=Math.max(0,Math.min(1,blend*1.8)),alpha=(1-mix)*smooth+mix*expTail;
+                        d[i+3]=Math.round(d[i+3]*Math.max(0,Math.min(1,alpha)));
+                    }
+                    ctx.putImageData(imageData,0,0);
+                }else{
+                    const r=Math.min(w,h)*.5*.96,core=0.68,mid1=0.78,mid2=0.88,mid3=0.95;
+                    ctx.save();ctx.globalCompositeOperation='destination-in';
+                    const mask=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+                    mask.addColorStop(0,'rgba(0,0,0,1)');mask.addColorStop(core,'rgba(0,0,0,1)');
+                    mask.addColorStop(mid1,'rgba(0,0,0,0.88)');mask.addColorStop(mid2,'rgba(0,0,0,0.48)');
+                    mask.addColorStop(mid3,'rgba(0,0,0,0.12)');mask.addColorStop(1,'rgba(0,0,0,0)');
+                    ctx.fillStyle=mask;ctx.fillRect(0,0,w,h);ctx.restore();
+                }
+                const vignetteBlob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('VIGNETTE PNG ENCODE FAILED')),'image/png'));
+                return {blob:vignetteBlob,originalBlob,width:w,height:h};
             }finally{
                 if(workingBitmap&&workingBitmap!==bitmap){try{workingBitmap.close?.()}catch(_){}}
                 if(bitmap){try{bitmap.close?.()}catch(_){}}
