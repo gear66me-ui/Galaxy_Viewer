@@ -2869,7 +2869,7 @@ function setZoomCommandFromY(clientY){
     const r=zoomControl.rail.getBoundingClientRect();
     if(!r.height)return;
     // BLD 0282: binary zoom control. Upper half = one fixed zoom-out speed;
-    // lower half = one fixed zoom-in speed. A narrow center deadband is neutral.
+    // lower half = one fixed zoom-in speed. There is no center deadband.
     const midpoint=r.top+r.height/2;
     const delta=clientY-midpoint;
     const command=delta===0?0:(delta<0?-1:1);
