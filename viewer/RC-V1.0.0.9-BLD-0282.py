@@ -2722,6 +2722,8 @@ setInterval(()=>{if(document.visibilityState==='visible')gvSyncFovReadout()},250
 
 let zoomCommand=0;
 let zoomFrame=0;
+// BLD 0282: latch a manual direction after reaching an FOV limit; do not re-arm it on repeated pointermove events.
+let gvManualZoomLimitDirection=0;
 let gvAutoZoom=null;
 // BLD 0263: one zoom controller owns the camera; newer manual input invalidates stale timed frames.
 let gvTimedZoomFrame=0;
@@ -2794,6 +2796,7 @@ function zoomStep(){
             // BLD 0282: stop the manual RAF writer at either hard FOV limit.
             // Positive command zooms in; negative command zooms out.
             if(!gvAutoZoom&&((zoomCommand>0&&current<=.0001)||(zoomCommand<0&&current>=360))){
+                gvManualZoomLimitDirection=Math.sign(zoomCommand);
                 gvSetZoomCommand(0);
                 return;
             }
@@ -2871,8 +2874,12 @@ function setZoomCommandFromY(clientY){
     const neutralBand=r.height*.04;
     const delta=clientY-midpoint;
     const command=Math.abs(delta)<=neutralBand?0:(delta<0?-1:1);
+    // Keep the endpoint latched while the finger remains on that same end.
+    // Moving to neutral or the opposite end releases the latch.
+    if(gvManualZoomLimitDirection&&command===gvManualZoomLimitDirection)return;
+    if(command!==gvManualZoomLimitDirection)gvManualZoomLimitDirection=0;
     gvSetZoomCommand(command);
-    if(!zoomFrame)zoomFrame=requestAnimationFrame(zoomStep);
+    if(command&&!zoomFrame)zoomFrame=requestAnimationFrame(zoomStep);
 }
 function releaseZoom(){
     if(gvZoomControllerOwner==='manual')gvZoomControllerOwner='idle';
