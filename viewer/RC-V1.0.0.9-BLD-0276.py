@@ -2916,7 +2916,7 @@ const gvBlockCompetingZoomInput=event=>{
     }
     if(event.type.startsWith('touch')){
         const target=event.target;
-        if(zoomControl.hit.contains(target))return;
+        if((event.touches?.length||0)<=1&&zoomControl.hit.contains(target))return;
         if(event.cancelable)event.preventDefault();
         event.stopImmediatePropagation();
     }
