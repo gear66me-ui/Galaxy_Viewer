@@ -1,7 +1,7 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "b567dadc62fa236055c9de420e805c215b99baf8",
+  "sourceCommit": "da17194f6ef181f7edad2a546948bb0155c39483",
   "build": "0286",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
