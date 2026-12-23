@@ -2211,6 +2211,39 @@ jobs:
               pathlib.Path("/tmp/gv-build-0257-runtime.js").write_text(runtime)
               subprocess.run(["node", "--check", "/tmp/gv-build-0257-runtime.js"], check=True)
               print("BLD 0257 VERIFIED: Python/JavaScript syntax; upward zoom-out travel reduced by 33%; 67% of original upward half-range retained; hard stop at 16.5% from top; full downward zoom-in travel; BLD 0254 scheduler removed.")
+          elif pointer["build"] == "0284":
+              import subprocess, re
+              source_path = "viewer/RC-V1.0.0.9-BLD-0284.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0284"' in source
+              assert "const GV200001_BUILD='0284'" in source and "const GV_RUNTIME='0284';" in source
+              match = re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', source, re.S)
+              assert match, "BLD 0284 embedded JavaScript extraction failed"
+              runtime = match.group(1)
+              pathlib.Path("/tmp/gv-build-0284-runtime.js").write_text(runtime)
+              subprocess.run(["node", "--check", "/tmp/gv-build-0284-runtime.js"], check=True)
+              assert "const command=Math.max(-1,Math.min(1,(boundedY-(r.top+r.height/2))/(r.height/2)));" in runtime, "BLD 0284 proportional slider mapping missing"
+              assert "current*Math.exp(-zoomCommand*.018)" in runtime, "BLD 0284 proportional FOV rate missing"
+              assert "const gvZoomTrackInput=zoomControl.hit;" in runtime
+              assert "Object.assign(hit.style,{position:'absolute',inset:'0'" in runtime, "Full-panel track hit target missing"
+              assert "gvZoomTrackInput.setPointerCapture(e.pointerId)" in runtime
+              assert "gvZoomTrackInput.addEventListener('pointermove'" in runtime
+              assert "gvZoomTrackInput.releasePointerCapture(pointerId)" in runtime
+              assert "for(const type of ['pointerup','pointercancel','lostpointercapture'])gvZoomTrackInput.addEventListener(type,gvReleaseZoomJoystick" in runtime
+              assert "gvZoomTrackInput.addEventListener('pointerdown'" in runtime
+              assert "gvZoomThumbButton.addEventListener" not in runtime, "Competing thumb input handler remains"
+              assert "linear-gradient(180deg,#55E8FF 0%,#168BFF 28%,#0752B8 62%,#031A4A 100%)" in runtime
+              assert "function gvAcquireZoomController(owner)" in runtime and "gvAcquireZoomController('manual')" in runtime
+              assert "function gvSuspendHiPSForManualZoom()" in runtime and "window.GVNative?.setHiPSThrottle(true)" in runtime
+              assert "function gvResumeHiPSAfterManualZoom()" in runtime and "window.GVNative?.setHiPSThrottle(false)" in runtime
+              pipeline_start = runtime.index("async function gvLoadGate2MImage(")
+              pipeline_end = runtime.index("let gvHdPreparationQueue", pipeline_start)
+              pipeline = runtime[pipeline_start:pipeline_end]
+              for forbidden in ("createRadialGradient", "globalCompositeOperation", "putImageData", "addColorStop", "destination-in", "gvVignetteException", "GV_VIGNETTE", "VIGNETTE"):
+                  assert forbidden not in pipeline, f"Unwanted image mask operation remains: {forbidden}"
+              assert "ctx.drawImage(workingBitmap,0,0,w,h)" in pipeline, "Original rectangular image draw missing"
+              print("BLD 0284 VERIFIED: Python/JavaScript syntax; no galaxy-image mask; proportional slider math; full-track pointer capture/release; blue/cyan rail; single zoom owner and HiPS throttling.")
           else:
               raise AssertionError(f"Unsupported active build for this independent release check: {pointer['build']}")
           PY
