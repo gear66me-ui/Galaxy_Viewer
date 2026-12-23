@@ -2685,7 +2685,7 @@ crossFadeInput.addEventListener('input',applyDirectHdOpacity);
 updateCrossFadeThumb();
 
 const zoomControl=gvControlPanel('gv-spring-zoom','ZOOM','right');
-// BLD 0311: true recessed ribbed rotary wheel; body is 20.25% taller than BLD 0311.
+// BLD 0311 visual refinement: widened recessed wheel, thicker machined ribs and stronger metallic side bevels; preserve the existing rotary interaction.
 const zoomPanel=zoomControl.panel;
 zoomPanel.replaceChildren();
 Object.assign(zoomPanel.style,{
@@ -2721,7 +2721,7 @@ Object.assign(gvRotaryMinus.style,{
 function gvMakeRotaryArrow(direction){
  const arrow=document.createElement('div');
  Object.assign(arrow.style,{
-  position:'absolute',left:'29%',width:'42%',height:'5.5%',
+  position:'absolute',left:'27%',width:'46%',height:'5.5%',
   [direction==='up'?'top':'bottom']:'12.2%',
   background:'linear-gradient(135deg,#53f5ff 0%,#18cfff 45%,#2874ff 100%)',
   clipPath:direction==='up'?'polygon(50% 0,100% 100%,50% 68%,0 100%)':'polygon(0 0,50% 32%,100% 0,50% 100%)',
@@ -2734,7 +2734,7 @@ const gvRotaryDownArrow=gvMakeRotaryArrow('down');
 function gvRotaryAccentGroup(position){
  const group=document.createElement('div');
  Object.assign(group.style,{
-  position:'absolute',left:'50%',transform:'translateX(-50%)',[position]:'20.2%',width:'42%',height:'5.5%',
+  position:'absolute',left:'50%',transform:'translateX(-50%)',[position]:'20.2%',width:'46%',height:'5.5%',
   display:'flex',flexDirection:'column',justifyContent:'space-between',pointerEvents:'none'
  });
  for(let i=0;i<3;i++){
@@ -2759,7 +2759,7 @@ gvRotaryShell.setAttribute('aria-valuemax','360');
 gvRotaryShell.setAttribute('aria-valuenow','0');
 gvRotaryShell.tabIndex=0;
 Object.assign(gvRotaryShell.style,{
- position:'absolute',left:'10%',top:'26%',width:'80%',height:'48%',boxSizing:'border-box',borderRadius:'999px',overflow:'hidden',
+ position:'absolute',left:'6%',top:'25%',width:'88%',height:'50%',boxSizing:'border-box',borderRadius:'999px',overflow:'hidden',
  border:'2px solid #aebbc6',
  background:'linear-gradient(90deg,#0b111a 0%,#202b36 12%,#394550 22%,#202a34 50%,#394550 78%,#202b36 88%,#0b111a 100%)',
  boxShadow:'inset 0 0 0 2px rgba(7,15,25,.98),inset 0 0 12px rgba(0,0,0,.98),0 0 3px rgba(202,230,244,.8),0 0 6px rgba(32,188,255,.42)',
@@ -2768,7 +2768,7 @@ Object.assign(gvRotaryShell.style,{
 });
 const gvRotaryCore=document.createElement('div');
 Object.assign(gvRotaryCore.style,{
- position:'absolute',left:'6px',right:'6px',top:'7px',bottom:'7px',
+ position:'absolute',left:'5px',right:'5px',top:'7px',bottom:'7px',
  display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'space-evenly',
  padding:'5px 2px',boxSizing:'border-box',borderRadius:'999px',
  background:'linear-gradient(90deg,#111a24 0%,#263440 13%,#344451 27%,#263541 50%,#344451 73%,#263440 87%,#111a24 100%)',
@@ -2780,7 +2780,7 @@ const gvRotaryRibs=[];
 for(let i=0;i<8;i++){
  const ribTrack=document.createElement('div');
  Object.assign(ribTrack.style,{
-  position:'relative',width:'100%',height:'8.2%',display:'flex',alignItems:'center',justifyContent:'center',
+  position:'relative',width:'96%',height:'9.1%',display:'flex',alignItems:'center',justifyContent:'center',
   borderRadius:'999px',
   background:'linear-gradient(180deg,rgba(4,10,17,.94),rgba(67,82,94,.72) 48%,rgba(4,10,17,.98))',
   boxShadow:'inset 0 1px 2px rgba(0,0,0,.95),0 1px 1px rgba(180,206,221,.16)'
@@ -2788,7 +2788,7 @@ for(let i=0;i<8;i++){
  const rib=document.createElement('div');
  const ribWidth=(i===0||i===7)?60:((i===1||i===6)?76:88);
  Object.assign(rib.style,{
-  width:ribWidth+'%',height:'3px',borderRadius:'999px',
+  width:ribWidth+'%',height:'4px',borderRadius:'999px',
   background:'linear-gradient(180deg,#9df8ff 0%,#27e4ff 38%,#00aeea 72%,#1764b9 100%)',
   boxShadow:'0 0 2px #d7ffff,0 0 5px rgba(38,220,255,.98),0 0 8px rgba(0,151,255,.78),inset 0 1px 1px rgba(255,255,255,.85)'
  });
@@ -2797,7 +2797,7 @@ for(let i=0;i<8;i++){
 for(const side of ['left','right']){
  const bevel=document.createElement('div');
  Object.assign(bevel.style,{
-  position:'absolute',[side]:'4px',top:'10px',bottom:'10px',width:'2px',borderRadius:'3px',
+  position:'absolute',[side]:'3px',top:'8px',bottom:'8px',width:'3px',borderRadius:'3px',
   background:'linear-gradient(180deg,rgba(214,230,240,.75),rgba(93,111,126,.95) 24%,rgba(38,51,64,.98) 50%,rgba(93,111,126,.95) 76%,rgba(214,230,240,.75))',
   boxShadow:side==='left'?'1px 0 2px rgba(8,12,18,.95),0 0 2px rgba(190,198,207,.32)':'-1px 0 2px rgba(8,12,18,.95),0 0 2px rgba(190,198,207,.32)',
   pointerEvents:'none'
@@ -2806,12 +2806,12 @@ for(const side of ['left','right']){
 }
 const gvRotaryTopRim=document.createElement('div');
 Object.assign(gvRotaryTopRim.style,{
- position:'absolute',left:'5px',right:'5px',top:'3px',height:'2px',borderRadius:'2px',
+ position:'absolute',left:'4px',right:'4px',top:'3px',height:'3px',borderRadius:'2px',
  background:'linear-gradient(90deg,transparent,#e8fdff,#2874ff,transparent)',boxShadow:'0 0 5px #39bfff',pointerEvents:'none'
 });
 const gvRotaryBottomRim=document.createElement('div');
 Object.assign(gvRotaryBottomRim.style,{
- position:'absolute',left:'5px',right:'5px',bottom:'3px',height:'2px',borderRadius:'2px',
+ position:'absolute',left:'4px',right:'4px',bottom:'3px',height:'3px',borderRadius:'2px',
  background:'linear-gradient(90deg,transparent,#e8fdff,#2874ff,transparent)',boxShadow:'0 0 5px #39bfff',pointerEvents:'none'
 });
 gvRotaryShell.append(gvRotaryCore,gvRotaryTopRim,gvRotaryBottomRim);
@@ -2828,7 +2828,7 @@ Object.assign(gvZoomTitle.style,{
 });
 zoomPanel.appendChild(gvZoomTitle);
 console.info('GV0311 RECESSED RIBBED ROTARY THUMBWHEEL INSTALLED',{
- bodyHeightPx:190,heightIncreasePercent:20.25,wheelRibs:8,
+ bodyHeightPx:190,wheelWidthPercent:88,wheelRibs:8,ribThicknessPx:4,
  interaction:'vertical pointer drag',zoomController:'existing damped log-space controller preserved'
 });
 
