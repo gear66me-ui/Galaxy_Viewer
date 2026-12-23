@@ -2765,7 +2765,7 @@ function gvSyncFovReadout(){
     }catch(_){}
 }
 gvSyncFovReadout();
-setInterval(()=>{if(document.visibilityState==='visible')gvSyncFovReadout()},250);
+setInterval(()=>{if(document.visibilityState==='visible'&&gvZoomControllerOwner!=='manual')gvSyncFovReadout()},250);
 
 let zoomCommand=0;
 let zoomFrame=0;
