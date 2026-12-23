@@ -2699,7 +2699,7 @@ for(const node of [zoomPanel.querySelector('.gv-lab-title'),zoomControl.rail,zoo
     if(node)node.style.visibility='hidden';
 }
 zoomControl.hit.style.pointerEvents='none';
-// BLD 0297: spacecraft rotary thumbwheel. Four 90px wheel turns span the complete FOV range.
+// BLD 0297: animated spacecraft rotary thumbwheel, styled to match the existing blue/cyan cockpit.
 zoomPanel.replaceChildren();
 Object.assign(zoomPanel.style,{
     background:'linear-gradient(180deg,rgba(3,28,68,.48),rgba(2,15,43,.34))',
@@ -2753,6 +2753,188 @@ Object.assign(gvRotaryBottomRim.style,{position:'absolute',left:'4px',right:'4px
 gvRotaryShell.append(gvRotaryCore,gvRotarySpine,gvRotaryTopRim,gvRotaryBottomRim);
 gvRotaryFrame.append(gvRotaryPlus,gvRotaryShell,gvRotaryMinus);
 zoomPanel.appendChild(gvRotaryFrame);
+console.info('GV0297 ROTARY THUMBWHEEL INSTALLED',{turnsToFullRange:4,pixelsPerTurn:90,gesture:'vertical pointer drag'});
+
+
+const gvFovReadout=document.createElement('div');
+gvFovReadout.innerHTML='<span id="gv-fov-title"><span id="gv-fov-f">F</span><span id="gv-fov-rest">OV °</span></span><span id="gv-fov-int">360</span><span id="gv-fov-dot">.</span><span id="gv-fov-frac">000</span>';
+Object.assign(gvFovReadout.style,{position:'absolute',right:'2px',top:'calc(50% - 108px)',zIndex:'7313',width:'74.4px',height:'19.44px',padding:'0',border:'1px solid rgba(124,203,255,.92)',borderRadius:'4.8px',background:'linear-gradient(145deg,rgba(4,20,48,.96),rgba(12,52,116,.96))',boxShadow:'0 0 5px rgba(158,230,255,.95),0 0 12px rgba(46,172,255,.72)',font:'400 10.32px/19.44px "GV Space Age","Space Age",Arial,sans-serif',letterSpacing:'.36px',color:'#8fe7ff',textShadow:'0 0 3px #d8f8ff,0 0 8px rgba(66,195,255,.95)',whiteSpace:'nowrap',pointerEvents:'none'});Object.assign(gvFovReadout.querySelector('#gv-fov-title').style,{position:'absolute',left:'50%',top:'-16.8px',transform:'translateX(-50%)',lineHeight:'10.8px',fontSize:'8.64px',color:'#8fe7ff'});Object.assign(gvFovReadout.querySelector('#gv-fov-f').style,{position:'relative',left:'4.8px'});Object.assign(gvFovReadout.querySelector('#gv-fov-rest').style,{position:'relative',left:'4.8px'});Object.assign(gvFovReadout.querySelector('#gv-fov-int').style,{position:'absolute',right:'38.4px',width:'30.24px',textAlign:'right',fontVariantNumeric:'tabular-nums'});Object.assign(gvFovReadout.querySelector('#gv-fov-dot').style,{position:'absolute',left:'34.8px',width:'4.8px',textAlign:'center'});Object.assign(gvFovReadout.querySelector('#gv-fov-frac').style,{position:'absolute',left:'39.6px',width:'25.92px',textAlign:'left',fontVariantNumeric:'tabular-nums'});
+document.getElementById('aladin-cosmic-command-test').appendChild(gvFovReadout);
+function gvSetFovDigits(element,value,digitWidth){
+    if(element.dataset.gvDigits===value)return;
+    element.dataset.gvDigits=value;
+    element.replaceChildren(...Array.from(value,digit=>{
+        const slot=document.createElement('span');
+        Object.assign(slot.style,{display:'inline-block',width:digitWidth,textAlign:'center'});
+        slot.textContent=digit;
+        return slot;
+    }));
+}
+let gvDisplayedFov=null;
+const GV_FOV_REPORT_MS=100;
+const GV_FOV_REPORT_HYSTERESIS=0.001;
+function gvSyncFovReadout(){
+    // Keep the FOV readout live during the motion-suspended flight phases.
+    try{
+        const raw=aladin.getFov?.(),fov=Number(Array.isArray(raw)?raw[0]:raw);
+        if(Number.isFinite(fov)&&fov>=0){
+            if(gvDisplayedFov===null||Math.abs(fov-gvDisplayedFov)>=GV_FOV_REPORT_HYSTERESIS)gvDisplayedFov=Number(fov.toFixed(3));
+            const parts=gvDisplayedFov.toFixed(3).split('.');
+            gvSetFovDigits(gvFovReadout.querySelector('#gv-fov-int'),parts[0].padStart(3,' '),'10.08px');
+            gvSetFovDigits(gvFovReadout.querySelector('#gv-fov-frac'),parts[1],'8.64px');
+        }
+    }catch(_){}
+}
+gvSyncFovReadout();
+setInterval(()=>{if(document.visibilityState==='visible'&&gvZoomControllerOwner!=='manual')gvSyncFovReadout()},250);
+
+let zoomCommand=0;
+let zoomFrame=0;
+let gvAutoZoom=null;
+// BLD 0263: one zoom controller owns the camera; newer manual input invalidates stale timed frames.
+let gvTimedZoomFrame=0;
+let gvZoomControllerGeneration=0;
+let gvZoomControllerOwner='idle';
+function gvCancelTimedZoomController(){
+    gvZoomControllerGeneration++;
+    if(gvTimedZoomFrame){cancelAnimationFrame(gvTimedZoomFrame);gvTimedZoomFrame=0;}
+    if(gvZoomControllerOwner==='timed')gvZoomControllerOwner='idle';
+}
+function gvAcquireZoomController(owner){
+    gvCancelTimedZoomController();
+    gvZoomControllerOwner=owner;
+    gvZoomInteractionActive=true;
+    return gvZoomControllerGeneration;
+}
+// SINGLE HD TRAVEL AUTHORITY — keep the active raster registered during
+// Random Galaxy travel. Visibility is retired only by the 55° FOV rule below.
+let gvHdTravelHoldAt=0;
+// RELEASE BUILD 0018: apply the native 1% HiPS response-byte limiter during button, wheel, and pinch zoom.
+// Keep camera RAF cadence unchanged; restore normal HiPS throughput 350 ms after the last zoom input.
+function gvSuspendHiPSForManualZoom(){
+    if(window.GV_NAV_HIPS_ZOOM_RESUME_TIMER){clearTimeout(window.GV_NAV_HIPS_ZOOM_RESUME_TIMER);window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;}
+    gvZoomInteractionActive=true;
+    try{window.GVNative?.setHiPSThrottle(true)}catch(error){console.error('GV NATIVE HIPS ZOOM THROTTLE START FAILED',error)}
+}
+function gvResumeHiPSAfterManualZoom(){
+    if(window.GV_NAV_HIPS_ZOOM_RESUME_TIMER)clearTimeout(window.GV_NAV_HIPS_ZOOM_RESUME_TIMER);
+    window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=setTimeout(()=>{
+        window.GV_NAV_HIPS_ZOOM_RESUME_TIMER=0;
+        gvZoomInteractionActive=false;
+        if(!gvNavigationTravelActive){try{window.GVNative?.setHiPSThrottle(false)}catch(error){console.error('GV NATIVE HIPS ZOOM THROTTLE RESTORE FAILED',error)}}
+        gvScheduleEarthDistanceAfterZoom();
+    },350);
+}
+function gvSetZoomCommand(command){
+    const requested=Math.max(-1,Math.min(1,Number(command)||0));
+    // BUILD 0030: zoom-out is 30% gentler; preserve the full zoom-in range.
+    zoomCommand=requested;
+    zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+((zoomCommand+1)/2)*zoomControl.rail.offsetHeight}px`;
+}
+// BLD 0287: manual press is a latched binary direction. Read FOV once on press;
+// the animation frames only apply the held command and never poll touch state or FOV.
+let gvManualZoomState=null;
+function zoomStep(){
+    zoomFrame=0;
+    if(!zoomCommand)return;
+    if(gvZoomControllerOwner==='manual'&&gvManualZoomState&&gvZoomButtonPointerId!==null){
+        try{
+            const held=gvManualZoomState;
+            const elapsed=Math.max(0,performance.now()-held.started);
+            const zoomRate=.018;
+            const exponent=-held.direction*zoomRate*(elapsed/(1000/60));
+            const nextFov=Math.max(.0001,Math.min(360,held.startFov*Math.exp(exponent)));
+            aladin.setFov(nextFov);
+        }catch(error){console.error('GV MANUAL ZOOM FRAME FAILED',{build:GV200001_BUILD,error:String(error)});}
+        if(zoomCommand&&gvZoomControllerOwner==='manual'&&gvManualZoomState)zoomFrame=requestAnimationFrame(zoomStep);
+        return;
+    }
+    try{
+        const raw=aladin.getFov?.(),current=Number(Array.isArray(raw)?raw[0]:raw);
+        if(Number.isFinite(current)&&current>0){
+            if(gvAutoZoom){
+                const a=gvAutoZoom,elapsed=performance.now()-a.started;
+                const attack=Math.min(1,elapsed/a.attackMs);
+                const eta=Math.abs(Math.log(current/a.target)/0.018)*(1000/60);
+                if(!a.approachStarted&&eta<=a.approachMs){a.approachStarted=true;try{a.onApproach?.()}catch(error){console.error('GV ZOOM APPROACH CALLBACK FAILED',error)}}
+                let level=attack;
+                if(a.linearLanding&&eta<=a.landingMs)level=Math.min(level,Math.max(0.035,eta/a.landingMs));
+                gvSetZoomCommand(a.direction*Math.max(0.035,Math.min(1,level)));
+                if((a.direction<0&&current>=a.target)||(a.direction>0&&current<=a.target)||Math.abs(a.target-current)<=Math.max(1e-7,a.target*.001)){
+                    aladin.setFov(a.target);const done=a.resolve;gvAutoZoom=null;gvSetZoomCommand(0);gvZoomInteractionActive=false;gvScheduleEarthDistanceAfterZoom();done(true);return;
+                }
+            }
+            // BUILD 0026 TEST: restore the archived RC-V1.0.0.3 per-frame exponential FOV step.
+            aladin.setFov(Math.max(.0001,Math.min(360,current*Math.exp(-zoomCommand*.018))));
+        }
+    }catch(error){console.error('GV ZOOM BUTTON FRAME FAILED',{build:GV200001_BUILD,command:zoomCommand,error:String(error)});}
+    zoomFrame=requestAnimationFrame(zoomStep);
+}
+function gvSettleAutoZoom(result=false){
+    if(!gvAutoZoom)return;
+    const done=gvAutoZoom.resolve;gvAutoZoom=null;gvZoomInteractionActive=false;gvScheduleEarthDistanceAfterZoom();
+    try{done(result)}catch(_){}
+}
+function gvEnergizeZoomJoystick(command,targetFov,{attackMs=500,landingMs=2500,approachMs=500,linearLanding=true,onApproach=null}={}){
+    if(gvZoomControllerOwner==='manual')return Promise.resolve(false);
+    const target=Number(targetFov),direction=Math.sign(Number(command));
+    if(!Number.isFinite(target)||target<=0||!direction)return Promise.resolve(false);
+    const raw=aladin.getFov?.(),start=Number(Array.isArray(raw)?raw[0]:raw);
+    if(!Number.isFinite(start)||start<=0)return Promise.resolve(false);
+    gvSettleAutoZoom(false);
+    gvAcquireZoomController('joystick');
+    return new Promise(resolve=>{gvAutoZoom={target,start,direction,started:performance.now(),attackMs,landingMs,approachMs,linearLanding,onApproach,approachStarted:false,resolve};gvSetZoomCommand(direction*.035);if(!zoomFrame)zoomFrame=requestAnimationFrame(zoomStep)});
+}
+function gvTimedZoomToTarget(targetFov,{durationMs=null,attackMs=500,releaseMs=500}={}){
+    if(gvZoomControllerOwner==='manual')return Promise.resolve(false);
+    const target=Number(targetFov),raw=aladin.getFov?.(),start=Number(Array.isArray(raw)?raw[0]:raw);
+    if(!Number.isFinite(target)||target<=0||!Number.isFinite(start)||start<=0)return Promise.resolve(false);
+    gvSettleAutoZoom(false);
+    if(zoomFrame){cancelAnimationFrame(zoomFrame);zoomFrame=0}
+    const generation=gvAcquireZoomController('timed');
+    const direction=target>start?-1:1,logDistance=Math.abs(Math.log(target/start));
+    const naturalMs=(logDistance/(.018*60))*1000+(attackMs+releaseMs)/2;
+    const totalMs=Math.max(attackMs+releaseMs+1,Number.isFinite(durationMs)?durationMs:naturalMs);
+    const cruiseMs=Math.max(0,totalMs-attackMs-releaseMs);
+    const totalArea=(attackMs/2)+cruiseMs+(releaseMs/2);
+    return new Promise(resolve=>{
+        const started=performance.now();
+        function frame(now){
+            if(generation!==gvZoomControllerGeneration||gvZoomControllerOwner!=='timed')return;
+            gvTimedZoomFrame=0;
+            const elapsed=Math.min(totalMs,now-started);
+            let level,area;
+            if(elapsed<attackMs){
+                level=elapsed/attackMs;area=elapsed*elapsed/(2*attackMs);
+            }else if(elapsed<attackMs+cruiseMs){
+                level=1;area=(attackMs/2)+(elapsed-attackMs);
+            }else{
+                const u=Math.min(releaseMs,elapsed-attackMs-cruiseMs);
+                level=Math.max(0,1-u/releaseMs);
+                area=(attackMs/2)+cruiseMs+u-u*u/(2*releaseMs);
+            }
+            const progress=totalArea>0?Math.max(0,Math.min(1,area/totalArea)):1;
+            gvSetZoomCommand(direction*Math.min(.8,level));
+            aladin.setFov(elapsed>=totalMs?target:start*Math.exp(Math.log(target/start)*progress));
+            if(elapsed<totalMs)gvTimedZoomFrame=requestAnimationFrame(frame);
+            else{gvSetZoomCommand(0);gvZoomControllerOwner='idle';gvZoomInteractionActive=false;gvScheduleEarthDistanceAfterZoom();resolve(true)}
+        }
+        gvTimedZoomFrame=requestAnimationFrame(frame);
+    });
+}
+function releaseZoom(){
+    // BLD 0287: clear the latched command before cancelling its sole camera frame.
+    gvManualZoomState=null;
+    if(gvZoomControllerOwner==='manual')gvZoomControllerOwner='idle';
+    gvResumeHiPSAfterManualZoom();
+    gvSettleAutoZoom(false);
+    gvZoomControllerOwner='idle';
+    gvZoomInteractionActive=false;
+    gvScheduleEarthDistanceAfterZoom();
+    gvSetZoomCommand(0);
+    if(zoomFrame){cancelAnimationFrame(zoomFrame);zoomFrame=0}
+    zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+zoomControl.rail.offsetHeight/2}px`;
+}
 let gvZoomButtonPointerId=null;
 let gvZoomButtonActive=null;
 let gvRotaryStartY=0;
@@ -2797,7 +2979,6 @@ function gvMoveZoomWheel(event){
         try{aladin.setFov(nextFov);gvRotaryLastFov=nextFov;}
         catch(error){console.error('GV ROTARY ZOOM FAILED',{build:GV200001_BUILD,error:String(error)});}
     }
-    // The grip bands scroll in the direction of rotation, making the thumbwheel visibly animate.
     gvRotaryCore.style.backgroundPositionY=(gvRotaryDeltaY*2)+'px';
     gvRotaryCore.style.filter='brightness(1.08) saturate(1.15)';
     gvRotaryShell.setAttribute('aria-valuenow',String(Number(nextFov.toFixed(5))));
