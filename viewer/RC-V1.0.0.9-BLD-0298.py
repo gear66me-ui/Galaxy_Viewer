@@ -2977,12 +2977,15 @@ function gvStartZoomButton(direction,button,event){
 function gvAnimateRotaryZoom(){
     gvRotaryAnimationFrame=0;
     if(gvZoomButtonPointerId===null)return;
-    const difference=gvRotaryTargetFov-gvRotaryLastFov;
+    // Interpolate in log-FOV space so zoom feels equally smooth across the entire scale.
+    const currentLogFov=Math.log(gvRotaryLastFov);
+    const targetLogFov=Math.log(gvRotaryTargetFov);
+    const difference=targetLogFov-currentLogFov;
     // Frame-rate independent easing: approach the wheel target smoothly, never jump to it.
     const blend=1-Math.exp(-14*Math.min(.05,Math.max(.001,(performance.now()-(gvRotaryLastFrameTime||performance.now()))/1000)));
     gvRotaryLastFrameTime=performance.now();
-    if(Math.abs(difference)>Math.max(1e-10,gvRotaryTargetFov*1e-6)){
-        const next=gvRotaryLastFov+difference*blend;
+    if(Math.abs(difference)>1e-6){
+        const next=Math.exp(currentLogFov+difference*blend);
         try{aladin.setFov(next);gvRotaryLastFov=next;}
         catch(error){console.error('GV ROTARY ZOOM FAILED',{build:GV200001_BUILD,error:String(error)});return;}
         gvRotaryAnimationFrame=requestAnimationFrame(gvAnimateRotaryZoom);
