@@ -2923,7 +2923,7 @@ function gvApplyGestureZoom(factor,owner){
     gvSettleAutoZoom(false);
     if(zoomFrame){cancelAnimationFrame(zoomFrame);zoomFrame=0;}
     gvAcquireZoomController(owner);
-    zoomCommand=0;
+    gvSetZoomCommand(0);
     try{
         const raw=aladin.getFov?.(),current=Number(Array.isArray(raw)?raw[0]:raw);
         if(Number.isFinite(current)&&current>0)aladin.setFov(Math.max(.0001,Math.min(360,current*scale)));
