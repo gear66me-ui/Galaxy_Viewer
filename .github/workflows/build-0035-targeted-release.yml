@@ -2218,9 +2218,11 @@ jobs:
               compile(source, source_path, "exec")
               assert 'BUILD_NUMBER = "0284"' in source
               assert "const GV200001_BUILD='0284'" in source and "const GV_RUNTIME='0284';" in source
-              match = re.search(r'display\\(Javascript\\(r"""(.*?)"""\\)\\)', source, re.S)
-              assert match, "BLD 0284 embedded JavaScript extraction failed"
-              runtime = match.group(1)
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0284 embedded JavaScript extraction failed"
+              runtime = source[js_start:js_end]
               pathlib.Path("/tmp/gv-build-0284-runtime.js").write_text(runtime)
               subprocess.run(["node", "--check", "/tmp/gv-build-0284-runtime.js"], check=True)
               assert "const command=Math.max(-1,Math.min(1,(boundedY-(r.top+r.height/2))/(r.height/2)));" in runtime, "BLD 0284 proportional slider mapping missing"
