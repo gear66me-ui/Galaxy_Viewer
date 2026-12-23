@@ -2673,7 +2673,7 @@ const zoomControl=gvControlPanel('gv-spring-zoom','ZOOM','right');
 zoomControl.thumb.style.top='79px';
 zoomControl.rail.style.background='linear-gradient(180deg,#55E8FF 0%,#168BFF 28%,#0752B8 62%,#031A4A 100%)';
 zoomControl.rail.style.boxShadow='0 0 8px rgba(100,226,255,.88),0 0 18px rgba(18,157,255,.72)';
-// BLD 0279: no expanded touch corridor; only the original thumb may initiate zoom.
+// BLD 0284: full track accepts proportional pointer/touch input.
 
 
 const gvFovReadout=document.createElement('div');
@@ -2880,6 +2880,7 @@ function releaseZoom(){
     zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+zoomControl.rail.offsetHeight/2}px`;
 }
 // BLD 0284: the full track accepts input; the thumb is visual and follows the finger.
+const gvZoomThumbButton=zoomControl.thumb;
 const gvZoomThumbButton=zoomControl.thumb;
 const gvZoomTrackInput=zoomControl.hit;
 let gvZoomJoystickPointerId=null;
