@@ -2788,7 +2788,7 @@ function zoomStep(){
                 gvSetZoomCommand(0);
                 return;
             }
-            // BLD 0284: one fixed speed in either direction.
+            // Apply exponential FOV change scaled by the continuous command magnitude.
             aladin.setFov(Math.max(.0001,Math.min(360,current*Math.exp(-zoomCommand*.018))));
         }
     }catch(error){console.error('GV ZOOM SLIDER FRAME FAILED',{build:GV200001_BUILD,command:zoomCommand,error:String(error)});}
@@ -2880,7 +2880,6 @@ function releaseZoom(){
     zoomControl.thumb.style.top=`${zoomControl.rail.offsetTop+zoomControl.rail.offsetHeight/2}px`;
 }
 // BLD 0284: the full track accepts input; the thumb is visual and follows the finger.
-const gvZoomThumbButton=zoomControl.thumb;
 const gvZoomThumbButton=zoomControl.thumb;
 const gvZoomTrackInput=zoomControl.hit;
 let gvZoomJoystickPointerId=null;
