@@ -1569,7 +1569,11 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import pathlib, re, subprocess
+          import json, pathlib, re, subprocess, sys
+          pointer = json.loads(pathlib.Path("viewer/gv-current-viewer.json").read_text())
+          if str(pointer.get("build")) != "0191":
+              print(f"SKIP BLD 0191 historical-only validation for active build {pointer.get('build')}")
+              sys.exit(0)
           source = pathlib.Path("viewer/RC-V1.0.0.9-BLD-0191.py").read_text()
           compile(source, "RC-V1.0.0.9-BLD-0191.py", "exec")
               match = re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', source, re.S)
