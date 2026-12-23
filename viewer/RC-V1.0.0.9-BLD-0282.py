@@ -2871,9 +2871,8 @@ function setZoomCommandFromY(clientY){
     // BLD 0282: binary zoom control. Upper half = one fixed zoom-out speed;
     // lower half = one fixed zoom-in speed. A narrow center deadband is neutral.
     const midpoint=r.top+r.height/2;
-    const neutralBand=r.height*.04;
     const delta=clientY-midpoint;
-    const command=Math.abs(delta)<=neutralBand?0:(delta<0?-1:1);
+    const command=delta===0?0:(delta<0?-1:1);
     // Keep the endpoint latched while the finger remains on that same end.
     // Moving to neutral or the opposite end releases the latch.
     if(gvManualZoomLimitDirection&&command===gvManualZoomLimitDirection)return;
