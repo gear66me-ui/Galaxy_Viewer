@@ -2720,7 +2720,7 @@ function gvCreateZoomButton(direction,sign,label,top){
     Object.assign(svg.style,{width:'32px',height:'32px',position:'absolute',left:'5px',top:'12px',overflow:'visible',filter:'drop-shadow(0 0 3px rgba(154,239,255,.72))'});
     const glyph=button.querySelector('.gv-zoom-icon-sign');
     Object.assign(glyph.style,{
-        position:'absolute',left:'8px',top:'5px',width:'11px',height:'15px',
+        position:'absolute',left:'12.7px',top:'17.7px',width:'11px',height:'15px',
         display:'flex',alignItems:'center',justifyContent:'center',
         color:'#e0fbff',font:'400 10px/1 "GV Space Age","Space Age",Arial,sans-serif',
         textShadow:'0 0 4px #8cecff,0 0 8px rgba(40,174,255,.95)',
