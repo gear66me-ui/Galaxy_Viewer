@@ -3114,7 +3114,7 @@ function gvAnimateRotaryZoom(){
     const acceleration=(omega*omega*difference)-(2*dampingRatio*omega*gvRotaryLogVelocity);
     gvRotaryLogVelocity+=acceleration*dt;
     const nextLogFov=currentLogFov+gvRotaryLogVelocity*dt;
-    if(Math.abs(difference)>1e-6||Math.abs(gvRotaryLogVelocity)>1e-5){
+    if(Math.abs(difference)>1e-6||Math.abs(gvRotaryLogVelocity)>1e-5||Math.abs(gvRotaryRawDeltaY-gvRotaryFilteredDeltaY)>.01){
         const next=Math.exp(nextLogFov);
         try{aladin.setFov(next);gvRotaryLastFov=next;}
         catch(error){console.error('GV ROTARY ZOOM FAILED',{build:GV200001_BUILD,error:String(error)});return;}
