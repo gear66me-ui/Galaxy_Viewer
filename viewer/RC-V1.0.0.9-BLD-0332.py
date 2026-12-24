@@ -3255,9 +3255,7 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture'])gvXFadeTouchZ
  event.stopPropagation();try{gvXFadeTouchZone.releasePointerCapture(event.pointerId)}catch(_){}
  gvXFadeTouchPointer=null;
 },{passive:false});
-gvZoomTouchZone.addEventListener('pointerdown',event=>gvStartZoomButton(0,gvZoomTouchZone,event),{passive:false});
-gvZoomTouchZone.addEventListener('pointermove',gvMoveZoomWheel,{passive:false});
-for(const ev of ['pointerup','pointercancel','lostpointercapture'])gvZoomTouchZone.addEventListener(ev,event=>gvStopZoomButton(event),{passive:false});
+gvZoomTouchZone.addEventListener('pointerdown',event=>gvStartZoomButton(0,gvRotaryShell,event),{passive:false});
 gvRotaryShell.addEventListener('pointerdown',event=>gvStartZoomButton(0,gvRotaryShell,event),{passive:false});
 gvRotaryShell.addEventListener('pointermove',gvMoveZoomWheel,{passive:false});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])gvRotaryShell.addEventListener(ev,event=>gvStopZoomButton(event),{passive:false});
