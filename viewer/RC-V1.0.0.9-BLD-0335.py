@@ -3240,7 +3240,7 @@ const gvSliderTouchLayer=document.createElement('div');
 Object.assign(gvSliderTouchLayer.style,{position:'absolute',inset:'0',zIndex:'7314',pointerEvents:'none',touchAction:'none',overflow:'visible'});
 const gvMakeSliderTouchZone=(side)=>{
  const zone=document.createElement('div');
- Object.assign(zone.style,{position:'absolute',top:'calc(50% - 83.6px)',height:'167.2px',width:'64px',[side]:'0',borderRadius:'999px',background:'transparent',pointerEvents:'auto',touchAction:'none',userSelect:'none',WebkitUserSelect:'none'});
+ Object.assign(zone.style,{position:'absolute',top:'calc(50% - 92px)',height:'184px',width:'54px',[side]:'0',borderRadius:'999px',background:'transparent',pointerEvents:'auto',touchAction:'none',userSelect:'none',WebkitUserSelect:'none'});
  gvSliderTouchLayer.appendChild(zone);
  return zone;
 };
