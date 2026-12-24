@@ -3058,7 +3058,7 @@ let gvRotaryDeltaY=0;
 // BLD 0320: time-based low-pass filtering of raw pointer travel before converting it to FOV.
 let gvRotaryRawDeltaY=0;
 let gvRotaryFilteredDeltaY=0;
-const GV_ROTARY_INPUT_SMOOTHING_MS=32;
+const GV_ROTARY_INPUT_SMOOTHING_MS=58;
 let gvRotaryVisualAngle=0;
 let gvRotaryVisualStartAngle=0;
 const GV_ROTARY_TURN_PIXELS=90;
@@ -3110,7 +3110,7 @@ function gvAnimateRotaryZoom(){
     const currentLogFov=Math.log(gvRotaryLastFov);
     const targetLogFov=Math.log(gvRotaryTargetFov);
     const difference=targetLogFov-currentLogFov;
-    const omega=18, dampingRatio=1.15;
+    const omega=15, dampingRatio=1.2;
     const acceleration=(omega*omega*difference)-(2*dampingRatio*omega*gvRotaryLogVelocity);
     gvRotaryLogVelocity+=acceleration*dt;
     const nextLogFov=currentLogFov+gvRotaryLogVelocity*dt;
