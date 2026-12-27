@@ -1543,6 +1543,19 @@ jobs:
                   assert ".gvdp-hd-science .gvdp-cell>.gvdp-key[style]" in destination and ".gvdp-hd-science .gvdp-cell>.gvdp-emission-distance-key" in destination and ".gvdp-hd-science .gvdp-cell>.gvdp-fov-key" in destination, "Secondary-field visibility styling missing"
                   assert "gv-destination-presentation-0068.js" in rc and "247ac58865eee0ce89c60144ecea64ef4e663652" in rc, "BLD 0364 must load the immutable destination module commit"
                   assert 'BUILD_NUMBER = "0364"' in rc and "const GV200001_BUILD='0364'" in rc and "const GV_RUNTIME='0364';" in rc, "BLD 0364 runtime identity missing"
+              elif build == "0365":
+                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0071.js").read_text()
+                  assert "const VERSION='0072';" in destination and "const BUILD='0365';" in destination, "Active destination presentation 0072 / BLD 0365 missing"
+                  assert "function science(d)" in destination and "['DESIGNATION'" in destination and "['CONST'" in destination, "Six primary scientific cells missing"
+                  assert "REDSHIFT" in destination and "DIST @ EMISSION" in destination and "FOV (ARC MIN)" in destination, "Three nested secondary scientific fields missing"
+                  assert "hdScience.innerHTML=values.map(x=>hdCell(x[0],x[1],d)).join('')" in destination, "HD card must render the nested scientific cells"
+                  assert "NINE SCIENTIFIC FIELDS:" in destination, "Nine-field accessibility description missing"
+                  assert ".gvdp-hd-science .gvdp-cell>.gvdp-key[style]" in destination and ".gvdp-hd-science .gvdp-cell>.gvdp-emission-distance-key" in destination and ".gvdp-hd-science .gvdp-cell>.gvdp-fov-key" in destination, "Secondary-field visibility styling missing"
+                  for selector in (".gvdp-hd-science .gvdp-cell:nth-child(1)>.gvdp-value", ".gvdp-hd-science .gvdp-cell:nth-child(2)>.gvdp-value", ".gvdp-hd-science .gvdp-cell:nth-child(4)>.gvdp-value"):
+                      assert selector in destination, f"BLD 0365 centered-value selector missing: {selector}"
+                  assert "align-items:center!important;justify-content:center!important" in destination, "BLD 0365 vertical/horizontal centering missing"
+                  assert "gv-destination-presentation-0071.js" in rc and "6f9ebf38e25456f844c389f9d543448f3648b90c" in rc, "BLD 0365 must load the immutable destination module commit"
+                  assert 'BUILD_NUMBER = "0365"' in rc and "const GV200001_BUILD='0365'" in rc and "const GV_RUNTIME='0365';" in rc, "BLD 0365 runtime identity missing"
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
                 assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
