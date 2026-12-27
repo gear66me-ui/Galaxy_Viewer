@@ -1533,14 +1533,25 @@ jobs:
               assert "gv-course-two-line .gv-travel-course-prefix" in travel and "gv-course-two-line .gv-travel-course-name" in travel, "Both trip-planner lines must be centered"
               build0097 = (root / "viewer/archive/release-builds/RC-V1.0.0.9-BLD-0097.py").read_text()
               assert "travelPresentationUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@8ab7dbb04a42145dc972c600cb808bc73cec70bc/viewer/modules/random-galaxy/gv-random-travel-presentation-006.js'" in build0097, "Archived Build 0097 must retain its historically recorded trip-planner presentation pin"
-              destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
-              assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
-              assert "presentMly*1_000_000/(1+z)" in destination, "Emission distance must use distance divided by (1 + redshift)"
-              assert "gvdp-emission-distance-key" in destination, "Emission distance must render below emission age"
-              assert "function formatDistanceLy(ly)" in destination and "label=unit===1e9?'BLY':unit===1e6?'MLY':unit===1e3?'KLY':'LY'" in destination, "Shared BLY/MLY/KLY formatter missing"
-              assert "return f?f.value+' '+f.label:''" in destination, "Compact scale formatter must have a complete ternary expression"
-              assert "rounded>=1000&&unit<1e9" in destination, "Rounded unit boundaries must promote rather than display 1000 KLY/MLY"
-              assert "destination-presentation-0062.js" in rc and "VERSION" in destination and "VERSION!=='0063'" in rc, "Build 0109 must pin destination presentation 0063"
+              if build == "0363":
+                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0068.js").read_text()
+                  assert "const VERSION='0070';" in destination, "Active destination presentation 0070 missing"
+                  assert "function science(d)" in destination and "['DESIGNATION'" in destination and "['CONST'" in destination, "Six primary scientific cells missing"
+                  assert "REDSHIFT" in destination and "DIST @ EMISSION" in destination and "FOV (ARC MIN)" in destination, "Three nested secondary scientific fields missing"
+                  assert "hdScience.innerHTML=values.map(x=>hdCell(x[0],x[1],d)).join('')" in destination, "HD card must render the nested scientific cells"
+                  assert "NINE SCIENTIFIC FIELDS:" in destination, "Nine-field accessibility description missing"
+                  assert ".gvdp-hd-science .gvdp-cell>.gvdp-key[style]" in destination and ".gvdp-hd-science .gvdp-cell>.gvdp-emission-distance-key" in destination and ".gvdp-hd-science .gvdp-cell>.gvdp-fov-key" in destination, "Secondary-field visibility styling missing"
+                  assert "gv-destination-presentation-0068.js" in rc and "GV-BLD-0363" in rc, "BLD 0363 must load the updated destination module"
+                  assert 'BUILD_NUMBER = "0363"' in rc and "const GV200001_BUILD='0363'" in rc, "BLD 0363 runtime identity missing"
+              else:
+                destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
+                assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
+                assert "presentMly*1_000_000/(1+z)" in destination, "Emission distance must use distance divided by (1 + redshift)"
+                assert "gvdp-emission-distance-key" in destination, "Emission distance must render below emission age"
+                assert "function formatDistanceLy(ly)" in destination and "label=unit===1e9?'BLY':unit===1e6?'MLY':unit===1e3?'KLY':'LY'" in destination, "Shared BLY/MLY/KLY formatter missing"
+                assert "return f?f.value+' '+f.label:''" in destination, "Compact scale formatter must have a complete ternary expression"
+                assert "rounded>=1000&&unit<1e9" in destination, "Rounded unit boundaries must promote rather than display 1000 KLY/MLY"
+                assert "destination-presentation-0062.js" in rc and "VERSION" in destination and "VERSION!=='0063'" in rc, "Build 0109 must pin destination presentation 0063"
 
               fonts = (root / "viewer/modules/font-readiness/gv-fonts-ready-0001.js").read_text()
               assert "GVFontsReady" in fonts and "coordinateDigits" in fonts and "GV Coordinate Digits 0003" in fonts, "Central font readiness service or coordinate digit face missing"
