@@ -1640,6 +1640,16 @@ jobs:
                   assert "gv-destination-presentation-0079.js" in rc and "17b8bd90b164a799901eb089b5e62d01259fe732" in rc, "BLD 0373 immutable destination module pin missing"
                   assert "?v=GV-BLD-0373" in rc, "BLD 0373 module cache-buster missing"
                   assert 'BUILD_NUMBER = "0373"' in rc and "const GV200001_BUILD='0373'" in rc and "const GV_RUNTIME='0373';" in rc, "BLD 0373 runtime identity missing"
+              elif build == "0374":
+                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0080.js").read_text()
+                  assert "const VERSION='0081';" in destination and "const BUILD='0374';" in destination, "Active destination presentation 0081 / BLD 0374 missing"
+                  assert ".gvdp-hd-science>.gvdp-cell:nth-child(4)>.gvdp-subcell{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important" in destination, "BLD 0374 dedicated CONST subcell grid missing"
+                  assert ".gvdp-hd-science>.gvdp-cell:nth-child(4)>.gvdp-subcell>.gvdp-key{display:flex!important;align-items:center!important;justify-content:center!important" in destination, "BLD 0374 CONST title centering missing"
+                  assert ".gvdp-hd-science>.gvdp-cell:nth-child(4)>.gvdp-subcell>.gvdp-value{display:flex!important;align-items:center!important;justify-content:center!important" in destination, "BLD 0374 constellation value centering missing"
+                  assert "if(dem>=100)return(dem/1000).toFixed(2)+' BLY';" in destination and "if(dem>=1)return dem.toFixed(2)+' MLY';" in destination and "return(dem*1000).toFixed(2)+' KLY'" in destination, "BLD 0374 adaptive emission distance units missing"
+                  assert "gv-destination-presentation-0080.js" in rc and "51a6440ba9a9ef8ee2f5f2a1ac9ccdf3523eb2f4" in rc, "BLD 0374 immutable destination module pin missing"
+                  assert "?v=GV-BLD-0374" in rc, "BLD 0374 module cache-buster missing"
+                  assert 'BUILD_NUMBER = "0374"' in rc and "const GV200001_BUILD='0374'" in rc and "const GV_RUNTIME='0374';" in rc, "BLD 0374 runtime identity missing"
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
                 assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
