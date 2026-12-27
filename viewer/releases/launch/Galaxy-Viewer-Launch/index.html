@@ -64,9 +64,11 @@ addEventListener('unhandledrejection',event=>{
   try{window.__GV_BOOT_ERRORS.push('UNHANDLED REJECTION: '+String(event?.reason?.stack||event?.reason?.message||event?.reason||'UNKNOWN REJECTION'))}catch(_){}
 });
 const paint2=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+let gvPythonFile='UNRESOLVED',gvPythonBuild='UNRESOLVED';
 try{
  await launcherFontReady;
  const p=JSON.parse(await read(BASE+'gv-current-viewer.json?t='+Date.now()));
+ gvPythonFile=String(p.viewer||'UNRESOLVED');gvPythonBuild=String(p.build||'UNRESOLVED');
  ver.textContent='VERSION '+String(p.version||'').toUpperCase();bld.textContent='BUILD '+String(p.build||'').toUpperCase();
  const identityStarted=performance.now();
 
@@ -166,7 +168,7 @@ try{
  window.GV_SPLASH_ACTIVE=false;window.GV_NAV_BACKGROUND_SUSPENDED=false;window.GV_NAV_HIPS_FETCH_SUSPENDED=false;
  curtain?.remove();splash?.remove();error.style.display='block';
  error.replaceChildren();
- const detail=document.createElement('pre');detail.textContent='GALAXY VIEWER FAILED TO LOAD — LAUNCH ROLL 0056\\n\\n'+String(e&&e.stack||e);
+ const detail=document.createElement('pre');detail.textContent='PYTHON SCRIPT: '+gvPythonFile+' | BUILD '+gvPythonBuild+'\\n\\nGALAXY VIEWER FAILED TO LOAD — LAUNCH ROLL 0057\\n\\n'+String(e&&e.stack||e);
  const actions=document.createElement('div');actions.id='repairActions';
  const repair=document.createElement('button');repair.type='button';repair.textContent='RUN REPAIR CHECK';
  const retry=document.createElement('button');retry.type='button';retry.textContent='RETRY LAUNCH';
