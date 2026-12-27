@@ -92,7 +92,7 @@ display(Javascript(r"""
 'use strict';
 const VERSION='RC-V1.0.0.9';
 const GV200001_BUILD='0363'
-const GV_RUNTIME='0312';
+const GV_RUNTIME='0364';
 const fresh=url=>`${url}${url.includes('?')?'&':'?'}v=GV200001-${GV200001_BUILD}-RELEASE-1.0.0.9-BUILD-${GV200001_BUILD}`;
 const requestPortraitLock=()=>{try{const lock=screen?.orientation?.lock;if(typeof lock==='function')Promise.resolve(lock.call(screen.orientation,'portrait-primary')).catch(()=>{})}catch(_){}};
 requestPortraitLock();
@@ -115,7 +115,7 @@ window.GV_BOOT_CONFIG=Object.freeze({
     providerArtworkUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@ae9eb4d29f5b0d6190bc72da3bca70b04eea6d23/viewer/modules/provider-artwork/gv-provider-artwork-0005.js',
     providerArtworkFallbackUrl:'https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/ae9eb4d29f5b0d6190bc72da3bca70b04eea6d23/viewer/modules/provider-artwork/gv-provider-artwork-0005.js',
     travelPresentationUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@96fc4601346db005026f89e4c7e61ce1ef8026c4/viewer/modules/random-galaxy/gv-random-travel-presentation-007.js',
-    destinationPresentationUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@release/viewer/modules/destination-presentation/gv-destination-presentation-0068.js?v=GV-BLD-0363',
+    destinationPresentationUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@247ac58865eee0ce89c60144ecea64ef4e663652/viewer/modules/destination-presentation/gv-destination-presentation-0068.js?v=GV-BLD-0364',
     fontsReadyUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@f8dd73fcf3c97102decf7c30e7dbb52db40cb71e/viewer/modules/font-readiness/gv-fonts-ready-0001.js'
 });
 
@@ -264,14 +264,14 @@ for(const key of [
      loadScript(config.headsUpDisplayUrl).catch(error=>{console.error('HEADS-UP DISPLAY LOAD FAILED',error)}),
      loadScript(config.travelPresentationUrl).catch(error=>{console.error('TRAVEL PRESENTATION LOAD FAILED',error)}),
      loadScript(config.destinationPresentationUrl).then(()=>{
-        if(window.GalaxyDestinationPresentation?.VERSION==='0070'&&typeof window.GalaxyDestinationPresentation.mount==='function')return;
-        throw new Error('DESTINATION PRESENTATION 0070 EXPORT MISSING AFTER PRIMARY LOAD');
+        if(window.GalaxyDestinationPresentation?.VERSION==='0071'&&window.GalaxyDestinationPresentation?.BUILD==='0364'&&typeof window.GalaxyDestinationPresentation.mount==='function')return;
+        throw new Error('DESTINATION PRESENTATION 0071 BUILD 0364 EXPORT MISSING AFTER PRIMARY LOAD');
       }).catch(error=>{
         console.error('DESTINATION PRESENTATION PRIMARY LOAD FAILED; RETRYING PINNED RAW SOURCE',error);
         const loaded=[...document.scripts].find(script=>script.src&&script.src.includes('/gv-destination-presentation-0068.js'));
         if(loaded)loaded.remove();
-        return loadScript('https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/release/viewer/modules/destination-presentation/gv-destination-presentation-0068.js?v=GV-BLD-0363-RAW').catch(rawError=>{console.error('DESTINATION RAW GITHUB FAILED; TRYING SAME-ORIGIN GITHUB PAGES',rawError);return loadScript('https://gear66me-ui.github.io/Galaxy_Viewer/viewer/modules/destination-presentation/gv-destination-presentation-0068.js?v=GV-BLD-0363-PAGES')}).then(()=>{
-          if(window.GalaxyDestinationPresentation?.VERSION!=='0070'||typeof window.GalaxyDestinationPresentation.mount!=='function')throw new Error('DESTINATION PRESENTATION 0070 EXPORT MISSING AFTER PRIMARY AND RAW FALLBACK');
+        return loadScript('https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/247ac58865eee0ce89c60144ecea64ef4e663652/viewer/modules/destination-presentation/gv-destination-presentation-0068.js?v=GV-BLD-0364-RAW').catch(rawError=>{console.error('DESTINATION RAW GITHUB FAILED; TRYING SAME-ORIGIN GITHUB PAGES',rawError);return loadScript('https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/247ac58865eee0ce89c60144ecea64ef4e663652/viewer/modules/destination-presentation/gv-destination-presentation-0068.js?v=GV-BLD-0364-PINNED')}).then(()=>{
+          if((window.GalaxyDestinationPresentation?.VERSION!=='0071'||window.GalaxyDestinationPresentation?.BUILD!=='0364'||typeof window.GalaxyDestinationPresentation.mount!=='function'))throw new Error('DESTINATION PRESENTATION 0071 BUILD 0364 EXPORT MISSING AFTER PRIMARY AND RAW FALLBACK');
         });
       })
  ]);
@@ -1254,7 +1254,7 @@ if(window.GalaxyNavigator?.VERSION!=='013'||typeof window.GalaxyNavigator.mount!
 
 if(window.GalaxyViewerHeadsUpDisplay?.VERSION!=='0005'||typeof window.GalaxyViewerHeadsUpDisplay.mount!=='function')throw new Error('HEADS-UP DISPLAY 0004 EXPORT MISSING');
 if(typeof window.GalaxyRandomTravelPresentation?.mount!=='function')throw new Error('RANDOM TRAVEL PRESENTATION EXPORT MISSING');
-if(window.GalaxyDestinationPresentation?.VERSION!=='0070'||typeof window.GalaxyDestinationPresentation.mount!=='function')throw new Error('DESTINATION PRESENTATION 0070 EXPORT MISSING');
+if((window.GalaxyDestinationPresentation?.VERSION!=='0071'||window.GalaxyDestinationPresentation?.BUILD!=='0364'||typeof window.GalaxyDestinationPresentation.mount!=='function'))throw new Error('DESTINATION PRESENTATION 0071 BUILD 0364 EXPORT MISSING');
 // Navigator is presentation: mount immediately. Route preparation must never block its appearance.
 const earlyNavigationHost=document.getElementById('gv-navigation-host');
 if(!earlyNavigationHost)throw new Error('REQUIRED HOST MISSING: navigation');
