@@ -1661,19 +1661,19 @@ jobs:
                   assert "gv-destination-presentation-0081.js" in rc and "dc7b68b3ca0a7b761794423f45e437c299acc845" in rc, "BLD 0375 immutable destination module pin missing"
                   assert "?v=GV-BLD-0375" in rc, "BLD 0375 module cache-buster missing"
                   assert 'BUILD_NUMBER = "0375"' in rc and "const GV200001_BUILD='0375'" in rc and "const GV_RUNTIME='0375';" in rc, "BLD 0375 runtime identity missing"
-               elif build == "0377":
-                   destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0084.js").read_text()
-                   assert "const VERSION='0084';" in destination and "const BUILD='0377';" in destination, "Active destination presentation 0084 / BLD 0377 missing"
-                   assert "gvdp-constellation-cell" in destination and "gvdp-constellation-title" in destination and "gvdp-constellation-value" in destination, "BLD 0377 dedicated CONST renderer missing"
-                   assert ".gvdp-hd-science .gvdp-constellation-cell{display:grid!important" in destination, "BLD 0377 constellation cell grid missing"
-                   assert ".gvdp-hd-science .gvdp-constellation-value{display:grid!important;place-items:center!important" in destination, "BLD 0377 constellation value centering missing"
-                   assert ".gvdp-hd-science .gvdp-constellation-value>span{display:-webkit-box!important" in destination, "BLD 0377 balanced two-line constellation names missing"
-                   assert "if(dem>=100)return(dem/1000).toFixed(2)+' BLY';" in destination and "if(dem>=1)return dem.toFixed(2)+' MLY';" in destination and "return(dem*1000).toFixed(2)+' KLY'" in destination, "BLD 0377 adaptive emission distance units missing"
-                   assert "gv-destination-presentation-0084.js" in rc and "788cc93ac037a958063c1b8e08a8000642cbd899" in rc, "BLD 0377 immutable destination module pin missing"
-                   assert "?v=GV-BLD-0377" in rc, "BLD 0377 module cache-buster missing"
-                   assert 'BUILD_NUMBER = "0377"' in rc and "const GV200001_BUILD='0377'" in rc and "const GV_RUNTIME='0377';" in rc, "BLD 0377 runtime identity missing"
-                   assert "VERSION==='0084'" in rc and "BUILD==='0377'" in rc, "BLD 0377 destination module boot guard mismatch"
-                   assert "PYTHON SCRIPT:" in launcher and "LAUNCH ROLL 0057" in launcher, "Launch failure must identify Python script and build before exception details"
+              elif build == "0377":
+                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0084.js").read_text()
+                  assert "const VERSION='0084';" in destination and "const BUILD='0377';" in destination, "Active destination presentation 0084 / BLD 0377 missing"
+                  assert "gvdp-constellation-cell" in destination and "gvdp-constellation-title" in destination and "gvdp-constellation-value" in destination, "BLD 0377 dedicated CONST renderer missing"
+                  assert ".gvdp-hd-science .gvdp-constellation-cell{display:grid!important" in destination, "BLD 0377 constellation cell grid missing"
+                  assert ".gvdp-hd-science .gvdp-constellation-value{display:grid!important;place-items:center!important" in destination, "BLD 0377 constellation value centering missing"
+                  assert ".gvdp-hd-science .gvdp-constellation-value>span{display:-webkit-box!important" in destination, "BLD 0377 balanced two-line constellation names missing"
+                  assert "if(dem>=100)return(dem/1000).toFixed(2)+' BLY';" in destination and "if(dem>=1)return dem.toFixed(2)+' MLY';" in destination and "return(dem*1000).toFixed(2)+' KLY'" in destination, "BLD 0377 adaptive emission distance units missing"
+                  assert "gv-destination-presentation-0084.js" in rc and "788cc93ac037a958063c1b8e08a8000642cbd899" in rc, "BLD 0377 immutable destination module pin missing"
+                  assert "?v=GV-BLD-0377" in rc, "BLD 0377 module cache-buster missing"
+                  assert 'BUILD_NUMBER = "0377"' in rc and "const GV200001_BUILD='0377'" in rc and "const GV_RUNTIME='0377';" in rc, "BLD 0377 runtime identity missing"
+                  assert "VERSION==='0084'" in rc and "BUILD==='0377'" in rc, "BLD 0377 destination module boot guard mismatch"
+                  assert "PYTHON SCRIPT:" in launcher and "LAUNCH ROLL 0057" in launcher, "Launch failure must identify Python script and build before exception details"
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
                 assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
