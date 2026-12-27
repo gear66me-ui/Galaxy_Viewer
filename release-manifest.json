@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "8e843178df978b942fedbff5c23311327bd78af2",
-  "build": "0371",
+  "sourceCommit": "7e28b92ddab3cbc18298ffc5f2fe460b09104262",
+  "build": "0372",
   "policy": "allowlist-only; no product image mirrors in deployment artifact",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0371.py"
+    "viewer/RC-V1.0.0.9-BLD-0372.py"
   ]
 }
