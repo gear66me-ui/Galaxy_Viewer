@@ -1666,7 +1666,7 @@ jobs:
                   assert "const VERSION='0084';" in destination and "const BUILD='0377';" in destination, "Active destination presentation 0084 / BLD 0377 missing"
                   assert "gvdp-constellation-cell" in destination and "gvdp-constellation-title" in destination and "gvdp-constellation-value" in destination, "BLD 0377 dedicated CONST renderer missing"
                   assert ".gvdp-hd-science .gvdp-constellation-cell{display:grid!important" in destination, "BLD 0377 constellation cell grid missing"
-                  assert ".gvdp-hd-science .gvdp-constellation-value{display:grid!important;place-items:center!important" in destination, "BLD 0377 constellation value centering missing"
+                  assert ".gvdp-hd-science>.gvdp-constellation-cell>.gvdp-constellation-subcell>.gvdp-constellation-value{display:flex!important;align-items:center!important;justify-content:center!important" in destination, "BLD 0377 constellation value centering missing"
                   assert ".gvdp-hd-science .gvdp-constellation-value>span{display:-webkit-box!important" in destination, "BLD 0377 balanced two-line constellation names missing"
                   assert "if(dem>=100)return(dem/1000).toFixed(2)+' BLY';" in destination and "if(dem>=1)return dem.toFixed(2)+' MLY';" in destination and "return(dem*1000).toFixed(2)+' KLY'" in destination, "BLD 0377 adaptive emission distance units missing"
                   assert "https://gear66me-ui.github.io/Galaxy_Viewer/viewer/modules/destination-presentation/gv-destination-presentation-0084.js?v=GV-BLD-0377-PAGES" in rc, "BLD 0377 GitHub Pages destination module URL missing"
