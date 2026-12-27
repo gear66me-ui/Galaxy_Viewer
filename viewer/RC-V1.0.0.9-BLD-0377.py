@@ -2679,8 +2679,8 @@ const crossFadeLabel=document.createElement('div');
 crossFadeLabel.textContent='X';
 Object.assign(crossFadeLabel.style,{
     position:'absolute',left:'50%',top:'155px',transform:'translateX(-50%)',
-    width:'70px',textAlign:'center',font:'400 9px/1.15 "GV Space Age","Space Age",Arial,sans-serif',
-    letterSpacing:'.5px',color:'#9ddcf4',
+    width:'70px',textAlign:'center',font:'400 10px/13px "GV Space Age","Space Age",Arial,sans-serif',
+    letterSpacing:'.36px',color:'#9ddcf4',
     textShadow:'0 0 3px rgba(224,246,255,.65),0 0 7px rgba(66,170,220,.45)',
     pointerEvents:'none',userSelect:'none',whiteSpace:'nowrap'
 });
@@ -2688,8 +2688,8 @@ const crossFadeLabel2=document.createElement('div');
 crossFadeLabel2.textContent='FADE';
 Object.assign(crossFadeLabel2.style,{
     position:'absolute',left:'50%',top:'166px',transform:'translateX(-50%)',
-    width:'70px',textAlign:'center',font:'400 9px/1.15 "GV Space Age","Space Age",Arial,sans-serif',
-    letterSpacing:'.5px',color:'#9ddcf4',
+    width:'70px',textAlign:'center',font:'400 10px/13px "GV Space Age","Space Age",Arial,sans-serif',
+    letterSpacing:'.36px',color:'#9ddcf4',
     textShadow:'0 0 3px rgba(224,246,255,.65),0 0 7px rgba(66,170,220,.45)',
     pointerEvents:'none',userSelect:'none',whiteSpace:'nowrap'
 });
@@ -3005,7 +3005,7 @@ gvZoomTitle.textContent='ZOOM';
 Object.assign(gvZoomTitle.style,{
  position:'absolute',left:'50%',right:'auto',width:'80px',transform:'translateX(-50%)',
  bottom:'-20px',height:'13px',textAlign:'center',
- font:'400 10.32px/13px "GV Space Age","Space Age",Arial,sans-serif',
+ font:'400 10px/13px "GV Space Age","Space Age",Arial,sans-serif',
  letterSpacing:'.36px',color:'#9ddcf4',
  textShadow:'0 0 3px rgba(224,246,255,.65),0 0 7px rgba(66,170,220,.45)',pointerEvents:'none'
 });
