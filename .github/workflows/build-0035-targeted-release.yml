@@ -1533,16 +1533,16 @@ jobs:
               assert "gv-course-two-line .gv-travel-course-prefix" in travel and "gv-course-two-line .gv-travel-course-name" in travel, "Both trip-planner lines must be centered"
               build0097 = (root / "viewer/archive/release-builds/RC-V1.0.0.9-BLD-0097.py").read_text()
               assert "travelPresentationUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@8ab7dbb04a42145dc972c600cb808bc73cec70bc/viewer/modules/random-galaxy/gv-random-travel-presentation-006.js'" in build0097, "Archived Build 0097 must retain its historically recorded trip-planner presentation pin"
-              if build == "0363":
+              if build == "0364":
                   destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0068.js").read_text()
-                  assert "const VERSION='0070';" in destination, "Active destination presentation 0070 missing"
+                  assert "const VERSION='0071';" in destination and "const BUILD='0364';" in destination, "Active destination presentation 0071 / BLD 0364 missing"
                   assert "function science(d)" in destination and "['DESIGNATION'" in destination and "['CONST'" in destination, "Six primary scientific cells missing"
                   assert "REDSHIFT" in destination and "DIST @ EMISSION" in destination and "FOV (ARC MIN)" in destination, "Three nested secondary scientific fields missing"
                   assert "hdScience.innerHTML=values.map(x=>hdCell(x[0],x[1],d)).join('')" in destination, "HD card must render the nested scientific cells"
                   assert "NINE SCIENTIFIC FIELDS:" in destination, "Nine-field accessibility description missing"
                   assert ".gvdp-hd-science .gvdp-cell>.gvdp-key[style]" in destination and ".gvdp-hd-science .gvdp-cell>.gvdp-emission-distance-key" in destination and ".gvdp-hd-science .gvdp-cell>.gvdp-fov-key" in destination, "Secondary-field visibility styling missing"
-                  assert "gv-destination-presentation-0068.js" in rc and "GV-BLD-0363" in rc, "BLD 0363 must load the updated destination module"
-                  assert 'BUILD_NUMBER = "0363"' in rc and "const GV200001_BUILD='0363'" in rc, "BLD 0363 runtime identity missing"
+                  assert "gv-destination-presentation-0068.js" in rc and "247ac58865eee0ce89c60144ecea64ef4e663652" in rc, "BLD 0364 must load the immutable destination module commit"
+                  assert 'BUILD_NUMBER = "0364"' in rc and "const GV200001_BUILD='0364'" in rc and "const GV_RUNTIME='0364';" in rc, "BLD 0364 runtime identity missing"
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
                 assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
@@ -2269,6 +2269,7 @@ jobs:
           PY
 
   stage-and-upload-pages:
+    needs: validate-and-deploy
     runs-on: ubuntu-latest
     steps:
       - name: Checkout release for Pages publication
