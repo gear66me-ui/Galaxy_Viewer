@@ -2396,6 +2396,34 @@ jobs:
               assert "if(exception?.mode==='edge-only')" in pipeline and "else if(highAspect)" in pipeline, "Vignette image-aspect and exception handling missing"
               assert "const vignetteBlob=await new Promise" in pipeline, "Vignette PNG output missing"
               print("BLD 0284 VERIFIED: Python/JavaScript syntax; restored original galaxy vignette and exception handling; proportional slider math; full-track pointer capture/release; blue/cyan rail; single zoom owner and HiPS throttling.")
+          elif pointer["build"] == "0377":
+              import subprocess
+              build_id = "0377"
+              source_path = "viewer/RC-V1.0.0.9-BLD-0377.py"
+              source = pathlib.Path(source_path).read_text()
+              module_path = pathlib.Path("viewer/modules/destination-presentation/gv-destination-presentation-0084.js")
+              module = module_path.read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0377"' in source
+              assert "const GV200001_BUILD='0377'" in source and "const GV_RUNTIME='0377';" in source
+              assert "const VERSION='0084';" in module and "const BUILD='0377';" in module
+              assert "Object.freeze({VERSION,BUILD,mount})" in module
+              assert "https://gear66me-ui.github.io/Galaxy_Viewer/viewer/modules/destination-presentation/gv-destination-presentation-0084.js?v=GV-BLD-0377-PAGES" in source
+              assert "VERSION==='0084'" in source and "BUILD==='0377'" in source
+              for field in ("REDSHIFT", "DIST @ EMISSION", "FOV (ARC MIN)"):
+                  assert field in module, f"BLD 0377 nested HD science field missing: {field}"
+              assert ".gvdp-hd-science .gvdp-constellation-cell{display:grid!important" in module
+              assert ".gvdp-hd-science>.gvdp-constellation-cell>.gvdp-constellation-subcell>.gvdp-constellation-value{display:flex!important;align-items:center!important;justify-content:center!important" in module
+              assert ".gvdp-hd-science .gvdp-constellation-cell .gvdp-constellation-value>span{display:-webkit-box!important" in module
+              assert "hdScience.innerHTML=values.map(x=>hdCell(x[0],x[1],d)).join('')" in module
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0377 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0377-runtime.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0377-runtime.js"], check=True)
+              subprocess.run(["node", "--check", str(module_path)], check=True)
+              print("BLD 0377 VERIFIED: Python/JavaScript syntax; destination presentation 0084 identity; Pages loader; constellation layout and centered values.")
           elif pointer["build"] in ("0364", "0365"):
               import subprocess
               build_id = pointer["build"]
