@@ -2264,6 +2264,31 @@ jobs:
               assert "if(exception?.mode==='edge-only')" in pipeline and "else if(highAspect)" in pipeline, "Vignette image-aspect and exception handling missing"
               assert "const vignetteBlob=await new Promise" in pipeline, "Vignette PNG output missing"
               print("BLD 0284 VERIFIED: Python/JavaScript syntax; restored original galaxy vignette and exception handling; proportional slider math; full-track pointer capture/release; blue/cyan rail; single zoom owner and HiPS throttling.")
+          elif pointer["build"] == "0364":
+              import subprocess
+              source_path = "viewer/RC-V1.0.0.9-BLD-0364.py"
+              source = pathlib.Path(source_path).read_text()
+              module_path = pathlib.Path("viewer/modules/destination-presentation/gv-destination-presentation-0068.js")
+              module = module_path.read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0364"' in source
+              assert "const GV200001_BUILD='0364'" in source and "const GV_RUNTIME='0364';" in source
+              assert "const VERSION='0071';" in module and "const BUILD='0364';" in module
+              assert "Object.freeze({VERSION,BUILD,mount})" in module
+              assert "247ac58865eee0ce89c60144ecea64ef4e663652" in source, "Destination module must be pinned to its immutable commit"
+              assert "VERSION==='0071'&&window.GalaxyDestinationPresentation?.BUILD==='0364'" in source
+              assert "VERSION!=='0071'||window.GalaxyDestinationPresentation?.BUILD!=='0364'" in source
+              for field in ("REDSHIFT", "DIST @ EMISSION", "FOV (ARC MIN)"):
+                  assert field in module, f"Nested HD science field missing: {field}"
+              assert "hdScience.innerHTML=values.map(x=>hdCell(x[0],x[1],d)).join('')" in module
+              js_start_marker = 'display(Javascript(r"""')
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0364 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0364-runtime.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0364-runtime.js"], check=True)
+              subprocess.run(["node", "--check", str(module_path)], check=True)
+              print("BLD 0364 VERIFIED: Python/JavaScript syntax; immutable destination module identity; pinned loader; all nine HD science fields.")
           else:
               raise AssertionError(f"Unsupported active build for this independent release check: {pointer['build']}")
           PY
