@@ -1593,6 +1593,16 @@ jobs:
                   assert "gv-destination-presentation-0074.js" in rc and "3deb8f918b95bcdae9d98785aa20e60f6c4e6b4f" in rc, "BLD 0368 must load immutable destination module"
                   assert "?v=GV-BLD-0368" in rc, "BLD 0368 destination module cache-buster missing"
                   assert 'BUILD_NUMBER = "0368"' in rc and "const GV200001_BUILD='0368'" in rc and "const GV_RUNTIME='0368';" in rc, "BLD 0368 runtime identity missing"
+              elif build == "0369":
+                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0075.js").read_text()
+                  assert "const VERSION='0076';" in destination and "const BUILD='0369';" in destination, "Active destination presentation 0076 / BLD 0369 missing"
+                  assert ".gvdp-grid .gvdp-cell{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;min-height:0!important;padding:3px 4px 4px!important" in destination, "BLD 0369 compact natural-height cell sizing missing"
+                  assert ".gvdp-grid .gvdp-subcell{display:grid!important;grid-template-rows:auto minmax(0,1fr)!important" in destination, "BLD 0369 compact title/value row layout missing"
+                  assert ".gvdp-grid .gvdp-subcell>.gvdp-value{display:flex!important;align-items:center!important;justify-content:center!important" in destination, "BLD 0369 compact value centering missing"
+                  assert "grid-template-rows:repeat(2,minmax(0,1fr))!important" in destination, "BLD 0369 paired HD subcell equal heights missing"
+                  assert "gv-destination-presentation-0075.js" in rc and "9ed88fc266fcb07c58613c73292ac27d8cb7170d" in rc, "BLD 0369 immutable destination module pin missing"
+                  assert "?v=GV-BLD-0369" in rc, "BLD 0369 module cache-buster missing"
+                  assert 'BUILD_NUMBER = "0369"' in rc and "const GV200001_BUILD='0369'" in rc and "const GV_RUNTIME='0369';" in rc, "BLD 0369 runtime identity missing"
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
                 assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
