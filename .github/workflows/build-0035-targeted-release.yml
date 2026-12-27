@@ -60,6 +60,7 @@ jobs:
           assert manifest.get("runtime") == [f"viewer/{expected_viewer}"], manifest
           assert manifest.get("sourceBranch") == "release", manifest
           rc = (root / "viewer" / pointer["viewer"]).read_text()
+          launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
           if build == "0218":
               import subprocess
               compile(rc, expected_viewer, "exec")
