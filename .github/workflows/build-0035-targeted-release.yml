@@ -1603,6 +1603,15 @@ jobs:
                   assert "gv-destination-presentation-0075.js" in rc and "9ed88fc266fcb07c58613c73292ac27d8cb7170d" in rc, "BLD 0369 immutable destination module pin missing"
                   assert "?v=GV-BLD-0369" in rc, "BLD 0369 module cache-buster missing"
                   assert 'BUILD_NUMBER = "0369"' in rc and "const GV200001_BUILD='0369'" in rc and "const GV_RUNTIME='0369';" in rc, "BLD 0369 runtime identity missing"
+              elif build == "0370":
+                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0076.js").read_text()
+                  assert "const VERSION='0077';" in destination and "const BUILD='0370';" in destination, "Active destination presentation 0077 / BLD 0370 missing"
+                  assert "['CONSTELLATION',d?.constellation]" in destination, "BLD 0370 full constellation title missing"
+                  assert ".gvdp-grid .gvdp-subcell>.gvdp-key{display:flex!important;align-items:center!important;justify-content:center!important" in destination, "BLD 0370 constellation title centering missing"
+                  assert ".gvdp-grid .gvdp-subcell>.gvdp-value{display:flex!important;align-items:center!important;justify-content:center!important" in destination, "BLD 0370 constellation value centering missing"
+                  assert "gv-destination-presentation-0076.js" in rc and "561323e9f62b4abfafcb3bf896d521d4940fc526" in rc, "BLD 0370 immutable destination module pin missing"
+                  assert "?v=GV-BLD-0370" in rc, "BLD 0370 module cache-buster missing"
+                  assert 'BUILD_NUMBER = "0370"' in rc and "const GV200001_BUILD='0370'" in rc and "const GV_RUNTIME='0370';" in rc, "BLD 0370 runtime identity missing"
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
                 assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
