@@ -264,7 +264,7 @@ for(const key of [
      loadScript(config.headsUpDisplayUrl).catch(error=>{console.error('HEADS-UP DISPLAY LOAD FAILED',error)}),
      loadScript(config.travelPresentationUrl).catch(error=>{console.error('TRAVEL PRESENTATION LOAD FAILED',error)}),
      loadScript(config.destinationPresentationUrl).then(()=>{
-        if(window.GalaxyDestinationPresentation?.VERSION==='0066'&&typeof window.GalaxyDestinationPresentation.mount==='function')return;
+        if(window.GalaxyDestinationPresentation?.VERSION==='0067'&&typeof window.GalaxyDestinationPresentation.mount==='function')return;
         throw new Error('DESTINATION PRESENTATION 0067 EXPORT MISSING AFTER PRIMARY LOAD');
       }).catch(error=>{
         console.error('DESTINATION PRESENTATION PRIMARY LOAD FAILED; RETRYING PINNED RAW SOURCE',error);
