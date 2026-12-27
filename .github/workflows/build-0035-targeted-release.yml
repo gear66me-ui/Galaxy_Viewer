@@ -1630,6 +1630,16 @@ jobs:
                   assert "gv-destination-presentation-0078.js" in rc and "85dda75b84177a7cdeffdd0c14a3651c0ba96fad" in rc, "BLD 0372 immutable destination module pin missing"
                   assert "?v=GV-BLD-0372" in rc, "BLD 0372 module cache-buster missing"
                   assert 'BUILD_NUMBER = "0372"' in rc and "const GV200001_BUILD='0372'" in rc and "const GV_RUNTIME='0372';" in rc, "BLD 0372 runtime identity missing"
+              elif build == "0373":
+                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0079.js").read_text()
+                  assert "const VERSION='0080';" in destination and "const BUILD='0373';" in destination, "Active destination presentation 0080 / BLD 0373 missing"
+                  assert ".gvdp-hd-science .gvdp-subcell>.gvdp-key{display:flex!important;align-items:center!important;justify-content:center!important" in destination, "BLD 0373 HD title horizontal/vertical alignment missing"
+                  assert "text-align:center!important;text-align-last:center!important" in destination, "BLD 0373 HD title text centering missing"
+                  assert ".gvdp-hd-science .gvdp-subcell>.gvdp-value{display:flex!important;align-items:center!important;justify-content:center!important" in destination, "BLD 0373 HD value centering missing"
+                  assert "if(dem>=100)return(dem/1000).toFixed(2)+' BLY';" in destination and "if(dem>=1)return dem.toFixed(2)+' MLY';" in destination and "return(dem*1000).toFixed(2)+' KLY'" in destination, "BLD 0373 adaptive emission distance units missing"
+                  assert "gv-destination-presentation-0079.js" in rc and "17b8bd90b164a799901eb089b5e62d01259fe732" in rc, "BLD 0373 immutable destination module pin missing"
+                  assert "?v=GV-BLD-0373" in rc, "BLD 0373 module cache-buster missing"
+                  assert 'BUILD_NUMBER = "0373"' in rc and "const GV200001_BUILD='0373'" in rc and "const GV_RUNTIME='0373';" in rc, "BLD 0373 runtime identity missing"
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
                 assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
