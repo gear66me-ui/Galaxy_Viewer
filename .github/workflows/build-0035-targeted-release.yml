@@ -1580,6 +1580,19 @@ jobs:
                   assert "hdScience.innerHTML=values.map(x=>hdCell(x[0],x[1],d)).join('')" in destination, "BLD 0367 HD card renderer missing"
                   assert "gv-destination-presentation-0073.js" in rc and "be0e5751bfb5ff73d78c8fc3d1bceec442097b89" in rc, "BLD 0367 must load the immutable destination module commit"
                   assert 'BUILD_NUMBER = "0367"' in rc and "const GV200001_BUILD='0367'" in rc and "const GV_RUNTIME='0367';" in rc, "BLD 0367 runtime identity missing"
+              elif build == "0368":
+                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0074.js").read_text()
+                  assert "const VERSION='0075';" in destination and "const BUILD='0368';" in destination, "Active destination presentation 0075 / BLD 0368 missing"
+                  assert "const cell=(k,v)=>'<div class=\"gvdp-cell\"><div class=\"gvdp-subcell\">" in destination, "BLD 0368 six-cell subcell markup missing"
+                  assert ".gvdp-grid .gvdp-cell{display:flex!important;flex-direction:column!important" in destination, "BLD 0368 compact destination cell layout missing"
+                  assert ".gvdp-grid .gvdp-subcell{display:grid!important;grid-template-rows:auto minmax(0,1fr)!important" in destination, "BLD 0368 compact title/value row layout missing"
+                  assert ".gvdp-grid .gvdp-subcell>.gvdp-value{display:flex!important;align-items:center!important;justify-content:center!important" in destination, "BLD 0368 compact value vertical centering missing"
+                  assert "gvdp-paired-cell" in destination and "grid-template-rows:repeat(2,minmax(0,1fr))!important" in destination, "BLD 0368 equal-height paired HD subcells missing"
+                  assert ".gvdp-hd-science .gvdp-subcell>.gvdp-value" in destination, "BLD 0368 HD value centering missing"
+                  assert "hdScience.innerHTML=values.map(x=>hdCell(x[0],x[1],d)).join('')" in destination, "BLD 0368 HD card renderer missing"
+                  assert "gv-destination-presentation-0074.js" in rc and "3deb8f918b95bcdae9d98785aa20e60f6c4e6b4f" in rc, "BLD 0368 must load immutable destination module"
+                  assert "?v=GV-BLD-0368" in rc, "BLD 0368 destination module cache-buster missing"
+                  assert 'BUILD_NUMBER = "0368"' in rc and "const GV200001_BUILD='0368'" in rc and "const GV_RUNTIME='0368';" in rc, "BLD 0368 runtime identity missing"
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
                 assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
