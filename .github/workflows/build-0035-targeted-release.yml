@@ -1570,6 +1570,16 @@ jobs:
                   assert "align-items:center!important;justify-content:center!important" in destination, "BLD 0366 subcell content centering missing"
                   assert "gv-destination-presentation-0072.js" in rc and "f7b990146885792e8e58e6c23f59bce8cc60b560" in rc, "BLD 0366 must load the immutable destination module commit"
                   assert 'BUILD_NUMBER = "0366"' in rc and "const GV200001_BUILD='0366'" in rc and "const GV_RUNTIME='0366';" in rc, "BLD 0366 runtime identity missing"
+              elif build == "0367":
+                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0073.js").read_text()
+                  assert "const VERSION='0074';" in destination and "const BUILD='0367';" in destination, "Active destination presentation 0074 / BLD 0367 missing"
+                  assert "const sub=(label,value,extra='')" in destination and "gvdp-subcell" in destination, "BLD 0367 uniform title/value subcell markup missing"
+                  assert "gvdp-paired-cell" in destination and "grid-template-rows:repeat(2,minmax(0,1fr))!important" in destination, "BLD 0367 equal-height paired subcells missing"
+                  assert "grid-template-rows:auto minmax(0,1fr)!important" in destination, "BLD 0367 title plus centered remaining-space value layout missing"
+                  assert "align-items:center!important;justify-content:center!important" in destination, "BLD 0367 value centering missing"
+                  assert "hdScience.innerHTML=values.map(x=>hdCell(x[0],x[1],d)).join('')" in destination, "BLD 0367 HD card renderer missing"
+                  assert "gv-destination-presentation-0073.js" in rc and "be0e5751bfb5ff73d78c8fc3d1bceec442097b89" in rc, "BLD 0367 must load the immutable destination module commit"
+                  assert 'BUILD_NUMBER = "0367"' in rc and "const GV200001_BUILD='0367'" in rc and "const GV_RUNTIME='0367';" in rc, "BLD 0367 runtime identity missing"
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
                 assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
