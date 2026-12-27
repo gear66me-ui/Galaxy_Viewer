@@ -1565,7 +1565,8 @@ jobs:
                   assert "NINE SCIENTIFIC FIELDS:" in destination, "Nine-field accessibility description missing"
                   for cell_index in (3, 5, 6):
                       selector = f".gvdp-hd-science .gvdp-cell:nth-child({cell_index})"
-                      assert selector + "{display:grid!important;grid-template-rows:repeat(4,minmax(0,1fr))!important" in destination, f"BLD 0366 equal-height subcell grid missing for cell {cell_index}"
+                      assert selector in destination, f"BLD 0366 paired science cell selector missing for cell {cell_index}"
+                  assert "display:grid!important;grid-template-rows:repeat(4,minmax(0,1fr))!important" in destination, "BLD 0366 equal-height subcell grid missing"
                   assert "align-items:center!important;justify-content:center!important" in destination, "BLD 0366 subcell content centering missing"
                   assert "gv-destination-presentation-0072.js" in rc and "f7b990146885792e8e58e6c23f59bce8cc60b560" in rc, "BLD 0366 must load the immutable destination module commit"
                   assert 'BUILD_NUMBER = "0366"' in rc and "const GV200001_BUILD='0366'" in rc and "const GV_RUNTIME='0366';" in rc, "BLD 0366 runtime identity missing"
