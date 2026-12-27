@@ -1621,6 +1621,15 @@ jobs:
                   assert "gv-destination-presentation-0077.js" in rc and "b25eb025cece3dd57c2cc079a5f40211df65dd62" in rc, "BLD 0371 immutable destination module pin missing"
                   assert "?v=GV-BLD-0371" in rc, "BLD 0371 module cache-buster missing"
                   assert 'BUILD_NUMBER = "0371"' in rc and "const GV200001_BUILD='0371'" in rc and "const GV_RUNTIME='0371';" in rc, "BLD 0371 runtime identity missing"
+              elif build == "0372":
+                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0078.js").read_text()
+                  assert "const VERSION='0079';" in destination and "const BUILD='0372';" in destination, "Active destination presentation 0079 / BLD 0372 missing"
+                  assert "if(dem>=100)return(dem/1000).toFixed(2)+' BLY';" in destination, "BLD 0372 BLY emission distance formatting missing"
+                  assert "if(dem>=1)return dem.toFixed(2)+' MLY';" in destination, "BLD 0372 MLY emission distance formatting missing"
+                  assert "return(dem*1000).toFixed(2)+' KLY'" in destination, "BLD 0372 KLY emission distance formatting missing"
+                  assert "gv-destination-presentation-0078.js" in rc and "85dda75b84177a7cdeffdd0c14a3651c0ba96fad" in rc, "BLD 0372 immutable destination module pin missing"
+                  assert "?v=GV-BLD-0372" in rc, "BLD 0372 module cache-buster missing"
+                  assert 'BUILD_NUMBER = "0372"' in rc and "const GV200001_BUILD='0372'" in rc and "const GV_RUNTIME='0372';" in rc, "BLD 0372 runtime identity missing"
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
                 assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
