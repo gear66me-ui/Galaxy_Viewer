@@ -2616,6 +2616,34 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0381-runtime.js"], check=True)
               subprocess.run(["node", "--check", str(module_path)], check=True)
               print("BLD 0381 VERIFIED: new destination module, presentation short-form name, full HD name, every cell centered horizontally and vertically, Python/JavaScript syntax.")
+          elif pointer["build"] == "0386":
+              import subprocess
+              source_path = "viewer/RC-V1.0.0.9-BLD-0386.py"
+              source = pathlib.Path(source_path).read_text()
+              module_path = pathlib.Path("viewer/modules/destination-presentation/gv-destination-presentation-0094.js")
+              module = module_path.read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0386"' in source
+              assert "const GV200001_BUILD='0386'" in source and "const GV_RUNTIME='0386';" in source
+              assert 'ALADIN_VERSION = "3.9.5"' in source
+              assert "viewer/vendor/aladin-lite/3.9.5/aladin.js" in source
+              assert "viewer/vendor/aladin-lite/3.9.5/aladin.css" in source
+              assert 'const VERSION=\'0094\';' in module and 'const BUILD=\'0385\';' in module
+              assert "VERSION==='0094'&&window.GalaxyDestinationPresentation?.BUILD==='0385'" in source
+              assert "VERSION!=='0094'||window.GalaxyDestinationPresentation?.BUILD!=='0385'" in source
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0386 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0386-runtime.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0386-runtime.js"], check=True)
+              subprocess.run(["node", "--check", str(module_path)], check=True)
+              aladin_js = pathlib.Path("viewer/vendor/aladin-lite/3.9.5/aladin.js").read_text()
+              aladin_css = pathlib.Path("viewer/vendor/aladin-lite/3.9.5/aladin.css").read_text()
+              assert 'const VA="3.9.5"' in aladin_js, "Mirrored Aladin JS version marker mismatch"
+              assert ".aladin-container" in aladin_css, "Mirrored Aladin CSS missing expected container styles"
+              subprocess.run(["node", "--check", "viewer/vendor/aladin-lite/3.9.5/aladin.js"], check=True)
+              print("BLD 0386 VERIFIED: Aladin Lite 3.9.5 mirror, pinned runtime, destination module, Python/JavaScript syntax.")
           elif pointer["build"] in ("0364", "0365"):
               import subprocess
               build_id = pointer["build"]
