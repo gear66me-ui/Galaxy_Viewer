@@ -265,14 +265,14 @@ for(const key of [
      loadScript(config.headsUpDisplayUrl).catch(error=>{console.error('HEADS-UP DISPLAY LOAD FAILED',error)}),
      loadScript(config.travelPresentationUrl).catch(error=>{console.error('TRAVEL PRESENTATION LOAD FAILED',error)}),
      loadScript(config.destinationPresentationUrl).then(()=>{
-        if(window.GalaxyDestinationPresentation?.VERSION==='0084'&&window.GalaxyDestinationPresentation?.BUILD==='0377'&&typeof window.GalaxyDestinationPresentation.mount==='function')return;
-        throw new Error('DESTINATION PRESENTATION 0084 BUILD 0377 EXPORT MISSING AFTER PRIMARY LOAD');
+        if(window.GalaxyDestinationPresentation?.VERSION==='0085'&&window.GalaxyDestinationPresentation?.BUILD==='0377'&&typeof window.GalaxyDestinationPresentation.mount==='function')return;
+        throw new Error('DESTINATION PRESENTATION 0085 BUILD 0377 EXPORT MISSING AFTER PRIMARY LOAD');
       }).catch(error=>{
         console.error('DESTINATION PRESENTATION PRIMARY LOAD FAILED; RETRYING PINNED RAW SOURCE',error);
-        const loaded=[...document.scripts].find(script=>script.src&&script.src.includes('/gv-destination-presentation-0084.js'));
+        const loaded=[...document.scripts].find(script=>script.src&&script.src.includes('/gv-destination-presentation-0085.js'));
         if(loaded)loaded.remove();
-        return loadScript('https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/788cc93ac037a958063c1b8e08a8000642cbd899/viewer/modules/destination-presentation/gv-destination-presentation-0084.js?v=GV-BLD-0377-RAW').catch(rawError=>{console.error('DESTINATION RAW GITHUB FAILED; TRYING SAME-ORIGIN GITHUB PAGES',rawError);return loadScript('https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/788cc93ac037a958063c1b8e08a8000642cbd899/viewer/modules/destination-presentation/gv-destination-presentation-0084.js?v=GV-BLD-0377-PINNED')}).then(()=>{
-          if((window.GalaxyDestinationPresentation?.VERSION!=='0084'||window.GalaxyDestinationPresentation?.BUILD!=='0377'||typeof window.GalaxyDestinationPresentation.mount!=='function'))throw new Error('DESTINATION PRESENTATION 0084 BUILD 0377 EXPORT MISSING AFTER PRIMARY AND RAW FALLBACK');
+        return loadScript('https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/72a573bc20b27f86232772be0fefc77bc864dd95/viewer/modules/destination-presentation/gv-destination-presentation-0085.js?v=GV-BLD-0377-RAW').catch(rawError=>{console.error('DESTINATION RAW GITHUB FAILED; TRYING SAME-ORIGIN GITHUB PAGES',rawError);return loadScript('https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/72a573bc20b27f86232772be0fefc77bc864dd95/viewer/modules/destination-presentation/gv-destination-presentation-0085.js?v=GV-BLD-0377-PINNED')}).then(()=>{
+          if((window.GalaxyDestinationPresentation?.VERSION!=='0085'||window.GalaxyDestinationPresentation?.BUILD!=='0377'||typeof window.GalaxyDestinationPresentation.mount!=='function'))throw new Error('DESTINATION PRESENTATION 0085 BUILD 0377 EXPORT MISSING AFTER PRIMARY AND RAW FALLBACK');
         });
       })
  ]);
@@ -1255,7 +1255,7 @@ if(window.GalaxyNavigator?.VERSION!=='013'||typeof window.GalaxyNavigator.mount!
 
 if(window.GalaxyViewerHeadsUpDisplay?.VERSION!=='0005'||typeof window.GalaxyViewerHeadsUpDisplay.mount!=='function')throw new Error('HEADS-UP DISPLAY 0004 EXPORT MISSING');
 if(typeof window.GalaxyRandomTravelPresentation?.mount!=='function')throw new Error('RANDOM TRAVEL PRESENTATION EXPORT MISSING');
-if((window.GalaxyDestinationPresentation?.VERSION!=='0084'||window.GalaxyDestinationPresentation?.BUILD!=='0377'||typeof window.GalaxyDestinationPresentation.mount!=='function'))throw new Error('DESTINATION PRESENTATION 0084 BUILD 0377 EXPORT MISSING');
+if((window.GalaxyDestinationPresentation?.VERSION!=='0085'||window.GalaxyDestinationPresentation?.BUILD!=='0377'||typeof window.GalaxyDestinationPresentation.mount!=='function'))throw new Error('DESTINATION PRESENTATION 0085 BUILD 0377 EXPORT MISSING');
 // Navigator is presentation: mount immediately. Route preparation must never block its appearance.
 const earlyNavigationHost=document.getElementById('gv-navigation-host');
 if(!earlyNavigationHost)throw new Error('REQUIRED HOST MISSING: navigation');
