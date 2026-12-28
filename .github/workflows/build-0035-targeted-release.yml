@@ -1760,7 +1760,9 @@ jobs:
                   subprocess.run(["node", "--check", "/tmp/gv-build-0381-runtime.js"], check=True)
                   subprocess.run(["node", "--check", "/tmp/gv-destination-0090.js"], check=True)
                   print("BLD 0381 VERIFIED: presentation short name, full VIEW IN HD name, uniform horizontal/vertical centering in every field on both cards; Python/JavaScript syntax.")
-              elif build != "0386":
+              elif build == "0386":
+                destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0094.js").read_text()
+              else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
                 assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
                 assert "presentMly*1_000_000/(1+z)" in destination, "Emission distance must use distance divided by (1 + redshift)"
