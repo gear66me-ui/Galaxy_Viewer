@@ -2409,25 +2409,28 @@ jobs:
               build_id = "0378"
               source_path = "viewer/RC-V1.0.0.9-BLD-0378.py"
               source = pathlib.Path(source_path).read_text()
-              module_path = pathlib.Path("viewer/modules/destination-presentation/gv-destination-presentation-0086.js")
+              module_path = pathlib.Path("viewer/modules/destination-presentation/gv-destination-presentation-0087.js")
               module = module_path.read_text()
               compile(source, source_path, "exec")
               assert 'BUILD_NUMBER = "0378"' in source
               assert "const GV200001_BUILD='0378'" in source and "const GV_RUNTIME='0378';" in source
-              assert "const VERSION='0086';" in module and "const BUILD='0378';" in module
+              assert "const VERSION='0087';" in module and "const BUILD='0378';" in module
               assert "Object.freeze({VERSION,BUILD,mount})" in module
-              assert "https://gear66me-ui.github.io/Galaxy_Viewer/viewer/modules/destination-presentation/gv-destination-presentation-0086.js?v=GV-BLD-0378-PAGES" in source
-              assert "VERSION==='0086'" in source and "BUILD==='0378'" in source
+              assert "https://gear66me-ui.github.io/Galaxy_Viewer/viewer/modules/destination-presentation/gv-destination-presentation-0087.js?v=GV-BLD-0378-PAGES" in source
+              assert "VERSION==='0087'" in source and "BUILD==='0378'" in source
               for field in ("REDSHIFT", "DIST @ EMISSION", "FOV (ARC MIN)"):
                   assert field in module, f"BLD 0378 nested HD science field missing: {field}"
               assert ".gvdp-hd-science .gvdp-constellation-cell{display:grid!important" in module
               assert ".gvdp-hd-science>.gvdp-constellation-cell>.gvdp-constellation-subcell>.gvdp-constellation-value{display:flex!important;align-items:center!important;justify-content:center!important" in module
               assert ".gvdp-hd-science .gvdp-constellation-cell .gvdp-constellation-value>span{display:-webkit-box!important" in module
               assert "hdScience.innerHTML=values.map(x=>hdCell(x[0],x[1],d)).join('')" in module
-              assert "const label=k==='NAME / PSEUDONYM'?'NAME/PSEUDO':k" in module, "Compact NAME/PSEUDO label must be limited to the destination card renderer"
-              assert "grid.innerHTML=values.map(x=>cell(x[0],x[1])).join('');" in module, "Regular VIEW card must retain full NAME / PSEUDONYM"
-              assert "if(k==='NAME / PSEUDONYM')return destinationCell(k,v);" in module, "Only HD DESTINATION may abbreviate the name label"
-              assert "if(k==='NAME / PSEUDONYM')return cell('NAME/PSEUDO',v)" not in module, "HD view must retain NAME / PSEUDONYM"
+              assert "const label=k==='NAME / PSEUDONYM'?'NAME/PSEUDO':k" in module, "Compact NAME/PSEUDO label renderer missing"
+              assert "grid.innerHTML=values.map(x=>destinationCell(x[0],x[1])).join('');" in module, "HD DESTINATION card must use compact NAME/PSEUDO"
+              assert "if(k==='NAME / PSEUDONYM')return cell(k,v);" in module, "HD viewport must retain full NAME / PSEUDONYM"
+              assert "if(k==='NAME / PSEUDONYM')return destinationCell(k,v);" not in module, "HD viewport must not use compact label"
+              assert "s.id='gv-destination-presentation-style-0087';" in module, "Versioned stylesheet must refresh cached presentation styles"
+              assert ".gvdp-grid .gvdp-cell .gvdp-key,.gvdp-hd-science .gvdp-cell .gvdp-key{text-align:center!important;text-align-last:center!important}" in module
+              assert ".gvdp-info-title{text-align:center!important}" in module
               js_start_marker = 'display(Javascript(r"""'
               js_start = source.index(js_start_marker) + len(js_start_marker)
               js_end = source.rfind('"""))')
@@ -2438,7 +2441,7 @@ jobs:
               assert "grid-template-rows:repeat(2,minmax(0,1fr))!important" in module, "BLD 0378 uniform label/value centering missing"
               assert ".gvdp-hd-science>.gvdp-cell:nth-child(1)" in module and ".gvdp-hd-science>.gvdp-cell.gvdp-paired-cell:nth-child(3)" in module, "BLD 0378 first and paired HD cells must share centering layout"
               assert ".gvdp-grid .gvdp-subcell>.gvdp-key,.gvdp-grid .gvdp-subcell>.gvdp-value,.gvdp-hd-science .gvdp-subcell>.gvdp-key,.gvdp-hd-science .gvdp-subcell>.gvdp-value" in module
-              print("BLD 0378 VERIFIED: Python/JavaScript syntax; destination presentation 0086 identity; Pages loader; constellation layout and centered values.")
+              print("BLD 0378 VERIFIED: Python/JavaScript syntax; destination presentation 0087 identity; Pages loader; constellation layout and centered values.")
           elif pointer["build"] in ("0364", "0365"):
               import subprocess
               build_id = pointer["build"]
