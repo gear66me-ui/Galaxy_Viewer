@@ -47,7 +47,7 @@ jobs:
           console.log('ROUTE ENGINE 002 SYNTAX AND EXPORT VERIFIED');
           NODE
           python3 - <<'PY'
-          import json, pathlib, re, sys
+          import json, pathlib, re, sys, subprocess
           root = pathlib.Path(".")
           pointer = json.loads((root / "viewer/gv-current-viewer.json").read_text())
           manifest = json.loads((root / "release-manifest.json").read_text())
