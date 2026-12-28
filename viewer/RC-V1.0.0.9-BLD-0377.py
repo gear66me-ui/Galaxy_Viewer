@@ -271,7 +271,7 @@ for(const key of [
         console.error('DESTINATION PRESENTATION PRIMARY LOAD FAILED; RETRYING PINNED RAW SOURCE',error);
         const loaded=[...document.scripts].find(script=>script.src&&script.src.includes('/gv-destination-presentation-0085.js'));
         if(loaded)loaded.remove();
-        return loadScript('https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/72a573bc20b27f86232772be0fefc77bc864dd95/viewer/modules/destination-presentation/gv-destination-presentation-0085.js?v=GV-BLD-0377-RAW').catch(rawError=>{console.error('DESTINATION RAW GITHUB FAILED; TRYING SAME-ORIGIN GITHUB PAGES',rawError);return loadScript('https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/72a573bc20b27f86232772be0fefc77bc864dd95/viewer/modules/destination-presentation/gv-destination-presentation-0085.js?v=GV-BLD-0377-PINNED')}).then(()=>{
+        return loadScript('https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/0dd1e5616c8fbc8a6d33c31aafa786682203dc75/viewer/modules/destination-presentation/gv-destination-presentation-0085.js?v=GV-BLD-0377-RAW').catch(rawError=>{console.error('DESTINATION RAW GITHUB FAILED; TRYING SAME-ORIGIN GITHUB PAGES',rawError);return loadScript('https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/0dd1e5616c8fbc8a6d33c31aafa786682203dc75/viewer/modules/destination-presentation/gv-destination-presentation-0085.js?v=GV-BLD-0377-PINNED')}).then(()=>{
           if((window.GalaxyDestinationPresentation?.VERSION!=='0085'||window.GalaxyDestinationPresentation?.BUILD!=='0377'||typeof window.GalaxyDestinationPresentation.mount!=='function'))throw new Error('DESTINATION PRESENTATION 0085 BUILD 0377 EXPORT MISSING AFTER PRIMARY AND RAW FALLBACK');
         });
       })
