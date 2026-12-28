@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const VERSION='0084';
+const VERSION='0085';
 const BUILD='0377';
 const FONT='https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d85d91201ea52aa6524a62394fc81b450b15ac23/viewer/artwork/Fonts/Space%20Age%20Regular/Space%20Age%20Regular.otf';
 const ART='https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/release/viewer/artwork/';
