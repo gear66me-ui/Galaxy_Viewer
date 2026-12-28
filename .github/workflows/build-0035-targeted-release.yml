@@ -1665,7 +1665,8 @@ jobs:
               elif build == "0377":
                   destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0085.js").read_text()
                   assert "const VERSION='0085';" in destination and "const BUILD='0377';" in destination, "Active destination presentation 0085 / BLD 0377 missing"
-                  assert "['NAME/PSEUDO',d?.pseudonym||d?.commonName||d?.name]" in destination, "BLD 0377 single-line NAME/PSEUDO header missing"
+                  assert "function science(d){const D=distance(d),A=age(d),S=size(d);return [['DESIGNATION',d?.designation],['NAME / PSEUDONYM',d?.pseudonym||d?.commonName||d?.name]" in destination, "BLD 0377 regular VIEW card must retain full NAME / PSEUDONYM label"
+                  assert "if(k==='NAME / PSEUDONYM')return cell('NAME/PSEUDO',v);" in destination, "BLD 0377 HD DESTINATION card must use abbreviated NAME/PSEUDO label only"
                   assert "gvdp-constellation-cell" in destination and "gvdp-constellation-title" in destination and "gvdp-constellation-value" in destination, "BLD 0377 dedicated CONST renderer missing"
                   assert ".gvdp-hd-science .gvdp-constellation-cell{display:grid!important" in destination, "BLD 0377 constellation cell grid missing"
                   assert ".gvdp-hd-science>.gvdp-constellation-cell>.gvdp-constellation-subcell>.gvdp-constellation-value{display:flex!important;align-items:center!important;justify-content:center!important" in destination, "BLD 0377 constellation value centering missing"
