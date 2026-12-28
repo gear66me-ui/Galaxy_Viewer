@@ -1501,8 +1501,17 @@ jobs:
               pins = set(re.findall(r"https://cdn\.jsdelivr\.net/gh/gear66me-ui/Galaxy_Viewer@([0-9a-f]{40})", rc))
               expected_pin_count = 12 if build in ("0380", "0381") else 11
               assert len(pins) == expected_pin_count, f"Expected {expected_pin_count} unique immutable jsDelivr dependency revisions; found {len(pins)}"
-              assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d85d91201ea52aa6524a62394fc81b450b15ac23/viewer/vendor/aladin-lite/3.8.2/aladin.js" in rc
-              assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d85d91201ea52aa6524a62394fc81b450b15ac23/aladin-source-clone/src/css/aladin.css" in rc
+              if build == "0386":
+                  assert "ALADIN_VERSION = \"3.9.5\"" in rc, "BLD 0386 must declare Aladin Lite 3.9.5"
+                  assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@a4eda77cf49c5dfbf84c32e86882b74d5f666d/viewer/vendor/aladin-lite/3.9.5/aladin.js" in rc, "BLD 0386 JavaScript must load the mirrored Aladin 3.9.5 runtime"
+                  assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@a4eda77cf49c5dfbf84c32e86882b74d5f666d/viewer/vendor/aladin-lite/3.9.5/aladin.css" in rc, "BLD 0386 CSS must load the mirrored Aladin 3.9.5 stylesheet"
+                  vendor395 = (root / "viewer/vendor/aladin-lite/3.9.5/aladin.js").read_text()
+                  assert 'const VA="3.9.5"' in vendor395, "Mirrored Aladin 3.9.5 JavaScript version marker missing"
+                  assert (root / "viewer/vendor/aladin-lite/3.9.5/aladin.css").is_file(), "Mirrored Aladin 3.9.5 CSS missing"
+                  subprocess.run(["node", "--check", "viewer/vendor/aladin-lite/3.9.5/aladin.js"], check=True)
+              else:
+                  assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d85d91201ea52aa6524a62394fc81b450b15ac23/viewer/vendor/aladin-lite/3.8.2/aladin.js" in rc
+                  assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d85d91201ea52aa6524a62394fc81b450b15ac23/aladin-source-clone/src/css/aladin.css" in rc
               assert "function gvUpdateLivePhysicalScale()" in rc
               ruler = rc[rc.index("function gvUpdateLivePhysicalScale()"):rc.index("function gvHideEarthDistance")]
               assert "const maximumFovDegrees=avmFovX*4" in ruler and "if(rawFovX>maximumFovDegrees)" in ruler, "Physical ruler must hide above 4x selected image AVM FOVX"
