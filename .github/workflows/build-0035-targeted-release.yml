@@ -1680,6 +1680,25 @@ jobs:
                   assert 'BUILD_NUMBER = "0378"' in rc and "const GV200001_BUILD='0378'" in rc and "const GV_RUNTIME='0378';" in rc
                   assert "VERSION==='0088'" in rc and "BUILD==='0378'" in rc
                   assert "PYTHON SCRIPT:" in launcher and "LAUNCH ROLL 0057" in launcher
+              elif build == "0379":
+                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0088.js").read_text()
+                  travel = (root / "viewer/modules/random-galaxy/gv-random-travel-presentation-009.js").read_text()
+                  assert "const VERSION='0088';" in destination and "const BUILD='0378';" in destination, "BLD 0379 destination presentation 0088 missing"
+                  assert "const destinationCell=(k,v)=>{const label=k==='NAME / PSEUDONYM'?'NAME/PSEUDO':k;" in destination
+                  assert "grid.innerHTML=values.map(x=>cell(x[0],x[1])).join('');" in destination, "Regular VIEW IN HD card must retain full NAME / PSEUDONYM"
+                  assert "if(k==='NAME / PSEUDONYM')return destinationCell(k,v);" in destination, "HD DESTINATION alone must use NAME/PSEUDO"
+                  assert "if(k==='NAME / PSEUDONYM')return cell(k,v);" not in destination
+                  assert ".gvdp-info-title{text-align:center!important}" in destination
+                  assert ".gvdp-grid .gvdp-cell .gvdp-key,.gvdp-hd-science .gvdp-cell .gvdp-key{text-align:center!important;text-align-last:center!important}" in destination
+                  assert "grid-template-rows:repeat(2,minmax(0,1fr))!important" in destination
+                  assert ".gvdp-hd-science>.gvdp-cell:nth-child(1)" in destination and ".gvdp-hd-science>.gvdp-cell.gvdp-paired-cell:nth-child(3)" in destination
+                  assert "displayName:source?.displayName||source?.commonName||source?.name||''" in rc, "BLD 0379 must hydrate provider catalog short displayName"
+                  assert "displayName:String(enriched?.displayName||enriched?.commonName||enriched?.pseudonym||enriched?.name||enriched?.designation||'').trim()" in rc
+                  assert "Galaxy_Viewer@76fdeb5175fd8fd7e460f38c724e0f2ee7693185/viewer/modules/random-galaxy/gv-random-travel-presentation-009.js" in rc
+                  assert "const VERSION='009';" in travel and "VERSION:'009'" in travel
+                  assert "dest.textContent=clean(destination?.displayName||destination?.commonName||destination?.pseudonym||destination?.name||destination?.designation||'').toUpperCase();" in travel, "Travel card must prioritize catalog displayName"
+                  assert 'BUILD_NUMBER = "0379"' in rc and "const GV200001_BUILD='0379'" in rc and "const GV_RUNTIME='0379';" in rc
+                  assert "PYTHON SCRIPT:" in launcher and "LAUNCH ROLL 0057" in launcher
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
                 assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
