@@ -1662,26 +1662,29 @@ jobs:
                   assert "gv-destination-presentation-0081.js" in rc and "dc7b68b3ca0a7b761794423f45e437c299acc845" in rc, "BLD 0375 immutable destination module pin missing"
                   assert "?v=GV-BLD-0375" in rc, "BLD 0375 module cache-buster missing"
                   assert 'BUILD_NUMBER = "0375"' in rc and "const GV200001_BUILD='0375'" in rc and "const GV_RUNTIME='0375';" in rc, "BLD 0375 runtime identity missing"
-              # BLD 0378: validate label isolation and uniform cell centering.
+              # BLD 0378: validate exact label ownership and centered headers/cells.
               elif build == "0378":
-                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0086.js").read_text()
-                  assert "const VERSION='0086';" in destination and "const BUILD='0378';" in destination, "Active destination presentation 0086 / BLD 0378 missing"
-                  assert "function science(d){const D=distance(d),A=age(d),S=size(d);return [['DESIGNATION',d?.designation],['NAME / PSEUDONYM',d?.pseudonym||d?.commonName||d?.name]" in destination, "Regular VIEW card must retain full NAME / PSEUDONYM"
+                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0087.js").read_text()
+                  assert "const VERSION='0087';" in destination and "const BUILD='0378';" in destination, "Active destination presentation 0087 / BLD 0378 missing"
+                  assert "function science(d){const D=distance(d),A=age(d),S=size(d);return [['DESIGNATION',d?.designation],['NAME / PSEUDONYM',d?.pseudonym||d?.commonName||d?.name]" in destination, "Scientific name field missing"
                   assert "const destinationCell=(k,v)=>{const label=k==='NAME / PSEUDONYM'?'NAME/PSEUDO':k;" in destination
-                  assert "if(k==='NAME / PSEUDONYM')return destinationCell(k,v);" in destination, "NAME/PSEUDO must be emitted only by the HD DESTINATION renderer"
-                  assert "grid.innerHTML=values.map(x=>cell(x[0],x[1])).join('');" in destination
+                  assert "grid.innerHTML=values.map(x=>destinationCell(x[0],x[1])).join('');" in destination, "HD DESTINATION card must use compact NAME/PSEUDO"
+                  assert "if(k==='NAME / PSEUDONYM')return cell(k,v);" in destination, "HD viewport must retain full NAME / PSEUDONYM"
+                  assert "if(k==='NAME / PSEUDONYM')return destinationCell(k,v);" not in destination, "HD viewport must not use compact label"
                   assert "const cell=(k,v)=>" in destination and "clean(k).toUpperCase()" in destination and "return cell(k,v)" in destination
-                  assert "hdScience.innerHTML=values.map(x=>hdCell(x[0],x[1],d)).join('');" in destination, "HD DESTINATION must use its independent renderer"
+                  assert "hdScience.innerHTML=values.map(x=>hdCell(x[0],x[1],d)).join('');" in destination, "HD viewport must use its independent renderer"
                   assert "grid-template-rows:repeat(2,minmax(0,1fr))!important" in destination
                   assert ".gvdp-hd-science>.gvdp-cell:nth-child(1)" in destination and ".gvdp-hd-science>.gvdp-cell:nth-child(4)" in destination
                   assert ".gvdp-hd-science>.gvdp-cell.gvdp-paired-cell:nth-child(3)" in destination and ".gvdp-hd-science>.gvdp-cell.gvdp-paired-cell:nth-child(6)" in destination
                   assert ".gvdp-grid .gvdp-subcell>.gvdp-key,.gvdp-grid .gvdp-subcell>.gvdp-value,.gvdp-hd-science .gvdp-subcell>.gvdp-key,.gvdp-hd-science .gvdp-subcell>.gvdp-value" in destination
-                  assert "align-items:center!important;justify-content:center!important" in destination
+                  assert ".gvdp-grid .gvdp-cell .gvdp-key,.gvdp-hd-science .gvdp-cell .gvdp-key{text-align:center!important;text-align-last:center!important}" in destination, "Both cards, including first cell headers, must be centered"
+                  assert ".gvdp-info-title{text-align:center!important}" in destination, "Galaxy title header must remain centered"
+                  assert "s.id='gv-destination-presentation-style-0087';" in destination, "Versioned stylesheet identity missing"
                   assert "gvdp-constellation-cell" in destination and "gvdp-constellation-title" in destination and "gvdp-constellation-value" in destination
-                  assert "https://gear66me-ui.github.io/Galaxy_Viewer/viewer/modules/destination-presentation/gv-destination-presentation-0086.js?v=GV-BLD-0378-PAGES" in rc
-                  assert "52184bfffe0f63e345436d01aefbca98f6b2af77" in rc, "BLD 0378 module must be immutably pinned"
+                  assert "https://gear66me-ui.github.io/Galaxy_Viewer/viewer/modules/destination-presentation/gv-destination-presentation-0087.js?v=GV-BLD-0378-PAGES" in rc
+                  assert "3cee84b5e5f48f4a2e5d8867ddb1e3a3facb521e" in rc, "BLD 0378 module must be immutably pinned"
                   assert 'BUILD_NUMBER = "0378"' in rc and "const GV200001_BUILD='0378'" in rc and "const GV_RUNTIME='0378';" in rc
-                  assert "VERSION==='0086'" in rc and "BUILD==='0378'" in rc
+                  assert "VERSION==='0087'" in rc and "BUILD==='0378'" in rc
                   assert "PYTHON SCRIPT:" in launcher and "LAUNCH ROLL 0057" in launcher, "Launch failure must identify Python script and build before exception details"
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
