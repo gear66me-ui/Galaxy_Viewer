@@ -1499,7 +1499,7 @@ jobs:
               assert "if(!gvOverlayManualOverride)" in rc and "gvSetSkyOverlaysEnabled(true);" in rc, "First Random Galaxy may auto-enable overlays only when not manually overridden"
               assert "if(!hamburger.root.__gvConstellationsEnabled)" in rc, "Travel constellation glow must respect manual OFF state"
               pins = set(re.findall(r"https://cdn\.jsdelivr\.net/gh/gear66me-ui/Galaxy_Viewer@([0-9a-f]{40})", rc))
-              expected_pin_count = 12 if build == "0380" else 11
+              expected_pin_count = 12 if build in ("0380", "0381") else 11
               assert len(pins) == expected_pin_count, f"Expected {expected_pin_count} unique immutable jsDelivr dependency revisions; found {len(pins)}"
               assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d85d91201ea52aa6524a62394fc81b450b15ac23/viewer/vendor/aladin-lite/3.8.2/aladin.js" in rc
               assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d85d91201ea52aa6524a62394fc81b450b15ac23/aladin-source-clone/src/css/aladin.css" in rc
@@ -1726,6 +1726,31 @@ jobs:
                   subprocess.run(["node", "--check", "/tmp/gv-build-0380-runtime.js"], check=True)
                   subprocess.run(["node", "--check", "/tmp/gv-destination-0089.js"], check=True)
                   print("BLD 0380 VERIFIED: isolated 0089 stylesheet/module; full label only in regular card; NAME/PSEUDO only in HD DESTINATION; identical centered label/value rows across both cards; Python/JavaScript syntax.")
+              elif build == "0381":
+                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0090.js").read_text()
+                  assert "const VERSION='0090';" in destination and "const BUILD='0381';" in destination
+                  assert "s.id='gv-destination-presentation-style-0090';" in destination
+                  assert "const cell=(k,v,shortName=false)=>" in destination
+                  assert "grid.innerHTML=values.map(x=>cell(x[0],x[1],true)).join('');" in destination, "Presentation card must use NAME/PSEUDO"
+                  assert "if(k==='NAME / PSEUDONYM')return cell(k,v);" in destination, "VIEW IN HD card must retain NAME / PSEUDONYM"
+                  assert "if(k==='NAME / PSEUDONYM')return destinationCell(k,v);" not in destination
+                  assert "BLD 0381: enforce identical two-axis centering for every field in both cards." in destination
+                  assert ".gvdp-grid .gvdp-cell,.gvdp-hd-science .gvdp-cell" in destination
+                  assert "destinationPresentationUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@6f40c39a592850335561ba935426deb1b169f916/viewer/modules/destination-presentation/gv-destination-presentation-0090.js'" in rc
+                  assert "VERSION==='0090'" in rc and "BUILD==='0381'" in rc
+                  assert "VERSION!=='0090'" in rc and "BUILD!=='0381'" in rc
+                  assert 'BUILD_NUMBER = "0381"' in rc and "const GV200001_BUILD='0381'" in rc and "const GV_RUNTIME='0381';" in rc
+                  import subprocess
+                  compile(rc, expected_viewer, "exec")
+                  js_start_marker = 'display(Javascript(r"""'
+                  js_start = rc.index(js_start_marker) + len(js_start_marker)
+                  js_end = rc.rfind('"""))')
+                  assert js_end > js_start, "BLD 0381 embedded JavaScript extraction failed"
+                  pathlib.Path("/tmp/gv-build-0381-runtime.js").write_text(rc[js_start:js_end])
+                  pathlib.Path("/tmp/gv-destination-0090.js").write_text(destination)
+                  subprocess.run(["node", "--check", "/tmp/gv-build-0381-runtime.js"], check=True)
+                  subprocess.run(["node", "--check", "/tmp/gv-destination-0090.js"], check=True)
+                  print("BLD 0381 VERIFIED: presentation short name, full VIEW IN HD name, uniform horizontal/vertical centering in every field on both cards; Python/JavaScript syntax.")
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
                 assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
@@ -2553,6 +2578,33 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0380-runtime.js"], check=True)
               subprocess.run(["node", "--check", str(module_path)], check=True)
               print("BLD 0380 VERIFIED: isolated destination module and stylesheet; correct label ownership; uniform centering for first and remaining cells in both cards; Python/JavaScript syntax.")
+          elif pointer["build"] == "0381":
+              import subprocess
+              build_id = "0381"
+              source_path = "viewer/RC-V1.0.0.9-BLD-0381.py"
+              source = pathlib.Path(source_path).read_text()
+              module_path = pathlib.Path("viewer/modules/destination-presentation/gv-destination-presentation-0090.js")
+              module = module_path.read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0381"' in source
+              assert "const GV200001_BUILD='0381'" in source and "const GV_RUNTIME='0381';" in source
+              pinned = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@6f40c39a592850335561ba935426deb1b169f916/viewer/modules/destination-presentation/gv-destination-presentation-0090.js"
+              assert "destinationPresentationUrl:'" + pinned + "'" in source
+              assert "VERSION==='0090'" in source and "BUILD==='0381'" in source
+              assert "VERSION!=='0090'" in source and "BUILD!=='0381'" in source
+              assert "const VERSION='0090';" in module and "const BUILD='0381';" in module
+              assert "s.id='gv-destination-presentation-style-0090';" in module
+              assert "grid.innerHTML=values.map(x=>cell(x[0],x[1],true)).join('');" in module
+              assert "if(k==='NAME / PSEUDONYM')return cell(k,v);" in module
+              assert "BLD 0381: enforce identical two-axis centering for every field in both cards." in module
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0381 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0381-runtime.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0381-runtime.js"], check=True)
+              subprocess.run(["node", "--check", str(module_path)], check=True)
+              print("BLD 0381 VERIFIED: new destination module, presentation short-form name, full HD name, every cell centered horizontally and vertically, Python/JavaScript syntax.")
           elif pointer["build"] in ("0364", "0365"):
               import subprocess
               build_id = pointer["build"]
