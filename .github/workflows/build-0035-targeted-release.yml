@@ -2439,6 +2439,42 @@ jobs:
               assert ".gvdp-hd-science>.gvdp-cell:nth-child(1)" in module and ".gvdp-hd-science>.gvdp-cell.gvdp-paired-cell:nth-child(3)" in module, "BLD 0378 first and paired HD cells must share centering layout"
               assert ".gvdp-grid .gvdp-subcell>.gvdp-key,.gvdp-grid .gvdp-subcell>.gvdp-value,.gvdp-hd-science .gvdp-subcell>.gvdp-key,.gvdp-hd-science .gvdp-subcell>.gvdp-value" in module
               print("BLD 0378 VERIFIED: Python/JavaScript syntax; destination presentation 0088 identity; Pages loader; constellation layout and centered values.")
+          elif pointer["build"] == "0379":
+              import subprocess
+              build_id = "0379"
+              source_path = "viewer/RC-V1.0.0.9-BLD-0379.py"
+              source = pathlib.Path(source_path).read_text()
+              destination_path = pathlib.Path("viewer/modules/destination-presentation/gv-destination-presentation-0088.js")
+              destination = destination_path.read_text()
+              travel_path = pathlib.Path("viewer/modules/random-galaxy/gv-random-travel-presentation-009.js")
+              travel = travel_path.read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0379"' in source
+              assert "const GV200001_BUILD='0379'" in source and "const GV_RUNTIME='0379';" in source
+              assert "Galaxy_Viewer@76fdeb5175fd8fd7e460f38c724e0f2ee7693185/viewer/modules/random-galaxy/gv-random-travel-presentation-009.js" in source
+              assert "const VERSION='009';" in travel and "VERSION:'009'" in travel
+              assert "dest.textContent=clean(destination?.displayName||destination?.commonName||destination?.pseudonym||destination?.name||destination?.designation||'').toUpperCase();" in travel, "Travel card must prefer the catalog displayName, not the long title/designation"
+              assert "displayName:source?.displayName||source?.commonName||source?.name||''" in source, "Hydration must carry the provider catalog's short displayName"
+              assert "displayName:String(enriched?.displayName||enriched?.commonName||enriched?.pseudonym||enriched?.name||enriched?.designation||'').trim()" in source, "Fallback metadata must preserve a usable short display name"
+              assert "pseudonym:source?.pseudonym||source?.commonName||source?.displayName||source?.name||''" in source
+              assert "const VERSION='0088';" in destination and "const BUILD='0378';" in destination
+              assert "const label=k==='NAME / PSEUDONYM'?'NAME/PSEUDO':k" in destination
+              assert "grid.innerHTML=values.map(x=>cell(x[0],x[1])).join('');" in destination
+              assert "if(k==='NAME / PSEUDONYM')return destinationCell(k,v);" in destination
+              assert "if(k==='NAME / PSEUDONYM')return cell(k,v);" not in destination
+              assert ".gvdp-info-title{text-align:center!important}" in destination
+              assert ".gvdp-grid .gvdp-cell .gvdp-key,.gvdp-hd-science .gvdp-cell .gvdp-key{text-align:center!important;text-align-last:center!important}" in destination
+              assert "grid-template-rows:repeat(2,minmax(0,1fr))!important" in destination
+              assert ".gvdp-hd-science>.gvdp-cell:nth-child(1)" in destination and ".gvdp-hd-science>.gvdp-cell.gvdp-paired-cell:nth-child(3)" in destination
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0379 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0379-runtime.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0379-runtime.js"], check=True)
+              subprocess.run(["node", "--check", str(destination_path)], check=True)
+              subprocess.run(["node", "--check", str(travel_path)], check=True)
+              print("BLD 0379 VERIFIED: Python/JavaScript syntax; catalog displayName propagated to travel card; short-name renderer; preserved full VIEW IN HD label, compact HD DESTINATION label, and uniform cell centering.")
           elif pointer["build"] in ("0364", "0365"):
               import subprocess
               build_id = pointer["build"]
