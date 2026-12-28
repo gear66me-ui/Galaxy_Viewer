@@ -1662,22 +1662,25 @@ jobs:
                   assert "gv-destination-presentation-0081.js" in rc and "dc7b68b3ca0a7b761794423f45e437c299acc845" in rc, "BLD 0375 immutable destination module pin missing"
                   assert "?v=GV-BLD-0375" in rc, "BLD 0375 module cache-buster missing"
                   assert 'BUILD_NUMBER = "0375"' in rc and "const GV200001_BUILD='0375'" in rc and "const GV_RUNTIME='0375';" in rc, "BLD 0375 runtime identity missing"
-              # BLD 0377: destination card has a dedicated compact-label renderer; HD view retains shared full-label cell.
-              elif build == "0377":
-                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0085.js").read_text()
-                  assert "const VERSION='0085';" in destination and "const BUILD='0377';" in destination, "Active destination presentation 0085 / BLD 0377 missing"
-                  assert "function science(d){const D=distance(d),A=age(d),S=size(d);return [['DESIGNATION',d?.designation],['NAME / PSEUDONYM',d?.pseudonym||d?.commonName||d?.name]" in destination, "BLD 0377 regular VIEW card must retain full NAME / PSEUDONYM label"
-                  assert "const destinationCell=(k,v)=>{const label=k==='NAME / PSEUDONYM'?'NAME/PSEUDO':k;" in destination and "grid.innerHTML=values.map(x=>destinationCell(x[0],x[1])).join('');" in destination, "BLD 0377 destination card must use its isolated abbreviated NAME/PSEUDO renderer"
-                  assert "const cell=(k,v)=>'<div class=\\"gvdp-cell\\"><div class=\\"gvdp-subcell\\"><div class=\\"gvdp-key\\">'+clean(k).toUpperCase()" in destination and "return cell(k,v)" in destination, "BLD 0377 HD view must retain the original full NAME / PSEUDONYM renderer"
-                  assert "gvdp-constellation-cell" in destination and "gvdp-constellation-title" in destination and "gvdp-constellation-value" in destination, "BLD 0377 dedicated CONST renderer missing"
-                  assert ".gvdp-hd-science .gvdp-constellation-cell{display:grid!important" in destination, "BLD 0377 constellation cell grid missing"
-                  assert ".gvdp-hd-science>.gvdp-constellation-cell>.gvdp-constellation-subcell>.gvdp-constellation-value{display:flex!important;align-items:center!important;justify-content:center!important" in destination, "BLD 0377 constellation value centering missing"
-                  assert ".gvdp-hd-science .gvdp-constellation-cell .gvdp-constellation-value>span{display:-webkit-box!important" in destination, "BLD 0377 balanced two-line constellation names missing"
-                  assert "if(dem>=100)return(dem/1000).toFixed(2)+' BLY';" in destination and "if(dem>=1)return dem.toFixed(2)+' MLY';" in destination and "return(dem*1000).toFixed(2)+' KLY'" in destination, "BLD 0377 adaptive emission distance units missing"
-                  assert "https://gear66me-ui.github.io/Galaxy_Viewer/viewer/modules/destination-presentation/gv-destination-presentation-0085.js?v=GV-BLD-0377-PAGES" in rc, "BLD 0377 GitHub Pages destination module URL missing"
-                  assert "gv-destination-presentation-0085.js" in rc and "GV-BLD-0377-PAGES" in rc, "BLD 0377 destination module cache-buster missing"
-                  assert 'BUILD_NUMBER = "0377"' in rc and "const GV200001_BUILD='0377'" in rc and "const GV_RUNTIME='0377';" in rc, "BLD 0377 runtime identity missing"
-                  assert "VERSION==='0085'" in rc and "BUILD==='0377'" in rc, "BLD 0377 destination module boot guard mismatch"
+              # BLD 0378: validate label isolation and uniform cell centering.
+              elif build == "0378":
+                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0086.js").read_text()
+                  assert "const VERSION='0086';" in destination and "const BUILD='0378';" in destination, "Active destination presentation 0086 / BLD 0378 missing"
+                  assert "function science(d){const D=distance(d),A=age(d),S=size(d);return [['DESIGNATION',d?.designation],['NAME / PSEUDONYM',d?.pseudonym||d?.commonName||d?.name]" in destination, "Regular VIEW card must retain full NAME / PSEUDONYM"
+                  assert "const destinationCell=(k,v)=>{const label=k==='NAME / PSEUDONYM'?'NAME/PSEUDO':k;" in destination
+                  assert "grid.innerHTML=values.map(x=>destinationCell(x[0],x[1])).join('');" in destination
+                  assert "const cell=(k,v)=>" in destination and "clean(k).toUpperCase()" in destination and "return cell(k,v)" in destination
+                  assert "hdScience.innerHTML=values.map(x=>hdCell(x[0],x[1],d)).join('');" in destination, "HD DESTINATION must use its independent renderer"
+                  assert "grid-template-rows:repeat(2,minmax(0,1fr))!important" in destination
+                  assert ".gvdp-hd-science>.gvdp-cell:nth-child(1)" in destination and ".gvdp-hd-science>.gvdp-cell:nth-child(4)" in destination
+                  assert ".gvdp-hd-science>.gvdp-cell.gvdp-paired-cell:nth-child(3)" in destination and ".gvdp-hd-science>.gvdp-cell.gvdp-paired-cell:nth-child(6)" in destination
+                  assert ".gvdp-grid .gvdp-subcell>.gvdp-key,.gvdp-grid .gvdp-subcell>.gvdp-value,.gvdp-hd-science .gvdp-subcell>.gvdp-key,.gvdp-hd-science .gvdp-subcell>.gvdp-value" in destination
+                  assert "align-items:center!important;justify-content:center!important" in destination
+                  assert "gvdp-constellation-cell" in destination and "gvdp-constellation-title" in destination and "gvdp-constellation-value" in destination
+                  assert "https://gear66me-ui.github.io/Galaxy_Viewer/viewer/modules/destination-presentation/gv-destination-presentation-0086.js?v=GV-BLD-0378-PAGES" in rc
+                  assert "484b90afee45d7bf2d3f2a4b7ec765d0385ccceb" in rc, "BLD 0378 module must be immutably pinned"
+                  assert 'BUILD_NUMBER = "0378"' in rc and "const GV200001_BUILD='0378'" in rc and "const GV_RUNTIME='0378';" in rc
+                  assert "VERSION==='0086'" in rc and "BUILD==='0378'" in rc
                   assert "PYTHON SCRIPT:" in launcher and "LAUNCH ROLL 0057" in launcher, "Launch failure must identify Python script and build before exception details"
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
@@ -2400,22 +2403,22 @@ jobs:
               assert "if(exception?.mode==='edge-only')" in pipeline and "else if(highAspect)" in pipeline, "Vignette image-aspect and exception handling missing"
               assert "const vignetteBlob=await new Promise" in pipeline, "Vignette PNG output missing"
               print("BLD 0284 VERIFIED: Python/JavaScript syntax; restored original galaxy vignette and exception handling; proportional slider math; full-track pointer capture/release; blue/cyan rail; single zoom owner and HiPS throttling.")
-          elif pointer["build"] == "0377":
+          elif pointer["build"] == "0378":
               import subprocess
-              build_id = "0377"
-              source_path = "viewer/RC-V1.0.0.9-BLD-0377.py"
+              build_id = "0378"
+              source_path = "viewer/RC-V1.0.0.9-BLD-0378.py"
               source = pathlib.Path(source_path).read_text()
-              module_path = pathlib.Path("viewer/modules/destination-presentation/gv-destination-presentation-0085.js")
+              module_path = pathlib.Path("viewer/modules/destination-presentation/gv-destination-presentation-0086.js")
               module = module_path.read_text()
               compile(source, source_path, "exec")
-              assert 'BUILD_NUMBER = "0377"' in source
-              assert "const GV200001_BUILD='0377'" in source and "const GV_RUNTIME='0377';" in source
-              assert "const VERSION='0085';" in module and "const BUILD='0377';" in module
+              assert 'BUILD_NUMBER = "0378"' in source
+              assert "const GV200001_BUILD='0378'" in source and "const GV_RUNTIME='0378';" in source
+              assert "const VERSION='0086';" in module and "const BUILD='0378';" in module
               assert "Object.freeze({VERSION,BUILD,mount})" in module
-              assert "https://gear66me-ui.github.io/Galaxy_Viewer/viewer/modules/destination-presentation/gv-destination-presentation-0085.js?v=GV-BLD-0377-PAGES" in source
-              assert "VERSION==='0085'" in source and "BUILD==='0377'" in source
+              assert "https://gear66me-ui.github.io/Galaxy_Viewer/viewer/modules/destination-presentation/gv-destination-presentation-0086.js?v=GV-BLD-0378-PAGES" in source
+              assert "VERSION==='0086'" in source and "BUILD==='0378'" in source
               for field in ("REDSHIFT", "DIST @ EMISSION", "FOV (ARC MIN)"):
-                  assert field in module, f"BLD 0377 nested HD science field missing: {field}"
+                  assert field in module, f"BLD 0378 nested HD science field missing: {field}"
               assert ".gvdp-hd-science .gvdp-constellation-cell{display:grid!important" in module
               assert ".gvdp-hd-science>.gvdp-constellation-cell>.gvdp-constellation-subcell>.gvdp-constellation-value{display:flex!important;align-items:center!important;justify-content:center!important" in module
               assert ".gvdp-hd-science .gvdp-constellation-cell .gvdp-constellation-value>span{display:-webkit-box!important" in module
@@ -2425,11 +2428,14 @@ jobs:
               js_start_marker = 'display(Javascript(r"""'
               js_start = source.index(js_start_marker) + len(js_start_marker)
               js_end = source.rfind('"""))')
-              assert js_end > js_start, "BLD 0377 embedded JavaScript extraction failed"
-              pathlib.Path("/tmp/gv-build-0377-runtime.js").write_text(source[js_start:js_end])
-              subprocess.run(["node", "--check", "/tmp/gv-build-0377-runtime.js"], check=True)
+              assert js_end > js_start, "BLD 0378 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0378-runtime.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0378-runtime.js"], check=True)
               subprocess.run(["node", "--check", str(module_path)], check=True)
-              print("BLD 0377 VERIFIED: Python/JavaScript syntax; destination presentation 0085 identity; Pages loader; constellation layout and centered values.")
+              assert "grid-template-rows:repeat(2,minmax(0,1fr))!important" in module, "BLD 0378 uniform label/value centering missing"
+              assert ".gvdp-hd-science>.gvdp-cell:nth-child(1)" in module and ".gvdp-hd-science>.gvdp-cell.gvdp-paired-cell:nth-child(3)" in module, "BLD 0378 first and paired HD cells must share centering layout"
+              assert ".gvdp-grid .gvdp-subcell>.gvdp-key,.gvdp-grid .gvdp-subcell>.gvdp-value,.gvdp-hd-science .gvdp-subcell>.gvdp-key,.gvdp-hd-science .gvdp-subcell>.gvdp-value" in module
+              print("BLD 0378 VERIFIED: Python/JavaScript syntax; destination presentation 0086 identity; Pages loader; constellation layout and centered values.")
           elif pointer["build"] in ("0364", "0365"):
               import subprocess
               build_id = pointer["build"]
