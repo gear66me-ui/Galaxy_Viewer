@@ -1668,7 +1668,8 @@ jobs:
                   assert "const VERSION='0086';" in destination and "const BUILD='0378';" in destination, "Active destination presentation 0086 / BLD 0378 missing"
                   assert "function science(d){const D=distance(d),A=age(d),S=size(d);return [['DESIGNATION',d?.designation],['NAME / PSEUDONYM',d?.pseudonym||d?.commonName||d?.name]" in destination, "Regular VIEW card must retain full NAME / PSEUDONYM"
                   assert "const destinationCell=(k,v)=>{const label=k==='NAME / PSEUDONYM'?'NAME/PSEUDO':k;" in destination
-                  assert "grid.innerHTML=values.map(x=>destinationCell(x[0],x[1])).join('');" in destination
+                  assert "if(k==='NAME / PSEUDONYM')return destinationCell(k,v);" in destination, "NAME/PSEUDO must be emitted only by the HD DESTINATION renderer"
+                  assert "grid.innerHTML=values.map(x=>cell(x[0],x[1])).join('');" in destination
                   assert "const cell=(k,v)=>" in destination and "clean(k).toUpperCase()" in destination and "return cell(k,v)" in destination
                   assert "hdScience.innerHTML=values.map(x=>hdCell(x[0],x[1],d)).join('');" in destination, "HD DESTINATION must use its independent renderer"
                   assert "grid-template-rows:repeat(2,minmax(0,1fr))!important" in destination
@@ -2424,6 +2425,8 @@ jobs:
               assert ".gvdp-hd-science .gvdp-constellation-cell .gvdp-constellation-value>span{display:-webkit-box!important" in module
               assert "hdScience.innerHTML=values.map(x=>hdCell(x[0],x[1],d)).join('')" in module
               assert "const label=k==='NAME / PSEUDONYM'?'NAME/PSEUDO':k" in module, "Compact NAME/PSEUDO label must be limited to the destination card renderer"
+              assert "grid.innerHTML=values.map(x=>cell(x[0],x[1])).join('');" in module, "Regular VIEW card must retain full NAME / PSEUDONYM"
+              assert "if(k==='NAME / PSEUDONYM')return destinationCell(k,v);" in module, "Only HD DESTINATION may abbreviate the name label"
               assert "if(k==='NAME / PSEUDONYM')return cell('NAME/PSEUDO',v)" not in module, "HD view must retain NAME / PSEUDONYM"
               js_start_marker = 'display(Javascript(r"""'
               js_start = source.index(js_start_marker) + len(js_start_marker)
