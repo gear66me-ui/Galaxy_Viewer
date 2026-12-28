@@ -1699,6 +1699,32 @@ jobs:
                   assert "dest.textContent=clean(destination?.displayName||destination?.commonName||destination?.pseudonym||destination?.name||destination?.designation||'').toUpperCase();" in travel, "Travel card must prioritize catalog displayName"
                   assert 'BUILD_NUMBER = "0379"' in rc and "const GV200001_BUILD='0379'" in rc and "const GV_RUNTIME='0379';" in rc
                   assert "PYTHON SCRIPT:" in launcher and "LAUNCH ROLL 0057" in launcher
+              elif build == "0380":
+                  destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0089.js").read_text()
+                  assert "const VERSION='0089';" in destination and "const BUILD='0380';" in destination
+                  assert "s.id='gv-destination-presentation-style-0089';" in destination, "BLD 0380 must inject a fresh stylesheet ID instead of reusing cached 0088 CSS"
+                  assert "const destinationCell=(k,v)=>{const label=k==='NAME / PSEUDONYM'?'NAME/PSEUDO':k;" in destination
+                  assert "grid.innerHTML=values.map(x=>cell(x[0],x[1])).join('');" in destination, "Regular VIEW HD IMAGE card must retain full NAME / PSEUDONYM"
+                  assert "if(k==='NAME / PSEUDONYM')return destinationCell(k,v);" in destination, "HD DESTINATION alone must use NAME/PSEUDO"
+                  assert "if(k==='NAME / PSEUDONYM')return cell(k,v);" not in destination
+                  assert "grid-template-rows:repeat(2,minmax(0,1fr))!important" in destination
+                  assert ".gvdp-grid>.gvdp-cell>.gvdp-subcell>.gvdp-key" in destination and ".gvdp-hd-science>.gvdp-cell>.gvdp-subcell>.gvdp-value" in destination
+                  assert "destinationPresentationUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@01aad926d4092afad0d85e249757e5eda55d5827/viewer/modules/destination-presentation/gv-destination-presentation-0089.js'" in rc
+                  assert "VERSION==='0089'" in rc and "BUILD==='0380'" in rc
+                  assert "VERSION!=='0089'" in rc and "BUILD!=='0380'" in rc
+                  assert "gv-destination-presentation-0088.js" not in rc
+                  assert 'BUILD_NUMBER = "0380"' in rc and "const GV200001_BUILD='0380'" in rc and "const GV_RUNTIME='0380';" in rc
+                  import subprocess
+                  compile(rc, expected_viewer, "exec")
+                  js_start_marker = 'display(Javascript(r"""'
+                  js_start = rc.index(js_start_marker) + len(js_start_marker)
+                  js_end = rc.rfind('"""))')
+                  assert js_end > js_start, "BLD 0380 embedded JavaScript extraction failed"
+                  pathlib.Path("/tmp/gv-build-0380-runtime.js").write_text(rc[js_start:js_end])
+                  pathlib.Path("/tmp/gv-destination-0089.js").write_text(destination)
+                  subprocess.run(["node", "--check", "/tmp/gv-build-0380-runtime.js"], check=True)
+                  subprocess.run(["node", "--check", "/tmp/gv-destination-0089.js"], check=True)
+                  print("BLD 0380 VERIFIED: isolated 0089 stylesheet/module; full label only in regular card; NAME/PSEUDO only in HD DESTINATION; identical centered label/value rows across both cards; Python/JavaScript syntax.")
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
                 assert "const VERSION='0063';" in destination, "Destination presentation 0063 missing"
@@ -2494,6 +2520,38 @@ jobs:
               subprocess.run(["node", "--check", str(destination_path)], check=True)
               subprocess.run(["node", "--check", str(travel_path)], check=True)
               print("BLD 0379 VERIFIED: Python/JavaScript syntax; catalog displayName propagated to travel card; short-name renderer; preserved full VIEW IN HD label, compact HD DESTINATION label, and uniform cell centering.")
+          elif pointer["build"] == "0380":
+              import subprocess
+              build_id = "0380"
+              source_path = "viewer/RC-V1.0.0.9-BLD-0380.py"
+              source = pathlib.Path(source_path).read_text()
+              module_path = pathlib.Path("viewer/modules/destination-presentation/gv-destination-presentation-0089.js")
+              module = module_path.read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0380"' in source
+              assert "const GV200001_BUILD='0380'" in source and "const GV_RUNTIME='0380';" in source
+              pinned = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@01aad926d4092afad0d85e249757e5eda55d5827/viewer/modules/destination-presentation/gv-destination-presentation-0089.js"
+              assert "destinationPresentationUrl:'" + pinned + "'" in source
+              assert "VERSION==='0089'" in source and "BUILD==='0380'" in source
+              assert "VERSION!=='0089'" in source and "BUILD!=='0380'" in source
+              assert "gv-destination-presentation-0088.js" not in source
+              assert "const VERSION='0089';" in module and "const BUILD='0380';" in module
+              assert "s.id='gv-destination-presentation-style-0089';" in module
+              assert "const label=k==='NAME / PSEUDONYM'?'NAME/PSEUDO':k" in module
+              assert "grid.innerHTML=values.map(x=>cell(x[0],x[1])).join('');" in module
+              assert "if(k==='NAME / PSEUDONYM')return destinationCell(k,v);" in module
+              assert "if(k==='NAME / PSEUDONYM')return cell(k,v);" not in module
+              assert "grid-template-rows:repeat(2,minmax(0,1fr))!important" in module
+              assert ".gvdp-grid>.gvdp-cell>.gvdp-subcell>.gvdp-key" in module
+              assert ".gvdp-hd-science>.gvdp-cell>.gvdp-subcell>.gvdp-value" in module
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0380 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0380-runtime.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0380-runtime.js"], check=True)
+              subprocess.run(["node", "--check", str(module_path)], check=True)
+              print("BLD 0380 VERIFIED: isolated destination module and stylesheet; correct label ownership; uniform centering for first and remaining cells in both cards; Python/JavaScript syntax.")
           elif pointer["build"] in ("0364", "0365"):
               import subprocess
               build_id = pointer["build"]
