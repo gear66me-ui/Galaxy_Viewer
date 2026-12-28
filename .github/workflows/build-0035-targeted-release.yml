@@ -1679,7 +1679,7 @@ jobs:
                   assert "align-items:center!important;justify-content:center!important" in destination
                   assert "gvdp-constellation-cell" in destination and "gvdp-constellation-title" in destination and "gvdp-constellation-value" in destination
                   assert "https://gear66me-ui.github.io/Galaxy_Viewer/viewer/modules/destination-presentation/gv-destination-presentation-0086.js?v=GV-BLD-0378-PAGES" in rc
-                  assert "484b90afee45d7bf2d3f2a4b7ec765d0385ccceb" in rc, "BLD 0378 module must be immutably pinned"
+                  assert "52184bfffe0f63e345436d01aefbca98f6b2af77" in rc, "BLD 0378 module must be immutably pinned"
                   assert 'BUILD_NUMBER = "0378"' in rc and "const GV200001_BUILD='0378'" in rc and "const GV_RUNTIME='0378';" in rc
                   assert "VERSION==='0086'" in rc and "BUILD==='0378'" in rc
                   assert "PYTHON SCRIPT:" in launcher and "LAUNCH ROLL 0057" in launcher, "Launch failure must identify Python script and build before exception details"
