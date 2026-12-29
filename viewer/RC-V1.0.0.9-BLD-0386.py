@@ -19,8 +19,8 @@ BUILD_NUMBER = "0386"
 # ECO: GV200-001
 # ============================================================================
 ALADIN_VERSION = "3.9.5"
-ALADIN_CSS_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@a4eda77cf49c5dfbf84c32e86882b74d5f666d/viewer/vendor/aladin-lite/3.9.5/aladin.css"
-ALADIN_JS_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@a4eda77cf49c5dfbf84c32e86882b74d5f666d/viewer/vendor/aladin-lite/3.9.5/aladin.js"
+ALADIN_CSS_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@c7f9ab5ec17fa42844a613acfb022a8a36fd6a6c/viewer/vendor/aladin-lite/3.9.5/aladin.css"
+ALADIN_JS_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@c7f9ab5ec17fa42844a613acfb022a8a36fd6a6c/viewer/vendor/aladin-lite/3.9.5/aladin.js"
 
 # ============================================================================
 # SECTION 003 — GALAXY VIEWER MODULE POINTERS
@@ -40,7 +40,7 @@ HEADS_UP_DISPLAY_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@94
 # ECO: GV200-001
 # ============================================================================
 display(HTML("""
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@a4eda77cf49c5dfbf84c32e86882b74d5f666d/viewer/vendor/aladin-lite/3.9.5/aladin.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@c7f9ab5ec17fa42844a613acfb022a8a36fd6a6c/viewer/vendor/aladin-lite/3.9.5/aladin.css" />
 <div id="aladin-cosmic-command-test">
 
 <!-- =======================================================================
@@ -101,8 +101,8 @@ document.addEventListener('pointerdown',requestPortraitLock,{once:true,passive:t
 window.GV_BOOT_CONFIG=Object.freeze({
     viewerVersion:'RC-V1.0.0.9',
     aladinVersion:'3.9.5',
-    aladinCssUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@a4eda77cf49c5dfbf84c32e86882b74d5f666d/viewer/vendor/aladin-lite/3.9.5/aladin.css',
-    aladinJsUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@a4eda77cf49c5dfbf84c32e86882b74d5f666d/viewer/vendor/aladin-lite/3.9.5/aladin.js',
+    aladinCssUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@c7f9ab5ec17fa42844a613acfb022a8a36fd6a6c/viewer/vendor/aladin-lite/3.9.5/aladin.css',
+    aladinJsUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@c7f9ab5ec17fa42844a613acfb022a8a36fd6a6c/viewer/vendor/aladin-lite/3.9.5/aladin.js',
     hamburgerBaseUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@release/viewer/modules/hamburger-menu/gv-hamburger-menu-0013.js?v=GV200001-0013-RELEASE-0312',
     hamburgerUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@release/viewer/modules/hamburger-menu/gv-hamburger-menu-0013.js?v=GV200001-0013-RELEASE-0312',
     constellationOverlayUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@605ddd3be09ead4247f65fc57742729b23481b75/viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js',
