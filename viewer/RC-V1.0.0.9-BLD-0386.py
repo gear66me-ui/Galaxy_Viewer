@@ -3424,6 +3424,24 @@ function gvPinchDistance(touches){
     const dx=touches[0].clientX-touches[1].clientX,dy=touches[0].clientY-touches[1].clientY;
     return Math.hypot(dx,dy);
 }
+function gvPinchAngle(touches){
+    if(!touches||touches.length<2)return 0;
+    return Math.atan2(touches[1].clientY-touches[0].clientY,touches[1].clientX-touches[0].clientX)*180/Math.PI;
+}
+let gvPinchPreviousAngle=0;
+let gvPinchLiveRotation=0;
+function gvApplyPinchRotation(touches){
+    const angle=gvPinchAngle(touches);
+    let delta=angle-gvPinchPreviousAngle;
+    while(delta>180)delta-=360;
+    while(delta<-180)delta+=360;
+    if(Math.abs(delta)>0.001){
+        // The sky follows the fingers: clockwise finger twist means clockwise view rotation.
+        gvPinchLiveRotation-=delta;
+        aladin.setRotation(gvPinchLiveRotation);
+    }
+    gvPinchPreviousAngle=angle;
+}
 compassRoot.addEventListener('wheel',e=>{
     if(!compassRoot.contains(e.target))return;
     e.preventDefault();e.stopPropagation();
@@ -3434,6 +3452,9 @@ compassRoot.addEventListener('touchstart',e=>{
         e.preventDefault();e.stopPropagation();
         gvNativePinchZoomActive=true;
         gvPinchPreviousDistance=gvPinchDistance(e.touches);
+        gvPinchPreviousAngle=gvPinchAngle(e.touches);
+        const liveRotation=Number(aladin.getRotation?.());
+        gvPinchLiveRotation=Number.isFinite(liveRotation)?liveRotation:0;
         gvSuspendHiPSForManualZoom();
     }
 },{capture:true,passive:false});
@@ -3442,16 +3463,17 @@ compassRoot.addEventListener('touchmove',e=>{
         e.preventDefault();e.stopPropagation();
         const distance=gvPinchDistance(e.touches);
         if(gvPinchPreviousDistance>0&&distance>0){
-            // Fingers moving apart zoom in (smaller FOV); fingers moving together zoom out.
+            // Keep pinch zoom and two-finger twist independent but simultaneous.
             gvApplyGestureZoom(gvPinchPreviousDistance/distance,'pinch');
         }
+        gvApplyPinchRotation(e.touches);
         gvPinchPreviousDistance=distance;
     }
 },{capture:true,passive:false});
 const gvFinishNativePinchZoom=e=>{
     if(gvNativePinchZoomActive&&(!e.touches||e.touches.length<2)){
         e.preventDefault();e.stopPropagation();
-        gvNativePinchZoomActive=false;gvPinchPreviousDistance=0;
+        gvNativePinchZoomActive=false;gvPinchPreviousDistance=0;gvPinchPreviousAngle=0;
         if(gvGestureResumeTimer)clearTimeout(gvGestureResumeTimer);
         gvGestureResumeTimer=setTimeout(()=>{gvGestureResumeTimer=0;if(gvZoomControllerOwner==='pinch')gvZoomControllerOwner='idle';gvResumeHiPSAfterManualZoom();},350);
     }
