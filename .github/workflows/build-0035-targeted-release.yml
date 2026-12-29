@@ -1503,8 +1503,8 @@ jobs:
               assert len(pins) == expected_pin_count, f"Expected {expected_pin_count} unique immutable jsDelivr dependency revisions; found {len(pins)}"
               if build == "0386":
                   assert "ALADIN_VERSION = \"3.9.5\"" in rc, "BLD 0386 must declare Aladin Lite 3.9.5"
-                  assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@a4eda77cf49c5dfbf84c32e86882b74d5f666d/viewer/vendor/aladin-lite/3.9.5/aladin.js" in rc, "BLD 0386 JavaScript must load the mirrored Aladin 3.9.5 runtime"
-                  assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@a4eda77cf49c5dfbf84c32e86882b74d5f666d/viewer/vendor/aladin-lite/3.9.5/aladin.css" in rc, "BLD 0386 CSS must load the mirrored Aladin 3.9.5 stylesheet"
+                  assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@c7f9ab5ec17fa42844a613acfb022a8a36fd6a6c/viewer/vendor/aladin-lite/3.9.5/aladin.js" in rc, "BLD 0386 JavaScript must load the mirrored Aladin 3.9.5 runtime"
+                  assert "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@c7f9ab5ec17fa42844a613acfb022a8a36fd6a6c/viewer/vendor/aladin-lite/3.9.5/aladin.css" in rc, "BLD 0386 CSS must load the mirrored Aladin 3.9.5 stylesheet"
                   vendor395 = (root / "viewer/vendor/aladin-lite/3.9.5/aladin.js").read_text()
                   assert 'const VA="3.9.5"' in vendor395, "Mirrored Aladin 3.9.5 JavaScript version marker missing"
                   assert (root / "viewer/vendor/aladin-lite/3.9.5/aladin.css").is_file(), "Mirrored Aladin 3.9.5 CSS missing"
