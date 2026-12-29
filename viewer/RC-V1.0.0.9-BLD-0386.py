@@ -2072,20 +2072,25 @@ let activeDestination=null;
         resetSequence();
         if(gvNavigationTravelActive||navigationInFlight||!activeDestination)return;
         const ra=Number(activeDestination.ra),dec=Number(activeDestination.dec);
-        const rotation=Number(activeDestination.rotation);
-        if(!Number.isFinite(ra)||!Number.isFinite(dec))return;
+        const rotation=Number(activeDestination.aladinRotation);
+        const fov=Number(activeDestination.fovDegrees);
+        if(!Number.isFinite(ra)||!Number.isFinite(dec)||!Number.isFinite(rotation)||!(fov>0))return;
         try{
             aladin.gotoRaDec(ra,dec);
-            if(typeof aladin.setRotation==='function')aladin.setRotation(Number.isFinite(rotation)?rotation:HOME.rotation);
+            if(typeof aladin.setFov==='function')aladin.setFov(fov);
+            if(typeof aladin.setRotation==='function')aladin.setRotation(rotation);
             requestAnimationFrame(()=>{
                 try{
+                    // Reapply registration after the center/FOV update settles; leave
+                    // Aladin's normal rotation gestures and controls untouched.
+                    aladin.setRotation(rotation);
                     gvResyncEarthPointerFromAladin();
                     gvSyncEarthDistanceToCenter();
                     gvUpdateLivePhysicalScale();
-                    gvSyncConstellationCenterLabel?.(true);
+                    gvSyncConstellationCenterLabel(true);
                 }catch(error){console.warn('GV RETICLE RECENTER POST-SYNC FAILED',error)}
             });
-            console.info('GV RETICLE TRIPLE-TAP RECENTER',{name:activeDestination.name||activeDestination.objectName||'',ra,dec,rotation:Number.isFinite(rotation)?rotation:HOME.rotation});
+            console.info('GV RETICLE TRIPLE-TAP AVM RECENTER',{name:activeDestination.name||activeDestination.objectName||'',ra,dec,rotation,fov});
         }catch(error){console.error('GV RETICLE RECENTER FAILED',error)}
     },true);
     root.addEventListener('pointercancel',resetSequence,true);
@@ -4546,7 +4551,7 @@ async function showDestination(destination,{firstTrip=false,preloadedPrepared=nu
     if(!(presentationFovX>0&&presentationFovX<360&&presentationFovY>0&&presentationFovY<360))throw new Error('GV ROLL 0021 AVM FOVX/FOVY INVALID');
     const presentationDistanceMly=Number(presentationAvmRecord?.distanceMly),presentationRedshift=Number(presentationAvmRecord?.redshift);
     if(!(presentationDistanceMly>0)||!Number.isFinite(presentationDistanceMly)||!Number.isFinite(presentationRedshift)||presentationRedshift<0)throw new Error('GV ARRIVAL DISTANCE/REDSHIFT INVALID');
-    const presentationDestination=Object.freeze({...presentationBase,distanceMly:presentationDistanceMly,redshift:presentationRedshift,distance:presentationAvmRecord.distance,fovXDegrees:presentationFovX,fovYDegrees:presentationFovY,avmHorizontalFovDegrees:presentationFovX,avmVerticalFovDegrees:presentationFovY});
+    const presentationDestination=Object.freeze({...presentationBase,ra:Number(presentationAvmRecord.ra),dec:Number(presentationAvmRecord.dec),aladinRotation:Number(presentationAvmRecord.aladinRotation??presentationAvmRecord.spatialRotationDeg),fovDegrees:presentationFovX,distanceMly:presentationDistanceMly,redshift:presentationRedshift,distance:presentationAvmRecord.distance,fovXDegrees:presentationFovX,fovYDegrees:presentationFovY,avmHorizontalFovDegrees:presentationFovX,avmVerticalFovDegrees:presentationFovY});
     // The destination card, HD banner, HD viewport and live distance display share the AVM-authoritative FOV record.
     activeDestination=presentationDestination;
     headsUpDisplay.render();
