@@ -2041,6 +2041,7 @@ function gvStartRandomNavigationWatchdog(generation){
     },250);
 }
 let activeDestination=null;
+let gvActiveArrivalRegistration=null;
 
 // CENTER-RETICLE RECENTER — three quick taps in the reticle center restore the
 // active galaxy's catalog coordinates and its default arrival orientation.
@@ -2071,26 +2072,33 @@ let activeDestination=null;
         if(tapCount<3)return;
         resetSequence();
         if(gvNavigationTravelActive||navigationInFlight||!activeDestination)return;
-        const ra=Number(activeDestination.ra),dec=Number(activeDestination.dec);
-        const rotation=Number(activeDestination.aladinRotation);
-        const fov=Number(activeDestination.fovDegrees);
+        const saved=gvActiveArrivalRegistration?.destination===activeDestination?gvActiveArrivalRegistration:null;
+        const ra=Number(saved?.ra??activeDestination.ra),dec=Number(saved?.dec??activeDestination.dec);
+        const rotation=Number(saved?.rotation??activeDestination.aladinRotation);
+        const fov=Number(saved?.fovX??activeDestination.fovDegrees);
         if(!Number.isFinite(ra)||!Number.isFinite(dec)||!Number.isFinite(rotation)||!(fov>0))return;
         try{
+            // Replay the camera state actually established at arrival. This is more
+            // exact than re-reading catalog coordinates that may differ from the
+            // route's final camera center by a small registration offset.
+            aladin.stopAnimation?.();
             aladin.gotoRaDec(ra,dec);
             if(typeof aladin.setFov==='function')aladin.setFov(fov);
             if(typeof aladin.setRotation==='function')aladin.setRotation(rotation);
             requestAnimationFrame(()=>{
                 try{
-                    // Reapply registration after the center/FOV update settles; leave
-                    // Aladin's normal rotation gestures and controls untouched.
+                    aladin.gotoRaDec(ra,dec);
                     aladin.setRotation(rotation);
+                    const actual=aladin.getRaDec?.();
+                    const errorDeg=Array.isArray(actual)?Math.hypot(Number(actual[0])-ra,Number(actual[1])-dec):NaN;
                     gvResyncEarthPointerFromAladin();
                     gvSyncEarthDistanceToCenter();
                     gvUpdateLivePhysicalScale();
                     gvSyncConstellationCenterLabel(true);
+                    console.info('GV RETICLE RECENTER VERIFIED',{target:[ra,dec],actual,errorDeg,rotation,fov,source:saved?'captured-first-arrival-camera':'AVM-fallback'});
                 }catch(error){console.warn('GV RETICLE RECENTER POST-SYNC FAILED',error)}
             });
-            console.info('GV RETICLE TRIPLE-TAP AVM RECENTER',{name:activeDestination.name||activeDestination.objectName||'',ra,dec,rotation,fov});
+            console.info('GV RETICLE TRIPLE-TAP ARRIVAL REGISTRATION RESTORE',{name:activeDestination.name||activeDestination.objectName||'',ra,dec,rotation,fov,source:saved?'captured-first-arrival-camera':'AVM-fallback'});
         }catch(error){console.error('GV RETICLE RECENTER FAILED',error)}
     },true);
     root.addEventListener('pointercancel',resetSequence,true);
@@ -4677,6 +4685,18 @@ async function showDestination(destination,{firstTrip=false,preloadedPrepared=nu
             if(!installed)installWhenReady(arrivedPrepared,{stage:true}).then(ready=>{if(ready&&isCurrent())gvActivateStagedHd(presentationDestination)}).catch(error=>console.error('GV BUILD 0163 LATE AVM INSTALL FAILED',error));
         }
         destinationPresentation.arrive(presentationDestination,{imageUrl:String(directHdUrl(v.destination)).trim(),preparedImageUrl:arrivedPrepared?.cleanImageObjectUrl||undefined});
+        // Capture the exact live Aladin camera state after the arrival settles. The
+        // triple-tap replays this state, ensuring it matches the first-arrival framing.
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+            if(activeDestination!==presentationDestination)return;
+            try{
+                const center=aladin.getRaDec?.(),fovNow=aladin.getFov?.(),rotationNow=Number(aladin.getRotation?.());
+                if(Array.isArray(center)&&Number.isFinite(Number(center[0]))&&Number.isFinite(Number(center[1]))&&Array.isArray(fovNow)&&Number(fovNow[0])>0&&Number.isFinite(rotationNow)){
+                    gvActiveArrivalRegistration=Object.freeze({destination:presentationDestination,ra:Number(center[0]),dec:Number(center[1]),fovX:Number(fovNow[0]),fovY:Number(fovNow[1]),rotation:rotationNow,avmRa:Number(presentationAvmRecord.ra),avmDec:Number(presentationAvmRecord.dec),avmRotation:Number(presentationAvmRecord.aladinRotation??presentationAvmRecord.spatialRotationDeg)});
+                    console.info('GV EXACT FIRST-ARRIVAL CAMERA REGISTRATION CAPTURED',gvActiveArrivalRegistration);
+                }else console.warn('GV FIRST-ARRIVAL CAMERA REGISTRATION CAPTURE INVALID',{center,fovNow,rotationNow});
+            }catch(error){console.warn('GV FIRST-ARRIVAL CAMERA REGISTRATION CAPTURE FAILED',error)}
+        }));
         // BUILD 0030: let the arrival presentation paint before noncritical work.
         // The identity guard prevents stale post-arrival work if another trip starts.
         requestAnimationFrame(()=>requestAnimationFrame(()=>{
