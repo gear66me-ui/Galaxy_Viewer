@@ -2041,6 +2041,55 @@ function gvStartRandomNavigationWatchdog(generation){
     },250);
 }
 let activeDestination=null;
+
+// CENTER-RETICLE RECENTER — three quick taps in the reticle center restore the
+// active galaxy's catalog coordinates and its default arrival orientation.
+// Current FOV is deliberately preserved; this is not a zoom reset.
+(()=>{
+    const root=document.getElementById('aladin-cosmic-command-test');
+    if(!root)return;
+    let tapCount=0,lastTapAt=0,tapStart=null,resetTimer=0;
+    const TAP_WINDOW_MS=850,TAP_MAX_MS=320,CENTER_RADIUS_PX=42;
+    const resetSequence=()=>{tapCount=0;lastTapAt=0;tapStart=null;if(resetTimer){clearTimeout(resetTimer);resetTimer=0}};
+    root.addEventListener('pointerdown',event=>{
+        if(event.isPrimary===false||event.button!==0)return;
+        const rect=root.getBoundingClientRect();
+        const dx=event.clientX-(rect.left+rect.width/2);
+        const dy=event.clientY-(rect.top+rect.height/2);
+        if(Math.hypot(dx,dy)>CENTER_RADIUS_PX){resetSequence();return}
+        tapStart={id:event.pointerId,x:event.clientX,y:event.clientY,at:performance.now()};
+    },true);
+    root.addEventListener('pointerup',event=>{
+        if(!tapStart||event.pointerId!==tapStart.id)return;
+        const start=tapStart;tapStart=null;
+        const now=performance.now();
+        if(now-start.at>TAP_MAX_MS||Math.hypot(event.clientX-start.x,event.clientY-start.y)>18){resetSequence();return}
+        if(lastTapAt&&now-lastTapAt>TAP_WINDOW_MS)tapCount=0;
+        tapCount++;lastTapAt=now;
+        if(resetTimer)clearTimeout(resetTimer);
+        resetTimer=setTimeout(resetSequence,TAP_WINDOW_MS+50);
+        if(tapCount<3)return;
+        resetSequence();
+        if(gvNavigationTravelActive||navigationInFlight||!activeDestination)return;
+        const ra=Number(activeDestination.ra),dec=Number(activeDestination.dec);
+        const rotation=Number(activeDestination.rotation);
+        if(!Number.isFinite(ra)||!Number.isFinite(dec))return;
+        try{
+            aladin.gotoRaDec(ra,dec);
+            if(typeof aladin.setRotation==='function')aladin.setRotation(Number.isFinite(rotation)?rotation:HOME.rotation);
+            requestAnimationFrame(()=>{
+                try{
+                    gvResyncEarthPointerFromAladin();
+                    gvSyncEarthDistanceToCenter();
+                    gvUpdateLivePhysicalScale();
+                    gvSyncConstellationCenterLabel?.(true);
+                }catch(error){console.warn('GV RETICLE RECENTER POST-SYNC FAILED',error)}
+            });
+            console.info('GV RETICLE TRIPLE-TAP RECENTER',{name:activeDestination.name||activeDestination.objectName||'',ra,dec,rotation:Number.isFinite(rotation)?rotation:HOME.rotation});
+        }catch(error){console.error('GV RETICLE RECENTER FAILED',error)}
+    },true);
+    root.addEventListener('pointercancel',resetSequence,true);
+})();
 let gvSurveyMode=null;
 const gvSurveyCursors=new Map();
 
