@@ -1,0 +1,133 @@
+name: Galaxy Viewer 0387 Agentic Engineering Gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "audit/**"
+    paths:
+      - "viewer/RC-V1.0.0.9-BLD-0387.py"
+      - "viewer/gv-current-viewer.json"
+      - ".github/workflows/ai-engineering-review-0387.yml"
+  pull_request:
+    branches:
+      - release
+
+permissions:
+  contents: read
+
+jobs:
+  python-integrity-review:
+    name: Reviewer 1 — Python source integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile candidate without executing application
+        run: python -m py_compile viewer/RC-V1.0.0.9-BLD-0387.py
+      - name: Verify pointer and build identity
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads(Path("viewer/gv-current-viewer.json").read_text())
+          assert p["viewer"] == "RC-V1.0.0.9-BLD-0387.py", p
+          assert p["build"] == "0387", p
+          s=Path("viewer/RC-V1.0.0.9-BLD-0387.py").read_text()
+          assert 'BUILD_NUMBER = "0387"' in s
+          assert "const GV200001_BUILD='0387'" in s
+          assert "const GV_RUNTIME='0387'" in s
+          print("Python syntax and pointer/build identity: PASS")
+          PY
+
+  javascript-integrity-review:
+    name: Reviewer 2 — JavaScript syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Extract embedded JavaScript and syntax-check
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path("viewer/RC-V1.0.0.9-BLD-0387.py").read_text()
+          m=re.search(r'display\(Javascript\(r"""(.*?)"""\)\)', s, re.S)
+          if not m:
+              raise SystemExit("Could not locate the embedded JavaScript application block")
+          Path("/tmp/gv-0387.js").write_text(m.group(1))
+          print(f"Extracted {len(m.group(1))} JavaScript characters")
+          PY
+          node --check /tmp/gv-0387.js
+
+  architecture-review:
+    name: Reviewer 3 — module and configuration consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify effective module configuration and no dead pointer declarations
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          s=Path("viewer/RC-V1.0.0.9-BLD-0387.py").read_text()
+          required=[
+            "galaxyNavigatorUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d85d91201ea52aa6524a62394fc81b450b15ac23/viewer/modules/galaxy-navigator/gv-galaxy-navigator-013.js'",
+            "headsUpDisplayUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@acd66e473d4d3021b5f7915bb12898d863a489b8/viewer/modules/hud/gv-heads-up-display-0005.js'",
+            "loadScript(config.galaxyNavigatorUrl)",
+            "loadScript(config.headsUpDisplayUrl)",
+          ]
+          for x in required:
+              assert x in s, "Missing effective module config/load site: "+x
+          assert "GALAXY_NAVIGATOR_URL =" not in s
+          assert "HEADS_UP_DISPLAY_URL =" not in s
+          assert "providerArtworkFallbackUrl" in s
+          print("Effective module URLs and fallback preservation: PASS")
+          PY
+
+  behavior-regression-review:
+    name: Reviewer 4 — critical behavior preservation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check critical behavior entry points remain present
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          s=Path("viewer/RC-V1.0.0.9-BLD-0387.py").read_text()
+          required=[
+            "function navigateRandom()",
+            "function navigateBack()",
+            "function navigateForward()",
+            "function gvNavigateSurveyIndex(",
+            "function showDestination(",
+            "gvResetCrossFadeToFullOpacity('random galaxy navigation')",
+            "screen?.orientation?.lock",
+            "window.GalaxyViewerStartupReady",
+          ]
+          for x in required:
+              assert x in s, "Critical behavior marker missing: "+x
+          print("Critical behavior marker scan: PASS (static check only)")
+          PY
+
+  candidate-artifact:
+    name: Package candidate for manual device/browser testing
+    runs-on: ubuntu-latest
+    needs:
+      - python-integrity-review
+      - javascript-integrity-review
+      - architecture-review
+      - behavior-regression-review
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: galaxy-viewer-0387-candidate-source
+          path: |
+            viewer/RC-V1.0.0.9-BLD-0387.py
+            viewer/gv-current-viewer.json
+          if-no-files-found: error
+          retention-days: 30
