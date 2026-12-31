@@ -2695,6 +2695,8 @@ jobs:
               assert "gv-galaxy-navigator-014.js" in source
               assert "GV-SURVEY-POINTERDOWN-0389" in source
               assert "const VERSION='014';" in navigator
+              assert "if(window.GalaxyNavigator?.VERSION!=='014'||typeof window.GalaxyNavigator.mount!=='function')throw new Error('GALAXY NAVIGATOR 014 EXPORT MISSING');" in source
+              assert "GALAXY NAVIGATOR 013 EXPORT MISSING" not in source, "BLD 0389 must not validate obsolete navigator 013"
               assert "openSelectorNow(anchor)" in navigator
               assert "prepareSurveySelector().catch" in navigator
               assert "gvSurveySelectButton.addEventListener('pointerdown',event=>{" in source
