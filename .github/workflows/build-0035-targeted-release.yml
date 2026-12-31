@@ -2729,7 +2729,7 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0391-runtime.js"], check=True)
               subprocess.run(["node", "--check", str(module_path)], check=True)
               print("BLD 0391 VERIFIED: 0389 baseline, travel-distance popup suppressed, compass/Earth-pointer computations phase-gated, Python/JavaScript syntax.")
-           elif pointer["build"] == "0390":
+          elif pointer["build"] == "0390":
                import subprocess
                source_path = "viewer/RC-V1.0.0.9-BLD-0390.py"
                source = pathlib.Path(source_path).read_text()
