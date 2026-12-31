@@ -82,7 +82,9 @@ function mount(host,handlers={}){
  '<button class="gv-galaxy-history" data-gv-nav="forward" type="button" aria-label="Forward"></button>';
  const back=host.querySelector('[data-gv-nav="back"]'),random=host.querySelector('[data-gv-nav="random"]'),forward=host.querySelector('[data-gv-nav="forward"]');
  const openSelector=(anchor=null)=>{
-   if(global.GVNative){prepareSurveySelector().then(()=>openSelectorNow(anchor));return}
+   // Open the selector on the current frame. Native thumbnail prewarming is
+   // opportunistic and must never hold the user's tap behind network/cache work.
+   if(global.GVNative)prepareSurveySelector().catch(error=>console.warn('GV SURVEY THUMBNAIL PREWARM FAILED',error));
    openSelectorNow(anchor)
  };
 
