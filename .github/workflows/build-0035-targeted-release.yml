@@ -2730,25 +2730,25 @@ jobs:
               subprocess.run(["node", "--check", str(module_path)], check=True)
               print("BLD 0391 VERIFIED: 0389 baseline, travel-distance popup suppressed, compass/Earth-pointer computations phase-gated, Python/JavaScript syntax.")
           elif pointer["build"] == "0390":
-               import subprocess
-               source_path = "viewer/RC-V1.0.0.9-BLD-0390.py"
-               source = pathlib.Path(source_path).read_text()
-               compile(source, source_path, "exec")
-               assert 'BUILD_NUMBER = "0390"' in source
-               assert "const GV200001_BUILD='0390'" in source and "const GV_RUNTIME='0390';" in source
-               assert 'ALADIN_VERSION = "3.9.5"' in source
-               assert "gvReticleUserEnabled&&gvReticleNavigationPhase" in source
-               assert "const GV_FOV_REPORT_MS=143;" in source
-               assert "BLD 0390: suppress Earth-distance banner rendering" in source
-               js_start_marker = 'display(Javascript(r"""'
-               js_start = source.index(js_start_marker) + len(js_start_marker)
-               js_end = source.rfind('"""))')
-               assert js_end > js_start, "BLD 0390 embedded JavaScript extraction failed"
-               runtime = source[js_start:js_end]
-               assert "gvSetReticleNavigationPhase(false)" in runtime and "gvSetReticleNavigationPhase(true)" in runtime
-               pathlib.Path("/tmp/gv-build-0390-runtime.js").write_text(runtime)
-               subprocess.run(["node", "--check", "/tmp/gv-build-0390-runtime.js"], check=True)
-               print("BLD 0390 VERIFIED: pointer phase gating, distance-banner suppression, 30% lower FOV report frequency, Python/JavaScript syntax.")
+              import subprocess
+              source_path = "viewer/RC-V1.0.0.9-BLD-0390.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0390"' in source
+              assert "const GV200001_BUILD='0390'" in source and "const GV_RUNTIME='0390';" in source
+              assert 'ALADIN_VERSION = "3.9.5"' in source
+              assert "gvReticleUserEnabled&&gvReticleNavigationPhase" in source
+              assert "const GV_FOV_REPORT_MS=143;" in source
+              assert "BLD 0390: suppress Earth-distance banner rendering" in source
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0390 embedded JavaScript extraction failed"
+              runtime = source[js_start:js_end]
+              assert "gvSetReticleNavigationPhase(false)" in runtime and "gvSetReticleNavigationPhase(true)" in runtime
+              pathlib.Path("/tmp/gv-build-0390-runtime.js").write_text(runtime)
+              subprocess.run(["node", "--check", "/tmp/gv-build-0390-runtime.js"], check=True)
+              print("BLD 0390 VERIFIED: pointer phase gating, distance-banner suppression, 30% lower FOV report frequency, Python/JavaScript syntax.")
           elif pointer["build"] == "0389":
               import subprocess
               source_path = "viewer/RC-V1.0.0.9-BLD-0389.py"
