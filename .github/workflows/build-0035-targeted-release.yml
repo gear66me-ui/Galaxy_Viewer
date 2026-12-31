@@ -1525,7 +1525,7 @@ jobs:
               assert "if(!gvOverlayManualOverride)" in rc and "gvSetSkyOverlaysEnabled(true);" in rc, "First Random Galaxy may auto-enable overlays only when not manually overridden"
               assert "if(!hamburger.root.__gvConstellationsEnabled)" in rc, "Travel constellation glow must respect manual OFF state"
               pins = set(re.findall(r"https://cdn\.jsdelivr\.net/gh/gear66me-ui/Galaxy_Viewer@([0-9a-f]{40})", rc))
-              expected_pin_count = 12 if build in ("0380", "0381", "0386", "0388", "0389", "0392") else 11
+              expected_pin_count = 12 if build in ("0380", "0381", "0386", "0388", "0389", "0392", "0393", "0394") else 11
               assert len(pins) == expected_pin_count, f"Expected {expected_pin_count} unique immutable jsDelivr dependency revisions; found {len(pins)}"
               if build in ("0386", "0388", "0389", "0392"):
                   assert "ALADIN_VERSION = \"3.9.5\"" in rc, "BLD 0386/0388 must declare Aladin Lite 3.9.5"
@@ -2704,6 +2704,48 @@ jobs:
               assert ".aladin-container" in aladin_css, "Mirrored Aladin CSS missing expected container styles"
               subprocess.run(["node", "--check", "viewer/vendor/aladin-lite/3.9.5/aladin.js"], check=True)
               print("BLD 0388 VERIFIED: Aladin Lite 3.9.5 mirror, instant-open navigator 014, destination presentation 0094, Python/JavaScript syntax.")
+          elif pointer["build"] == "0394":
+              import subprocess
+              source_path = "viewer/RC-V1.0.0.9-BLD-0394.py"
+              source = pathlib.Path(source_path).read_text()
+              destination_path = pathlib.Path("viewer/modules/destination-presentation/gv-destination-presentation-0094.js")
+              destination = destination_path.read_text()
+              navigator_path = pathlib.Path("viewer/modules/galaxy-navigator/gv-galaxy-navigator-014.js")
+              navigator = navigator_path.read_text()
+              travel_path = pathlib.Path("viewer/modules/random-galaxy/gv-random-travel-presentation-010.js")
+              travel = travel_path.read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0394"' in source
+              assert "const GV200001_BUILD='0394'" in source and "const GV_RUNTIME='0394';" in source
+              assert 'ALADIN_VERSION = "3.9.5"' in source
+              assert "viewer/vendor/aladin-lite/3.9.5/aladin.js" in source
+              assert "viewer/vendor/aladin-lite/3.9.5/aladin.css" in source
+              assert "gv-galaxy-navigator-014.js" in source
+              assert "gv-destination-presentation-0094.js" in source
+              assert "gv-random-travel-presentation-010.js" in source
+              assert "GV RETICLE TRIPLE-TAP ARRIVAL REGISTRATION RESTORE" in source
+              assert "gvReticleComputationAllowed&&document.visibilityState==='visible'" in source
+              assert "function gvRestoreAfterForeground(reason='foreground')" in source
+              assert "function gvRefreshTravelConstellationArtwork()" in source
+              assert "gvReticleComputationAllowed=true;gvResyncEarthPointerFromAladin();updateDirectionalReticle();gvUpdateEarthBearingPointer();" in source, "BLD 0394 must resume compass and Earth-pointer updates immediately after arrival"
+              assert "const VERSION='0094';" in destination and "const BUILD='0385';" in destination
+              assert "const VERSION='014';" in navigator
+              assert "const VERSION='010';" in travel and "VERSION:'010',mount" in travel
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0394 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0394-runtime.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0394-runtime.js"], check=True)
+              subprocess.run(["node", "--check", str(destination_path)], check=True)
+              subprocess.run(["node", "--check", str(navigator_path)], check=True)
+              subprocess.run(["node", "--check", str(travel_path)], check=True)
+              aladin_js = pathlib.Path("viewer/vendor/aladin-lite/3.9.5/aladin.js").read_text()
+              aladin_css = pathlib.Path("viewer/vendor/aladin-lite/3.9.5/aladin.css").read_text()
+              assert 'const VA="3.9.5"' in aladin_js, "Mirrored Aladin JS version marker mismatch"
+              assert ".aladin-container" in aladin_css, "Mirrored Aladin CSS missing expected container styles"
+              subprocess.run(["node", "--check", "viewer/vendor/aladin-lite/3.9.5/aladin.js"], check=True)
+              print("BLD 0394 VERIFIED: Aladin Lite 3.9.5 mirror, destination 0094, navigator 014, travel presentation 010, foreground recovery, reticle computation gating, triple-tap restore, Python/JavaScript syntax.")
           elif pointer["build"] == "0393":
               import subprocess
               source_path = "viewer/RC-V1.0.0.9-BLD-0393.py"
