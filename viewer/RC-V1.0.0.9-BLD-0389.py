@@ -1078,7 +1078,7 @@ if(!window.GalaxyCoordinateOverlay||window.GalaxyCoordinateOverlay.VERSION!=='00
 if(window.GalaxyViewerTargetSimbad?.version!=='0007')throw new Error('TARGET SURVEY 0007 EXPORT MISSING');
 /* GV014: diagnostics intentionally not loaded. */
 if(window.GalaxyRouteEngine?.VERSION!=='0002')throw new Error('GALAXY ROUTE ENGINE 002 EXPORT MISSING');
-if(window.GalaxyNavigator?.VERSION!=='013'||typeof window.GalaxyNavigator.mount!=='function')throw new Error('GALAXY NAVIGATOR 013 EXPORT MISSING');
+if(window.GalaxyNavigator?.VERSION!=='014'||typeof window.GalaxyNavigator.mount!=='function')throw new Error('GALAXY NAVIGATOR 014 EXPORT MISSING');
 
 /* GV IAU CONSTELLATION REGION POLYGONS — BUILD 0042
  * Bundle pinned, closed IAU constellation polygon GeoJSON in the viewer: no runtime fetch/CORS dependency.
