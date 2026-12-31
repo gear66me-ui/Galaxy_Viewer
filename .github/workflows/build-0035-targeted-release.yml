@@ -1760,7 +1760,7 @@ jobs:
                   subprocess.run(["node", "--check", "/tmp/gv-build-0381-runtime.js"], check=True)
                   subprocess.run(["node", "--check", "/tmp/gv-destination-0090.js"], check=True)
                   print("BLD 0381 VERIFIED: presentation short name, full VIEW IN HD name, uniform horizontal/vertical centering in every field on both cards; Python/JavaScript syntax.")
-              elif build in ("0386", "0388"):
+              elif build in ("0386", "0388", "0389"):
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0094.js").read_text()
               else:
                 destination = (root / "viewer/modules/destination-presentation/gv-destination-presentation-0062.js").read_text()
