@@ -1208,8 +1208,8 @@ jobs:
               assert "reticle.appendChild(rotor);" in rc and "pointer.src=fresh(GV_EARTH_POINTER_URL);" in rc, "Earth pointer image must be mounted inside the center reticle"
               assert rc.count("gvEarthPointerActive=true;") == 2, "Build 0112 pointer activation path must remain intact"
               assert "gv-earth-pointer-yellow-final-1080-crisp.png" in rc, "Earth pointer artwork URL missing"
-              assert "function gvUpdateEarthBearingPointer(){\n    if(!gvReticleEnabled)return;\n    if(window.GV_NAV_BACKGROUND_SUSPENDED&&!gvNavigationTravelActive)return;" in rc, "Pointer refresh must stop when reticle is off and remain suspended off-travel"
-              assert "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "Earth pointer must retain the 100 ms visibility-gated polling cadence"
+              assert "function gvUpdateEarthBearingPointer(){\n    if(!gvReticleEnabled||!gvReticleComputationAllowed)return;\n    if(window.GV_NAV_BACKGROUND_SUSPENDED&&!gvNavigationTravelActive)return;" in rc, "Pointer refresh must stop when reticle is off and remain suspended off-travel"
+              assert "setInterval(()=>{if(gvReticleEnabled&&gvReticleComputationAllowed&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "Earth pointer must retain the 100 ms visibility-gated polling cadence"
               assert "GV_EARTH_BEARING_INTERVAL_MS=25" not in rc, "Do not require the retired 25 ms shared RAF implementation"
               assert rc.count("gvEarthPointerArrivalPresentationReady=true;") == 2, "Both arrival paths must enable the Earth pointer"
               assert rc.count("gvEarthPointerArrivalPresentationReady=true;") == 2, "Both arrival paths must release the 0112 arrival visibility gate"
@@ -1228,7 +1228,7 @@ jobs:
               start_work = rc[rc.index("const startTravelWork=()=>"):rc.index("activeDestination=v.destination;")]
               assert "gvEarthPointerArrivalPresentationReady=false;" not in start_work, "Subsequent trips must preserve Earth pointer readiness after first arrival"
               assert "if(visible&&!gvNavigationTravelActive&&gvEarthDistanceLinearLabel)" in rc, "Distance banner must stay hidden during travel while pointer remains visible"
-              assert "function gvUpdateEarthBearingPointer(){\n    if(!gvReticleEnabled)return;\n    if(window.GV_NAV_BACKGROUND_SUSPENDED&&!gvNavigationTravelActive)return;" in rc, "Earth pointer bearing must honor reticle OFF and background suspension"
+              assert "function gvUpdateEarthBearingPointer(){\n    if(!gvReticleEnabled||!gvReticleComputationAllowed)return;\n    if(window.GV_NAV_BACKGROUND_SUSPENDED&&!gvNavigationTravelActive)return;" in rc, "Earth pointer bearing must honor reticle OFF and background suspension"
               assert rc.count("gvEarthPointerArrivalPresentationReady=true;") == 2, "Both first-trip and subsequent arrival paths must enable Earth pointer after destination card render"
               assert "||!gvEarthPointerArrivalPresentationReady){gvHideEarthDistance();return;}" in rc, "Earth distance banner must reject pre-arrival display"
               assert "if(!allowDuringTravel&&gvEarthDistanceArrivalDestination" in rc, "Arrival hold must not block live travel distance updates"
@@ -1268,7 +1268,7 @@ jobs:
               elif build == "0186":
                   assert 'BUILD_NUMBER = "0186"' in rc and "const GV200001_BUILD='0186'" in rc and "const GV_RUNTIME='0186';" in rc, "0186 runtime identity markers mismatch"
                   assert "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')updateDirectionalReticle()},500)" in rc, "0186 north pointer must sample at 2 Hz"
-                  assert "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "0186 Earth bearing pointer must sample at 10 Hz"
+                  assert "setInterval(()=>{if(gvReticleEnabled&&gvReticleComputationAllowed&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "0186 Earth bearing pointer must sample at 10 Hz"
                   assert "GV_EARTH_DISTANCE_TRAVEL_SYNC_INTERVAL_MS=200" in rc, "0186 travel distance sync must sample at 5 Hz"
                   assert "setInterval(()=>{if(document.visibilityState==='visible'&&!gvZoomInteractionActive&&!gvNavigationTravelActive)gvUpdateLivePhysicalScale()},500)" in rc, "0186 physical scale polling must sample at 2 Hz"
                   assert "setInterval(()=>{if(document.visibilityState==='visible'&&!gvZoomInteractionActive&&!gvNavigationTravelActive)gvSyncEarthDistanceToCenter()},500)" in rc, "0186 Earth distance fallback must sample at 2 Hz"
