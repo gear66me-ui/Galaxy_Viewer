@@ -1525,7 +1525,7 @@ jobs:
               assert "if(!gvOverlayManualOverride)" in rc and "gvSetSkyOverlaysEnabled(true);" in rc, "First Random Galaxy may auto-enable overlays only when not manually overridden"
               assert "if(!hamburger.root.__gvConstellationsEnabled)" in rc, "Travel constellation glow must respect manual OFF state"
               pins = set(re.findall(r"https://cdn\.jsdelivr\.net/gh/gear66me-ui/Galaxy_Viewer@([0-9a-f]{40})", rc))
-              expected_pin_count = 12 if build in ("0380", "0381", "0386", "0388", "0389") else 11
+              expected_pin_count = 12 if build in ("0380", "0381", "0386", "0388", "0389", "0392") else 11
               assert len(pins) == expected_pin_count, f"Expected {expected_pin_count} unique immutable jsDelivr dependency revisions; found {len(pins)}"
               if build in ("0386", "0388", "0389"):
                   assert "ALADIN_VERSION = \"3.9.5\"" in rc, "BLD 0386/0388 must declare Aladin Lite 3.9.5"
