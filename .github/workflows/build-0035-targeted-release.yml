@@ -2678,6 +2678,31 @@ jobs:
               assert ".aladin-container" in aladin_css, "Mirrored Aladin CSS missing expected container styles"
               subprocess.run(["node", "--check", "viewer/vendor/aladin-lite/3.9.5/aladin.js"], check=True)
               print("BLD 0388 VERIFIED: Aladin Lite 3.9.5 mirror, instant-open navigator 014, destination presentation 0094, Python/JavaScript syntax.")
+           elif pointer["build"] == "0391":
+               import subprocess
+               source_path = "viewer/RC-V1.0.0.9-BLD-0391.py"
+               source = pathlib.Path(source_path).read_text()
+               module_path = pathlib.Path("viewer/modules/random-galaxy/gv-random-travel-presentation-010.js")
+               module = module_path.read_text()
+               compile(source, source_path, "exec")
+               assert 'BUILD_NUMBER = "0391"' in source
+               assert "const GV200001_BUILD='0391'" in source and "const GV_RUNTIME='0391';" in source
+               assert 'ALADIN_VERSION = "3.9.5"' in source
+               assert "gv-random-travel-presentation-010.js" in source
+               assert "let gvReticleComputationAllowed=true;" in source
+               assert "gvReticleEnabled&&gvReticleComputationAllowed&&document.visibilityState==='visible'" in source
+               assert "if(!gvReticleEnabled||!gvReticleComputationAllowed)return;" in source
+               assert "#gv-travel-distance{display:none!important;" in module
+               assert "update(progress){return}" in module
+               assert "const VERSION='010';" in module and "VERSION:'010',mount" in module
+               js_start_marker = 'display(Javascript(r"""'
+               js_start = source.index(js_start_marker) + len(js_start_marker)
+               js_end = source.rfind('"""))')
+               assert js_end > js_start, "BLD 0391 embedded JavaScript extraction failed"
+               pathlib.Path("/tmp/gv-build-0391-runtime.js").write_text(source[js_start:js_end])
+               subprocess.run(["node", "--check", "/tmp/gv-build-0391-runtime.js"], check=True)
+               subprocess.run(["node", "--check", str(module_path)], check=True)
+               print("BLD 0391 VERIFIED: 0389 baseline, travel-distance popup suppressed, compass/Earth-pointer computations phase-gated, Python/JavaScript syntax.")
            elif pointer["build"] == "0390":
                import subprocess
                source_path = "viewer/RC-V1.0.0.9-BLD-0390.py"
