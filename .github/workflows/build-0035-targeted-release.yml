@@ -2727,6 +2727,7 @@ jobs:
               assert "gvReticleComputationAllowed&&document.visibilityState==='visible'" in source
               assert "function gvRestoreAfterForeground(reason='foreground')" in source
               assert "function gvRefreshTravelConstellationArtwork()" in source
+              assert "gvReticleComputationAllowed=true;gvResyncEarthPointerFromAladin();updateDirectionalReticle();gvUpdateEarthBearingPointer();" in source, "BLD 0393 must resume compass and Earth-pointer updates immediately after arrival"
               assert "const VERSION='0094';" in destination and "const BUILD='0385';" in destination
               assert "const VERSION='014';" in navigator
               assert "const VERSION='010';" in travel and "VERSION:'010',mount" in travel
