@@ -2723,7 +2723,9 @@ jobs:
               assert "gv-galaxy-navigator-014.js" in source
               assert "gv-destination-presentation-0094.js" in source
               assert "gv-random-travel-presentation-010.js" in source
-              assert "GV RETICLE TRIPLE-TAP ARRIVAL REGISTRATION RESTORE" in source
+              assert "GV RETICLE TRIPLE-TAP AVM RECENTER/REORIENT" in source
+              assert "saved?.avmRa??activeDestination.ra" in source and "saved?.avmRotation??activeDestination.aladinRotation" in source
+              assert "fovPreserved:true" in source
               assert "gvReticleComputationAllowed&&document.visibilityState==='visible'" in source
               assert "function gvRestoreAfterForeground(reason='foreground')" in source
               assert "function gvRefreshTravelConstellationArtwork()" in source
