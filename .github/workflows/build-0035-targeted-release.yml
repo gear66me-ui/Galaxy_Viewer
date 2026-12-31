@@ -1116,7 +1116,7 @@ jobs:
               print("BLD 0239 Python/JavaScript syntax, overlay 0034 pin, and constellation startup initialization order verified.")
               sys.exit(0)
           assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Reticle OFF must stop both active polling intervals"
-          assert "function gvStartReticlePolling(){" in rc and "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')updateDirectionalReticle()},500)" in rc and "setInterval(()=>{if(gvReticleEnabled&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "Reticle and Earth pointer must use the current visibility-gated polling cadences"
+          assert "function gvStartReticlePolling(){" in rc and "setInterval(()=>{if(gvReticleEnabled&&gvReticleComputationAllowed&&document.visibilityState==='visible')updateDirectionalReticle()},500)" in rc and "setInterval(()=>{if(gvReticleEnabled&&gvReticleComputationAllowed&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "Reticle and Earth pointer must use the current visibility- and computation-gated polling cadences"
           assert "if(gvReticleEnabled){gvResyncEarthPointerFromAladin();updateDirectionalReticle();gvStartReticlePolling()}" in rc and "else{gvStopReticlePolling();" in rc, "Reticle toggle must start and stop both polling intervals"
           assert "function gvGreatCircleDegrees(ra1,dec1,ra2,dec2)" in rc, "Great-circle angular fraction helper missing"
           assert "function gvLinearEarthDistanceEstimate(ra,dec)" in rc, "Linear AVM-anchored estimate missing"
