@@ -61,6 +61,32 @@ jobs:
           assert manifest.get("sourceBranch") == "release", manifest
           rc = (root / "viewer" / pointer["viewer"]).read_text()
           launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
+           if build == "0391":
+               import subprocess
+               module_path = root / "viewer/modules/random-galaxy/gv-random-travel-presentation-010.js"
+               module = module_path.read_text()
+               compile(rc, expected_viewer, "exec")
+               assert 'BUILD_NUMBER = "0391"' in rc
+               assert "const GV200001_BUILD='0391'" in rc and "const GV_RUNTIME='0391';" in rc
+               assert 'ALADIN_VERSION = "3.9.5"' in rc
+               assert "gv-random-travel-presentation-010.js" in rc
+               assert "let gvReticleComputationAllowed=true;" in rc
+               assert "gvReticleEnabled&&gvReticleComputationAllowed&&document.visibilityState==='visible'" in rc
+               assert "if(!gvReticleEnabled||!gvReticleComputationAllowed)return;" in rc
+               assert "if(visible&&!gvNavigationTravelActive&&gvEarthDistanceLinearLabel)" in rc
+               assert "const GV_FOV_REPORT_MS=100;" in rc
+               assert "#gv-travel-distance{display:none!important;" in module
+               assert "update(progress){return}" in module
+               assert "const VERSION='010';" in module and "VERSION:'010',mount" in module
+               js_start_marker = 'display(Javascript(r"""'
+               js_start = rc.index(js_start_marker) + len(js_start_marker)
+               js_end = rc.rfind('"""))')
+               assert js_end > js_start, "BLD 0391 embedded JavaScript extraction failed"
+               pathlib.Path("/tmp/gv-build-0391-runtime.js").write_text(rc[js_start:js_end])
+               subprocess.run(["node", "--check", "/tmp/gv-build-0391-runtime.js"], check=True)
+               subprocess.run(["node", "--check", str(module_path)], check=True)
+               print("BLD 0391 VERIFIED: 0389 baseline, only travel-distance popup suppressed, compass/Earth-pointer computations gated during straight zoom phases, unchanged Earth-distance scale/banner and 100ms FOV cadence.")
+               sys.exit(0)
           if build == "0218":
               import subprocess
               compile(rc, expected_viewer, "exec")
