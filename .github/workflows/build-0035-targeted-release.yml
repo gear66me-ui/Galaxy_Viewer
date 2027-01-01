@@ -80,7 +80,10 @@ jobs:
               assert "const ra=Number(saved.ra),dec=Number(saved.dec),fovX=Number(saved.fovX),fovY=Number(saved.fovY),rotation=Number(saved.rotation);" in rc
               assert "GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED" in rc
               assert "GV AVM ARRIVAL SNAPSHOT RESTORE FAILED — COMPLETE CAMERA STATE NOT VERIFIED" in rc
-              assert "saved.viewportAspect" in rc and "active AVM WCS/layer no longer matches" in rc
+              assert "active AVM destination/layer does not match arrival registration" in rc
+              assert "saved.avmOverlay!==directHdOverlay" not in rc and "saved.avmWcs!==directHdDisplayWcs" not in rc
+              assert "target capture-click fallback" in rc
+              assert "fovYDerivedFromCurrentViewport:true" in rc
               assert "GV TARGET RECENTER DISPATCH FINISHED" in rc
               assert "gvCaptureActiveArrivalCamera(presentationDestination);" in rc
               first_trip = rc.index("if(firstTrip){", rc.index("const presentationDestination="))
@@ -99,7 +102,7 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0422-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
               subprocess.run(["node", "tests/gv-recenter-0422.test.cjs", str(root / "viewer" / expected_viewer)], check=True)
-              print("BLD 0422 VERIFIED: immutable AVM+WCS arrival snapshot, post-activation capture, complete RA/DEC/FOV-X/FOV-Y/rotation readback, retries, event-dispatch trace, repeated mocked Aladin runtime test, Python/JavaScript syntax.")
+              print("BLD 0422 VERIFIED: immutable AVM+WCS arrival snapshot, post-activation capture, RA/DEC/FOV-X/rotation readback; FOV-Y follows current viewport, retries, event-dispatch trace, repeated mocked Aladin runtime test, Python/JavaScript syntax.")
               sys.exit(0)
           if build == "0420":
               import subprocess
