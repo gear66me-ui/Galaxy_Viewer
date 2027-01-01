@@ -879,7 +879,7 @@ Promise.resolve(window.GVProviderArtwork?.preloadConstellations?.(88)).then(resu
 if(window.GalaxyViewerHamburgerMenu?.version!=='0013')throw new Error('HAMBURGER 0013 EXPORT MISSING');
 if(window.GalaxyViewerConstellationOverlay?.VERSION!=='0034'||typeof window.GalaxyViewerConstellationOverlay.mount!=='function')throw new Error('CONSTELLATION OVERLAY 0034 EXPORT MISSING');
 if(!window.GalaxyCoordinateOverlay||window.GalaxyCoordinateOverlay.VERSION!=='0008'||typeof window.GalaxyCoordinateOverlay.mount!=='function')throw new Error('COORDINATE OVERLAY 0008 EXPORT MISSING');
-if(window.GalaxyViewerTargetSimbad?.version!=='0007')throw new Error('TARGET SURVEY 0007 EXPORT MISSING');
+if(window.GalaxyViewerTargetSimbad?.version!=='0008')throw new Error('TARGET SURVEY 0008 EXPORT MISSING');
 /* GV014: diagnostics intentionally not loaded. */
 if(window.GalaxyRouteEngine?.VERSION!=='0002')throw new Error('GALAXY ROUTE ENGINE 002 EXPORT MISSING');
 if(window.GalaxyNavigator?.VERSION!=='014'||typeof window.GalaxyNavigator.mount!=='function')throw new Error('GALAXY NAVIGATOR 014 EXPORT MISSING');
@@ -1233,7 +1233,7 @@ const target=await window.GalaxyViewerTargetSimbad.init({
     onExitSurvey:()=>gvExitSurveyMode(),
     onRecenter:()=>gvRestoreActiveArrivalCamera('target icon')
 });
-if(typeof target.setProviders!=='function')throw new Error('TARGET SURVEY 0007 API MISMATCH: setProviders() MISSING');
+if(typeof target.setProviders!=='function')throw new Error('TARGET SURVEY 0008 API MISMATCH: setProviders() MISSING');
 target.button.style.pointerEvents='auto';
 target.button.tabIndex=0;
 target.button.setAttribute('aria-label','TARGET');
