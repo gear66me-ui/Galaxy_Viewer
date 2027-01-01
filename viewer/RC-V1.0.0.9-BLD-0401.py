@@ -1876,22 +1876,19 @@ function gvCaptureActiveArrivalCamera(destination){
 (()=>{
     const root=document.getElementById('aladin-cosmic-command-test');
     if(!root)return;
-    let tapCount=0,lastTapAt=0,tapStart=null,resetTimer=0;
-    const TAP_WINDOW_MS=850,TAP_MAX_MS=320,CENTER_RADIUS_PX=42;
-    const resetSequence=()=>{tapCount=0;lastTapAt=0;tapStart=null;if(resetTimer){clearTimeout(resetTimer);resetTimer=0}};
-    root.addEventListener('pointerdown',event=>{
+    let tapCount=0,lastTapAt=0,resetTimer=0;
+    const TAP_WINDOW_MS=1200,CENTER_RADIUS_PX=96;
+    const resetSequence=()=>{tapCount=0;lastTapAt=0;if(resetTimer){clearTimeout(resetTimer);resetTimer=0}};
+    // Count completed taps at the reticle; do not depend on a paired pointerdown
+    // surviving Aladin's canvas gesture handlers. The larger hit radius tolerates
+    // real touch placement while remaining centered on the viewport reticle.
+    root.addEventListener('pointerup',event=>{
         if(event.isPrimary===false||event.button!==0)return;
         const rect=root.getBoundingClientRect();
         const dx=event.clientX-(rect.left+rect.width/2);
         const dy=event.clientY-(rect.top+rect.height/2);
         if(Math.hypot(dx,dy)>CENTER_RADIUS_PX){resetSequence();return}
-        tapStart={id:event.pointerId,x:event.clientX,y:event.clientY,at:performance.now()};
-    },true);
-    root.addEventListener('pointerup',event=>{
-        if(!tapStart||event.pointerId!==tapStart.id)return;
-        const start=tapStart;tapStart=null;
         const now=performance.now();
-        if(now-start.at>TAP_MAX_MS||Math.hypot(event.clientX-start.x,event.clientY-start.y)>18){resetSequence();return}
         if(lastTapAt&&now-lastTapAt>TAP_WINDOW_MS)tapCount=0;
         tapCount++;lastTapAt=now;
         if(resetTimer)clearTimeout(resetTimer);
