@@ -1915,7 +1915,7 @@ function gvRestoreActiveArrivalCamera(source='target icon'){
     button.title='RECENTER GALAXY';
     const hint=document.createElement('div');
     hint.className='gv-target-recenter-hint';
-    hint.textContent='RE\nCENTER';
+    hint.innerHTML='RE<br>CENTER';
     Object.assign(hint.style,{position:'absolute',top:'42px',right:'50%',transform:'translateX(50%)',zIndex:'99999',display:'block',padding:'2px 3px 2px',border:'.8px solid rgba(124,203,255,.9)',borderRadius:'3px',background:'rgba(3,15,35,.94)',color:'#DDF8FF',font:'400 6.8px/1 "GV Space Age",sans-serif',letterSpacing:'.45px',whiteSpace:'pre-line',textAlign:'center',textShadow:'0 0 5px rgba(98,216,255,.9)',boxShadow:'0 0 8px rgba(98,191,255,.45)',pointerEvents:'none'});
     const arrow=document.createElement('span');
     arrow.textContent='▲';
