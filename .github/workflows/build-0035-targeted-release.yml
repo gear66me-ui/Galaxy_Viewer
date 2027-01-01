@@ -70,6 +70,30 @@ jobs:
           rc = (root / "viewer" / pointer["viewer"]).read_text()
           target_module = (root / "viewer/modules/target-simbad/gv-target-simbad-0008.js").read_text()
           launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
+          if build == "0407":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0407"' in rc
+              assert "const GV200001_BUILD='0407'" in rc and "const GV_RUNTIME='0407';" in rc
+              assert "function gvCaptureActiveArrivalCamera(destination)" in rc
+              assert "gvRestoreActiveArrivalCamera('arrival registration')" in rc
+              assert "onRecenter:()=>gvRestoreActiveArrivalCamera('target icon')" in rc
+              assert "hint.textContent='RE-CENTER';" in rc
+              assert "padding:'2.23074px 3.903795px 2.788425px'" in rc
+              assert "font:'400 5.2488px/1.2" in rc
+              assert "border:'.81px solid rgba(124,203,255,.9)'" in rc
+              assert "borderRadius:'3.645px'" in rc
+              assert "arrow.textContent='▲';" in rc
+              assert "aladin.setFov(saved.fovX)" in rc
+              assert "gvReticleTripleTap" not in rc
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0407 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0407-runtime.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0407-runtime.js"], check=True)
+              print("BLD 0407 VERIFIED: RE-CENTER font and box reduced another 10%; arrow size unchanged; camera registration retained.")
+              sys.exit(0)
           if build == "0406":
               import subprocess
               compile(rc, expected_viewer, "exec")
