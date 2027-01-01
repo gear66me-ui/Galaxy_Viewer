@@ -251,7 +251,19 @@ for(const key of [
        .catch(error=>{console.error('CONSTELLATION MODULE LOAD FAILED ON BOTH SOURCES',error)}),
      // Provider artwork is fully embedded above; do not make boot depend on remote script hosts.
      loadScript(config.coordinateUrl).catch(error=>{console.error('COORDINATE OVERLAY LOAD FAILED',error)}),
-     loadScript(config.targetUrl).catch(error=>{console.error('TARGET SURVEY LOAD FAILED',error)}),
+     loadScript(config.targetUrl).then(()=>{
+        if(window.GalaxyViewerTargetSimbad?.version==='0008'&&typeof window.GalaxyViewerTargetSimbad.init==='function')return;
+        throw new Error('TARGET SURVEY 0008 EXPORT MISSING AFTER PRIMARY CDN LOAD');
+      }).catch(async primaryError=>{
+        console.error('TARGET SURVEY PRIMARY CDN FAILED; RETRYING PINNED GITHUB SOURCE',primaryError);
+        const loaded=[...document.scripts].find(script=>script.src&&script.src.includes('/gv-target-simbad-0008.js'));
+        if(loaded)loaded.remove();
+        const fallback='https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/6f35e477847347c8fac6e937f2dcb219f7dd06a7/viewer/modules/target-simbad/gv-target-simbad-0008.js';
+        await loadScript(fallback);
+        if(window.GalaxyViewerTargetSimbad?.version!=='0008'||typeof window.GalaxyViewerTargetSimbad.init!=='function'){
+          throw new Error('TARGET SURVEY 0008 EXPORT MISSING ON CDN AND PINNED RAW GITHUB');
+        }
+      }),
      loadScript(config.galaxyRouteEngineUrl).then(()=>{
         if(window.GalaxyRouteEngine?.VERSION==='0002')return;
         console.warn('ROUTE ENGINE EXPORT MISSING AFTER CDN LOAD; RETRYING PINNED GITHUB ORIGIN');
