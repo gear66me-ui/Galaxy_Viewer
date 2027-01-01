@@ -1243,10 +1243,15 @@ setInterval(()=>{if(document.visibilityState!=='visible'||gvZoomInteractionActiv
 let gvTargetRecenterLastDispatch=0;
 function gvDispatchTargetRecenter(source){
     const now=performance.now();
-    if(now-gvTargetRecenterLastDispatch<450)return false;
+    if(now-gvTargetRecenterLastDispatch<450){
+        console.info('GV TARGET RECENTER DUPLICATE INPUT SUPPRESSED',{source,elapsedMs:now-gvTargetRecenterLastDispatch});
+        return false;
+    }
     gvTargetRecenterLastDispatch=now;
-    console.info('GV TARGET RECENTER INPUT ACCEPTED',{source});
-    Promise.resolve(gvRestoreActiveArrivalCamera(source)).catch(error=>console.error('GV TARGET RECENTER DISPATCH FAILED',{source,error}));
+    console.info('GV TARGET RECENTER INPUT ACCEPTED',{source,eventPath:'target module callback / pointerup fallback'});
+    Promise.resolve(gvRestoreActiveArrivalCamera(source)).then(verified=>{
+        console.info('GV TARGET RECENTER DISPATCH FINISHED',{source,verified:Boolean(verified)});
+    }).catch(error=>console.error('GV TARGET RECENTER DISPATCH FAILED',{source,error}));
     return true;
 }
 const target=await window.GalaxyViewerTargetSimbad.init({
