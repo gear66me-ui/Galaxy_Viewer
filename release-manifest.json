@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "e0c04509e27914917c290abcff38634ded4d7bb5",
-  "build": "0416",
-  "policy": "allowlist-only; BLD 0416 captures exact AVM arrival camera immediately after flight completion and before post-arrival HD waits; retains pointer-up recenter dispatch and verified snapshot restore",
+  "sourceCommit": "d3f78f0e56c94d2ace8fe6f6ffe4de4dde505049",
+  "build": "0417",
+  "policy": "allowlist-only; BLD 0417 recenters on active AVM runtime WCS CRVAL, AVM rotation, and arrival FOV; no longer restores a potentially displaced post-arrival camera-center snapshot",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0416.py"
+    "viewer/RC-V1.0.0.9-BLD-0417.py"
   ]
 }

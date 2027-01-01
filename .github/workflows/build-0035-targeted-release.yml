@@ -3466,6 +3466,28 @@ jobs:
               pathlib.Path("/tmp/gv-build-0412-runtime.js").write_text(source[js_start:js_end])
               subprocess.run(["node", "--check", "/tmp/gv-build-0412-runtime.js"], check=True)
               print("BLD 0412 VERIFIED: recenter live-camera fallback, exact arrival capture, Earth-pointer behavior, Python/JavaScript syntax.")
+          elif pointer["build"] == "0417":
+              import subprocess
+              source_path = "viewer/RC-V1.0.0.9-BLD-0417.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0417"' in source
+              assert "const GV200001_BUILD='0417'" in source and "const GV_RUNTIME='0417';" in source
+              assert "gvDispatchTargetRecenter('target module click')" in source
+              assert "gvDispatchTargetRecenter('target pointerup fallback')" in source
+              assert "const ra=Number(destination.ra),dec=Number(destination.dec);" in source
+              assert "destination.aladinRotation??saved?.rotation??0" in source
+              assert "const setFov=typeof aladin.setFoV==='function'?aladin.setFoV:aladin.setFov;" in source
+              assert "aladin.gotoRaDec(ra,dec);" in source
+              assert "GV AVM WCS RECENTER VERIFIED" in source
+              assert "sourceRecord:'activeDestination AVM runtime WCS'" in source
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0417 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0417.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0417.js"], check=True)
+              print("BLD 0417 VERIFIED: recenter uses AVM WCS CRVAL, AVM rotation and arrival FOV; Python/JavaScript syntax pass.")
           elif pointer["build"] == "0416":
               import subprocess
               source_path = "viewer/RC-V1.0.0.9-BLD-0416.py"
