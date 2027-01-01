@@ -1863,23 +1863,28 @@ let gvActiveArrivalRegistration=null;
 // AVM runtime metadata is the authoritative original camera registration.
 function gvCaptureActiveArrivalCamera(destination){
     if(!destination||activeDestination!==destination)return false;
-    // Preserve the camera Aladin actually established when the AVM presentation
-    // settled. Catalog RA/Dec are metadata, not a substitute for this live center.
-    const center=aladin.getRaDec?.(),fov=aladin.getFov?.();
-    const rotation=Number(aladin.getRotation?.()??aladin.view?.rotation);
-    const registration={
-      destination,
-      ra:Number(Array.isArray(center)?center[0]:center?.ra),
-      dec:Number(Array.isArray(center)?center[1]:center?.dec),
-      fovX:Number(Array.isArray(fov)?fov[0]:fov?.x??fov?.fovX??fov),
-      fovY:Number(Array.isArray(fov)?fov[1]:fov?.y??fov?.fovY),
-      rotation
-    };
-    if(!Number.isFinite(registration.ra)||!Number.isFinite(registration.dec)||!(registration.fovX>0)||!(registration.fovY>0)||!Number.isFinite(registration.rotation)){
-      console.error('GV EXACT ARRIVAL CAMERA REGISTRATION INVALID',{registration,center,fov});gvActiveArrivalRegistration=null;return false;
-    }
-    gvActiveArrivalRegistration=Object.freeze(registration);
-    console.info('GV EXACT ARRIVAL CAMERA REGISTRATION SAVED',registration);
+    // Match the prior stable behavior: capture the actual Aladin camera after
+    // two paint frames, once the AVM arrival presentation has settled.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(activeDestination!==destination)return;
+      try{
+        const center=aladin.getRaDec?.(),fov=aladin.getFov?.();
+        const rotation=Number(aladin.getRotation?.()??aladin.view?.rotation);
+        const registration={
+          destination,
+          ra:Number(Array.isArray(center)?center[0]:center?.ra),
+          dec:Number(Array.isArray(center)?center[1]:center?.dec),
+          fovX:Number(Array.isArray(fov)?fov[0]:fov?.x??fov?.fovX??fov),
+          fovY:Number(Array.isArray(fov)?fov[1]:fov?.y??fov?.fovY),
+          rotation
+        };
+        if(!Number.isFinite(registration.ra)||!Number.isFinite(registration.dec)||!(registration.fovX>0)||!(registration.fovY>0)||!Number.isFinite(registration.rotation)){
+          console.error('GV EXACT ARRIVAL CAMERA REGISTRATION INVALID',{registration,center,fov});gvActiveArrivalRegistration=null;return;
+        }
+        gvActiveArrivalRegistration=Object.freeze(registration);
+        console.info('GV EXACT ARRIVAL CAMERA REGISTRATION SAVED',registration);
+      }catch(error){console.error('GV EXACT ARRIVAL CAMERA REGISTRATION FAILED',error)}
+    }));
     return true;
 }
 function gvRestoreActiveArrivalCamera(source='target icon'){
