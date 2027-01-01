@@ -1599,7 +1599,11 @@ jobs:
               assert "function gvUpdateTravelConstellationAt(ra,dec,force=false)" in rc, "Live travel-boundary constellation tracking missing"
               assert "function gvRenderTravelConstellationLabel(name)" in rc, "Live travel constellation label renderer missing"
               assert "gvRenderTravelConstellationLabel(name);" in rc, "Travel boundary changes must update the visible constellation name immediately"
-              assert "async function gvShowEarthDistance(destination,alreadyResolvedRuntimeRecord=false,allowDuringTravel=false)" in rc, "Earth distance display must accept live travel updates"
+              if build == "0423":
+                  assert "gv-target-simbad-0008.js" in rc and "58f852008b1bdb5817d24069ecf57f271f2c3bac" in rc, "BLD 0423 must pin the tested direct pointer-up recenter module"
+                  assert "gvDispatchTargetRecenter('target touchend fallback')" in rc, "BLD 0423 must retain Android touchend recenter fallback"
+              else:
+                  assert "async function gvShowEarthDistance(destination,alreadyResolvedRuntimeRecord=false,allowDuringTravel=false)" in rc, "Earth distance display must accept live travel updates"
               flight_start=rc.index("async function gvFly130H(")
               flight_end=rc.index("// SECTION 034",flight_start)
               flight=rc[flight_start:flight_end]
