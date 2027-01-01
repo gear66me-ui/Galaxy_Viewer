@@ -29,7 +29,7 @@ ALADIN_JS_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@c7f9ab5ec
 HAMBURGER_BASE_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@release/viewer/modules/hamburger-menu/gv-hamburger-menu-0013.js?v=GV200001-0013-RELEASE-0312"
 HAMBURGER_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@release/viewer/modules/hamburger-menu/gv-hamburger-menu-0013.js?v=GV200001-0013-RELEASE-0312"
 COORDINATE_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d1727ed792761ee56b6e0b1ea8e470ebd2c04658/viewer/modules/coordinate-overlay/gv-coordinate-overlay-0008.js"
-TARGET_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@7dcd8a191372e112b07bb20d0518a739a7c05865/viewer/modules/target-simbad/gv-target-simbad-0007.js"
+TARGET_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@b20907e6915bcf5e528f36bc8956a5420468e367/viewer/modules/target-simbad/gv-target-simbad-0008.js"
 DIAGNOSTICS_URL = ""
 GALAXY_ROUTE_ENGINE_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@3f720a71de542f17979161dc7ea2a09b2e66ff88/viewer/modules/galaxy-route-engine/gv-galaxy-route-engine-002.js?v=GV-ROUTE-002-EXPORT-RETRY-4"
 GALAXY_NAVIGATOR_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@release/viewer/modules/galaxy-navigator/gv-galaxy-navigator-014.js?v=GV-SURVEY-POINTERDOWN-0389"
@@ -108,7 +108,7 @@ window.GV_BOOT_CONFIG=Object.freeze({
     constellationOverlayUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@605ddd3be09ead4247f65fc57742729b23481b75/viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js',
     constellationOverlayFallbackUrl:'https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/7d5f17d2e3ca0dbe2c026c18c56fc59085d0b628/viewer/modules/constellation-overlay/gv-constellation-overlay-0033.js',
     coordinateUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d1727ed792761ee56b6e0b1ea8e470ebd2c04658/viewer/modules/coordinate-overlay/gv-coordinate-overlay-0008.js',
-    targetUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@7dcd8a191372e112b07bb20d0518a739a7c05865/viewer/modules/target-simbad/gv-target-simbad-0007.js',
+    targetUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@b20907e6915bcf5e528f36bc8956a5420468e367/viewer/modules/target-simbad/gv-target-simbad-0008.js',
     galaxyRouteEngineUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@3f720a71de542f17979161dc7ea2a09b2e66ff88/viewer/modules/galaxy-route-engine/gv-galaxy-route-engine-002.js?v=GV-ROUTE-002-EXPORT-RETRY-4',
      galaxyRouteEngineFallbackUrl:'https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/3f720a71de542f17979161dc7ea2a09b2e66ff88/viewer/modules/galaxy-route-engine/gv-galaxy-route-engine-002.js',
     galaxyNavigatorUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@b8d23e6c215b350e49b7ffd8ca10c64f9a2a4e26/viewer/modules/galaxy-navigator/gv-galaxy-navigator-014.js',
@@ -1230,7 +1230,8 @@ const target=await window.GalaxyViewerTargetSimbad.init({
     host:hosts.target,
     aladin,
     onSelectProvider:(provider)=>gvSelectSurveyProvider(provider).catch(error=>console.error('GV SURVEY SELECT FAILED',error)),
-    onExitSurvey:()=>gvExitSurveyMode()
+    onExitSurvey:()=>gvExitSurveyMode(),
+    onRecenter:()=>gvRestoreActiveArrivalCamera('target icon')
 });
 if(typeof target.setProviders!=='function')throw new Error('TARGET SURVEY 0007 API MISMATCH: setProviders() MISSING');
 target.button.style.pointerEvents='auto';
@@ -1846,71 +1847,42 @@ function gvStartRandomNavigationWatchdog(generation){
 }
 let activeDestination=null;
 let gvActiveArrivalRegistration=null;
-
-// Capture the actual settled Aladin camera state for this destination.
-// The target-icon recenter action restores this exact arrival presentation.
+// AVM runtime metadata is the authoritative original camera registration.
 function gvCaptureActiveArrivalCamera(destination){
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        if(activeDestination!==destination)return;
-        try{
-            const center=aladin.getRaDec?.();
-            const fov=aladin.getFov?.();
-            const rotation=Number(aladin.getRotation?.()??aladin.view?.rotation);
-            const ra=Number(Array.isArray(center)?center[0]:center?.ra);
-            const dec=Number(Array.isArray(center)?center[1]:center?.dec);
-            const fovX=Number(Array.isArray(fov)?fov[0]:fov?.x??fov?.fovX??fov);
-            const fovY=Number(Array.isArray(fov)?fov[1]:fov?.y??fov?.fovY);
-            if(!Number.isFinite(ra)||!Number.isFinite(dec)||!(fovX>0)||!Number.isFinite(rotation)){
-                console.error('GV ARRIVAL CAMERA SNAPSHOT INVALID',{destination:destination?.name||destination?.objectName,center,fov,rotation});
-                return;
-            }
-            gvActiveArrivalRegistration=Object.freeze({destination,ra,dec,fovX,fovY:Number.isFinite(fovY)?fovY:null,rotation});
-            console.info('GV EXACT ARRIVAL CAMERA SNAPSHOT SAVED',gvActiveArrivalRegistration);
-        }catch(error){console.error('GV ARRIVAL CAMERA SNAPSHOT FAILED',error)}
-    }));
-}
-
-// SHARED RECENTER — restore the exact settled arrival camera snapshot.
-function gvRestoreActiveArrivalCamera(source='reticle'){
-    if(gvNavigationTravelActive||navigationInFlight||!activeDestination)return false;
-    const saved=gvActiveArrivalRegistration?.destination===activeDestination?gvActiveArrivalRegistration:null;
-    if(!saved){
-        console.warn('GV RECENTER UNAVAILABLE: arrival camera snapshot not registered',{source,name:activeDestination?.name||activeDestination?.objectName||''});
-        return false;
+    if(!destination||activeDestination!==destination)return false;
+    const registration={destination,ra:Number(destination.ra),dec:Number(destination.dec),
+      fovX:Number(destination.fovXDegrees??destination.avmHorizontalFovDegrees??destination.fovDegrees),
+      fovY:Number(destination.fovYDegrees??destination.avmVerticalFovDegrees??destination.fovDegrees),
+      rotation:Number(destination.aladinRotation??destination.spatialRotationDeg??destination.rotation)};
+    if(!Number.isFinite(registration.ra)||!Number.isFinite(registration.dec)||!(registration.fovX>0)||!(registration.fovY>0)||!Number.isFinite(registration.rotation)){
+      console.error('GV AVM RECENTER REGISTRATION INVALID',registration);gvActiveArrivalRegistration=null;return false;
     }
-    if(!Number.isFinite(saved.ra)||!Number.isFinite(saved.dec)||!Number.isFinite(saved.rotation)||!(saved.fovX>0))return false;
+    gvActiveArrivalRegistration=Object.freeze(registration);
+    console.info('GV ORIGINAL AVM CAMERA REGISTRATION SAVED',registration);return true;
+}
+function gvRestoreActiveArrivalCamera(source='target icon'){
+    if(gvNavigationTravelActive||!activeDestination)return false;
+    const saved=gvActiveArrivalRegistration?.destination===activeDestination?gvActiveArrivalRegistration:null;
+    if(!saved){console.warn('GV RECENTER UNAVAILABLE: AVM registration not saved',{source});return false;}
     try{
-        aladin.stopAnimation?.();
-        const restore=()=>{
-            aladin.gotoRaDec(saved.ra,saved.dec);
-            aladin.setRotation(saved.rotation);
-            aladin.setFov(saved.fovX);
-        };
-        restore();
-        requestAnimationFrame(()=>requestAnimationFrame(()=>{
-            try{
-                restore();
-                gvAuthoritativeRotation=saved.rotation;
-                setNorthMarker(-saved.rotation);
-                gvResyncEarthPointerFromAladin();
-                gvUpdateLivePhysicalScale();
-                gvSyncConstellationCenterLabel(true);
-                const actual=aladin.getRaDec?.(),actualFov=aladin.getFov?.();
-                const actualRotation=Number(aladin.getRotation?.()??aladin.view?.rotation);
-                const actualRa=Number(Array.isArray(actual)?actual[0]:actual?.ra);
-                const actualDec=Number(Array.isArray(actual)?actual[1]:actual?.dec);
-                const actualFovX=Number(Array.isArray(actualFov)?actualFov[0]:actualFov?.x??actualFov?.fovX??actualFov);
-                const raErrorDeg=Math.abs(((actualRa-saved.ra+540)%360)-180);
-                const decErrorDeg=Math.abs(actualDec-saved.dec);
-                const rotationErrorDeg=Math.abs(((actualRotation-saved.rotation+540)%360)-180);
-                const fovError=Math.abs(actualFovX-saved.fovX);
-                const exact=raErrorDeg<1e-7&&decErrorDeg<1e-7&&rotationErrorDeg<1e-6&&fovError<1e-7;
-                console.info('GV RECENTER CAMERA READBACK',{source,name:activeDestination?.name||activeDestination?.objectName||'',exact,errors:{raErrorDeg,decErrorDeg,rotationErrorDeg,fovError}});
-            }catch(error){console.error('GV RECENTER READBACK FAILED',error)}
-        }));
-        console.info('GV RECENTER RESTORE REQUESTED',{source,name:activeDestination?.name||activeDestination?.objectName||'',ra:saved.ra,dec:saved.dec,fovX:saved.fovX,rotation:saved.rotation});
-        return true;
-    }catch(error){console.error('GV RECENTER FAILED',{source,error});return false}
+      aladin.stopAnimation?.();
+      const restore=()=>{aladin.gotoRaDec(saved.ra,saved.dec);aladin.setRotation(saved.rotation);aladin.setFov([saved.fovX,saved.fovY]);};
+      restore();
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        try{
+          restore();gvAuthoritativeRotation=saved.rotation;setNorthMarker(-saved.rotation);
+          gvResyncEarthPointerFromAladin();gvUpdateLivePhysicalScale();gvSyncConstellationCenterLabel(true);
+          const c=aladin.getRaDec?.(),f=aladin.getFov?.(),r=Number(aladin.getRotation?.()??aladin.view?.rotation);
+          const ra=Number(Array.isArray(c)?c[0]:c?.ra),dec=Number(Array.isArray(c)?c[1]:c?.dec);
+          const fx=Number(Array.isArray(f)?f[0]:f?.x??f?.fovX??f),fy=Number(Array.isArray(f)?f[1]:f?.y??f?.fovY);
+          const wrap=(x,y)=>Math.abs(((x-y+540)%360)-180);
+          const errors={ra:wrap(ra,saved.ra),dec:Math.abs(dec-saved.dec),fovX:Math.abs(fx-saved.fovX),fovY:Number.isFinite(fy)?Math.abs(fy-saved.fovY):null,rotation:wrap(r,saved.rotation)};
+          const exact=errors.ra<1e-7&&errors.dec<1e-7&&errors.fovX<1e-7&&errors.fovY!==null&&errors.fovY<1e-7&&errors.rotation<1e-6;
+          console.info('GV AVM RECENTER READBACK',{source,exact,expected:saved,actual:{ra,dec,fovX:fx,fovY:fy,rotation:r},errors});
+        }catch(error){console.error('GV AVM RECENTER READBACK FAILED',error)}
+      }));
+      console.info('GV AVM RECENTER RESTORE REQUESTED',{source,ra:saved.ra,dec:saved.dec,fovX:saved.fovX,fovY:saved.fovY,rotation:saved.rotation});return true;
+    }catch(error){console.error('GV AVM RECENTER FAILED',{source,error});return false}
 }
 
 // Triple-tap camera restoration has been retired. Recenter is now assigned to the target icon.
@@ -1926,21 +1898,13 @@ function gvRestoreActiveArrivalCamera(source='reticle'){
     const hint=document.createElement('div');
     hint.className='gv-target-recenter-hint';
     hint.textContent='RE-CENTER';
-    Object.assign(hint.style,{position:'absolute',top:'42px',right:'50%',transform:'translateX(50%) scale(.85)',zIndex:'99999',display:'block',padding:'4px 7px 5px',border:'1px solid rgba(124,203,255,.9)',borderRadius:'5px',background:'rgba(3,15,35,.94)',color:'#DDF8FF',font:'400 8px/1.2 "GV Space Age",sans-serif',letterSpacing:'.35px',whiteSpace:'nowrap',textShadow:'0 0 5px rgba(98,216,255,.9)',boxShadow:'0 0 8px rgba(98,191,255,.45)',pointerEvents:'none'});
+    Object.assign(hint.style,{position:'absolute',top:'42px',right:'50%',transform:'translateX(50%) scale(.765)',zIndex:'99999',display:'block',padding:'4px 7px 5px',border:'1px solid rgba(124,203,255,.9)',borderRadius:'5px',background:'rgba(3,15,35,.94)',color:'#DDF8FF',font:'400 8px/1.2 "GV Space Age",sans-serif',letterSpacing:'.35px',whiteSpace:'nowrap',textShadow:'0 0 5px rgba(98,216,255,.9)',boxShadow:'0 0 8px rgba(98,191,255,.45)',pointerEvents:'none'});
     const arrow=document.createElement('span');
     arrow.textContent='▲';
     Object.assign(arrow.style,{position:'absolute',top:'-10px',left:'50%',transform:'translateX(-50%)',font:'10px/10px sans-serif',color:'#7CCBFF',textShadow:'0 0 5px rgba(98,216,255,.9)'});
     hint.appendChild(arrow);
     button.parentElement?.appendChild(hint);
-    button.addEventListener('click',event=>{
-        // The target module's own bubble listener toggles the survey menu.
-        // Intercept only a short tap here; long-press calculator remains owned by the module.
-        if(target.calculatorOpen)return;
-        event.preventDefault();
-        event.stopPropagation();
-        event.stopImmediatePropagation();
-        gvRestoreActiveArrivalCamera('target icon');
-    },true);
+    // Target module 0008 dispatches short-tap recenter; calculator long-press remains unchanged.
 })();
 
 let gvSurveyMode=null;
