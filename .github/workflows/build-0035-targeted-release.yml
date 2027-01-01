@@ -70,11 +70,11 @@ jobs:
           rc = (root / "viewer" / pointer["viewer"]).read_text()
           target_module = (root / "viewer/modules/target-simbad/gv-target-simbad-0008.js").read_text()
           launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
-          if build == "0421":
+          if build == "0422":
               import subprocess
               compile(rc, expected_viewer, "exec")
-              assert 'BUILD_NUMBER = "0421"' in rc
-              assert "const GV200001_BUILD='0421'" in rc and "const GV_RUNTIME='0421';" in rc
+              assert 'BUILD_NUMBER = "0422"' in rc
+              assert "const GV200001_BUILD='0422'" in rc and "const GV_RUNTIME='0422';" in rc
               assert "GV EXACT AVM ARRIVAL CAMERA/WCS SNAPSHOT SAVED" in rc
               assert "avmWcs:directHdDisplayWcs" in rc and "avmOverlay:directHdOverlay" in rc
               assert "const ra=Number(saved.ra),dec=Number(saved.dec),fovX=Number(saved.fovX),fovY=Number(saved.fovY),rotation=Number(saved.rotation);" in rc
@@ -94,12 +94,12 @@ jobs:
               js_start_marker = 'display(Javascript(r"""'
               js_start = rc.index(js_start_marker) + len(js_start_marker)
               js_end = rc.rfind('"""))')
-              assert js_end > js_start, "BLD 0421 embedded JavaScript extraction failed"
-              pathlib.Path("/tmp/gv-build-0421-runtime.js").write_text(rc[js_start:js_end])
-              subprocess.run(["node", "--check", "/tmp/gv-build-0421-runtime.js"], check=True)
+              assert js_end > js_start, "BLD 0422 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0422-runtime.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0422-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
-              subprocess.run(["node", "tests/gv-recenter-0421.test.cjs", str(root / "viewer" / expected_viewer)], check=True)
-              print("BLD 0421 VERIFIED: immutable AVM+WCS arrival snapshot, post-activation capture, complete RA/DEC/FOV-X/FOV-Y/rotation readback, retries, event-dispatch trace, repeated mocked Aladin runtime test, Python/JavaScript syntax.")
+              subprocess.run(["node", "tests/gv-recenter-0422.test.cjs", str(root / "viewer" / expected_viewer)], check=True)
+              print("BLD 0422 VERIFIED: immutable AVM+WCS arrival snapshot, post-activation capture, complete RA/DEC/FOV-X/FOV-Y/rotation readback, retries, event-dispatch trace, repeated mocked Aladin runtime test, Python/JavaScript syntax.")
               sys.exit(0)
           if build == "0420":
               import subprocess
