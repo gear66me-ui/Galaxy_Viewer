@@ -30,7 +30,7 @@ ALADIN_JS_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@c7f9ab5ec
 HAMBURGER_BASE_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@release/viewer/modules/hamburger-menu/gv-hamburger-menu-0013.js?v=GV200001-0013-RELEASE-0312"
 HAMBURGER_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@release/viewer/modules/hamburger-menu/gv-hamburger-menu-0013.js?v=GV200001-0013-RELEASE-0312"
 COORDINATE_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d1727ed792761ee56b6e0b1ea8e470ebd2c04658/viewer/modules/coordinate-overlay/gv-coordinate-overlay-0008.js"
-TARGET_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@6f35e477847347c8fac6e937f2dcb219f7dd06a7/viewer/modules/target-simbad/gv-target-simbad-0008.js"
+TARGET_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@58f852008b1bdb5817d24069ecf57f271f2c3bac/viewer/modules/target-simbad/gv-target-simbad-0008.js"
 DIAGNOSTICS_URL = ""
 GALAXY_ROUTE_ENGINE_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@3f720a71de542f17979161dc7ea2a09b2e66ff88/viewer/modules/galaxy-route-engine/gv-galaxy-route-engine-002.js?v=GV-ROUTE-002-EXPORT-RETRY-4"
 GALAXY_NAVIGATOR_URL = "https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@release/viewer/modules/galaxy-navigator/gv-galaxy-navigator-014.js?v=GV-SURVEY-POINTERDOWN-0389"
@@ -109,7 +109,7 @@ window.GV_BOOT_CONFIG=Object.freeze({
     constellationOverlayUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@605ddd3be09ead4247f65fc57742729b23481b75/viewer/modules/constellation-overlay/gv-constellation-overlay-0034.js',
     constellationOverlayFallbackUrl:'https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/7d5f17d2e3ca0dbe2c026c18c56fc59085d0b628/viewer/modules/constellation-overlay/gv-constellation-overlay-0033.js',
     coordinateUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@d1727ed792761ee56b6e0b1ea8e470ebd2c04658/viewer/modules/coordinate-overlay/gv-coordinate-overlay-0008.js',
-    targetUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@6f35e477847347c8fac6e937f2dcb219f7dd06a7/viewer/modules/target-simbad/gv-target-simbad-0008.js',
+    targetUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@58f852008b1bdb5817d24069ecf57f271f2c3bac/viewer/modules/target-simbad/gv-target-simbad-0008.js',
     galaxyRouteEngineUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@3f720a71de542f17979161dc7ea2a09b2e66ff88/viewer/modules/galaxy-route-engine/gv-galaxy-route-engine-002.js?v=GV-ROUTE-002-EXPORT-RETRY-4',
      galaxyRouteEngineFallbackUrl:'https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/3f720a71de542f17979161dc7ea2a09b2e66ff88/viewer/modules/galaxy-route-engine/gv-galaxy-route-engine-002.js',
     galaxyNavigatorUrl:'https://cdn.jsdelivr.net/gh/gear66me-ui/Galaxy_Viewer@b8d23e6c215b350e49b7ffd8ca10c64f9a2a4e26/viewer/modules/galaxy-navigator/gv-galaxy-navigator-014.js',
@@ -259,7 +259,7 @@ for(const key of [
         console.error('TARGET SURVEY PRIMARY CDN FAILED; RETRYING PINNED GITHUB SOURCE',primaryError);
         const loaded=[...document.scripts].find(script=>script.src&&script.src.includes('/gv-target-simbad-0008.js'));
         if(loaded)loaded.remove();
-        const fallback='https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/6f35e477847347c8fac6e937f2dcb219f7dd06a7/viewer/modules/target-simbad/gv-target-simbad-0008.js';
+        const fallback='https://raw.githubusercontent.com/gear66me-ui/Galaxy_Viewer/58f852008b1bdb5817d24069ecf57f271f2c3bac/viewer/modules/target-simbad/gv-target-simbad-0008.js';
         await loadScript(fallback);
         if(window.GalaxyViewerTargetSimbad?.version!=='0008'||typeof window.GalaxyViewerTargetSimbad.init!=='function'){
           throw new Error('TARGET SURVEY 0008 EXPORT MISSING ON CDN AND PINNED RAW GITHUB');
