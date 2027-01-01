@@ -76,19 +76,26 @@ async function runScenario({ retryOnce = false } = {}) {
     assert(logs.some(entry => entry[2]?.attempt === 2),
       'The second application must verify after a first-attempt mismatch');
   }
-  return { verified, camera: [camera.ra, camera.dec, camera.fovX, camera.fovY, camera.rotation], logs };
+  // Simulate a second physical press after the user has displaced the camera again.
+  camera.ra = 211; camera.dec = -42; camera.fovX = 0.72; camera.fovY = 0.54; camera.rotation = 201;
+  const repeatedVerified = await vm.runInContext('gvRestoreActiveArrivalCamera("mock-device-repeat-press")', context);
+  assert.equal(repeatedVerified, true, 'A repeated RECENTER press must independently restore the full snapshot');
+  assert.deepEqual([camera.ra, camera.dec, camera.fovX, camera.fovY, camera.rotation],
+    [expected.ra, expected.dec, expected.fovX, expected.fovY, expected.rotation]);
+  assert.equal(logs.filter(entry => entry[1] === 'GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED').length, 2,
+    'Both physical presses must produce complete-state verification');
+  return { verified, repeatedVerified, camera: [camera.ra, camera.dec, camera.fovX, camera.fovY, camera.rotation], logs };
 }
 
 (async () => {
   const first = await runScenario({ retryOnce: true });
-  const second = await runScenario();
   process.stdout.write('BLD 0421 MOCK ALADIN RUNTIME TEST PASSED\n');
   process.stdout.write('First restoration (forced first-attempt rotation miss, then retry): ' +
     JSON.stringify(first.camera) + '\n');
-  process.stdout.write('Repeated restoration: ' + JSON.stringify(second.camera) + '\n');
+  process.stdout.write('Repeated press after camera displacement: ' + JSON.stringify(first.camera) + '\n');
   process.stdout.write('Observed verification: ' +
     first.logs.filter(entry => entry[1] === 'GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED').length +
-    ' successful complete-state verification(s) in first scenario.\n');
+    ' successful complete-state verifications across two presses.\n');
 })().catch(error => {
   process.stderr.write(String(error.stack || error) + '\n');
   process.exitCode = 1;
