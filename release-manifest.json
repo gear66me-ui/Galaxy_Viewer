@@ -2,9 +2,9 @@
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
   "sourceCommit": "0853e8c3c2033807be831a2eaff3196b3eaf2629",
-  "build": "0414",
-  "policy": "allowlist-only; no product image mirrors in deployment artifact; BLD 0414 exact AVM arrival camera snapshot restore with verified readback",
+  "build": "0415",
+  "policy": "allowlist-only; no product image mirrors in deployment artifact; BLD 0415 independent short pointer-up recenter dispatch with deduplication; preserves BLD 0414 exact AVM arrival camera snapshot restore with verified readback",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0414.py"
+    "viewer/RC-V1.0.0.9-BLD-0415.py"
   ]
 }
