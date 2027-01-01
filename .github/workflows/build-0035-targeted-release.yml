@@ -2012,8 +2012,8 @@ jobs:
               compile(source, source_path, "exec")
               assert 'BUILD_NUMBER = "0402"' in source
               assert "const GV200001_BUILD='0402'" in source and "const GV_RUNTIME='0402';" in source
-              assert "function gvRestoreActiveArrivalCamera(source='reticle')" in source
-              assert "gvRestoreActiveArrivalCamera('target icon');" in source
+              assert "function gvRestoreActiveArrivalCamera(source='target icon')" in source
+              assert "onRecenter:()=>gvRestoreActiveArrivalCamera('target icon')" in source
               assert "button.setAttribute('aria-label','RECENTER GALAXY');" in source
               assert "hint.textContent='RE-CENTER';" in source and "arrow.textContent='▲';" in source
               assert "gvReticleTripleTap" not in source and "GV TRIPLE-TAP EXACT ARRIVAL RESTORE READBACK" not in source
