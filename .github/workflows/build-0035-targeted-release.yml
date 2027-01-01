@@ -98,7 +98,7 @@ jobs:
               pathlib.Path("/tmp/gv-build-0421-runtime.js").write_text(rc[js_start:js_end])
               subprocess.run(["node", "--check", "/tmp/gv-build-0421-runtime.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
-              subprocess.run(["node", "tests/gv-recenter-0421.test.cjs", expected_viewer], check=True)
+              subprocess.run(["node", "tests/gv-recenter-0421.test.cjs", str(root / "viewer" / expected_viewer)], check=True)
               print("BLD 0421 VERIFIED: immutable AVM+WCS arrival snapshot, post-activation capture, complete RA/DEC/FOV-X/FOV-Y/rotation readback, retries, event-dispatch trace, repeated mocked Aladin runtime test, Python/JavaScript syntax.")
               sys.exit(0)
           if build == "0420":
