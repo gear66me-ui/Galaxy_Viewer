@@ -61,6 +61,24 @@ jobs:
           assert manifest.get("sourceBranch") == "release", manifest
           rc = (root / "viewer" / pointer["viewer"]).read_text()
           launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
+          if build == "0399":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0399"' in rc
+              assert "const GV200001_BUILD='0399'" in rc and "const GV_RUNTIME='0399';" in rc
+              assert "#gv-live-physical-scale{position:fixed;left:50%;top:0;" in rc, "BLD 0399 ruler must use measured viewport positioning"
+              assert "card.getBoundingClientRect()" in rc and "scale.getBoundingClientRect()" in rc, "BLD 0399 must measure both destination card and ruler"
+              assert "cardRect.top-scaleRect.height-4" in rc, "BLD 0399 ruler must maintain exactly 4px clearance above card"
+              assert "new ResizeObserver(" in rc and "gvDestinationCardMountObserver" in rc, "BLD 0399 must respond to card height and mount changes"
+              assert "scale.style.top='calc(100% - 110px)'" not in rc, "BLD 0399 must remove fixed ruler screen coordinate"
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0399 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0399-runtime.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0399-runtime.js"], check=True)
+              print("BLD 0399 VERIFIED: ruler positioned 4px above measured destination card with ResizeObserver; Python/JavaScript syntax valid.")
+              sys.exit(0)
           if build == "0398":
               import subprocess
               compile(rc, expected_viewer, "exec")
