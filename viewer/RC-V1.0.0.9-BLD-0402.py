@@ -1915,7 +1915,7 @@ function gvRestoreActiveArrivalCamera(source='reticle'){
 
 // Triple-tap camera restoration has been retired. Recenter is now assigned to the target icon.
 
-// TARGET ICON RECENTER — the target control is also a direct recenter shortcut.
+// TARGET ICON RECENTER — independent short-tap action; does not touch the bronze survey tile or long-press gesture.
 (()=>{
     if(!target?.button)return;
     const button=target.button;
@@ -1926,22 +1926,17 @@ function gvRestoreActiveArrivalCamera(source='reticle'){
     const hint=document.createElement('div');
     hint.className='gv-target-recenter-hint';
     hint.textContent='RE-CENTER';
-    Object.assign(hint.style,{position:'absolute',top:'42px',right:'50%',transform:'translateX(50%)',zIndex:'99999',display:'none',padding:'4px 7px 5px',border:'1px solid rgba(124,203,255,.9)',borderRadius:'5px',background:'rgba(3,15,35,.94)',color:'#DDF8FF',font:'400 8px/1.2 "GV Space Age",sans-serif',letterSpacing:'.35px',whiteSpace:'nowrap',textShadow:'0 0 5px rgba(98,216,255,.9)',boxShadow:'0 0 8px rgba(98,191,255,.45)',pointerEvents:'none'});
+    Object.assign(hint.style,{position:'absolute',top:'42px',right:'50%',transform:'translateX(50%)',zIndex:'99999',display:'block',padding:'4px 7px 5px',border:'1px solid rgba(124,203,255,.9)',borderRadius:'5px',background:'rgba(3,15,35,.94)',color:'#DDF8FF',font:'400 8px/1.2 "GV Space Age",sans-serif',letterSpacing:'.35px',whiteSpace:'nowrap',textShadow:'0 0 5px rgba(98,216,255,.9)',boxShadow:'0 0 8px rgba(98,191,255,.45)',pointerEvents:'none'});
     const arrow=document.createElement('span');
     arrow.textContent='▲';
     Object.assign(arrow.style,{position:'absolute',top:'-10px',left:'50%',transform:'translateX(-50%)',font:'10px/10px sans-serif',color:'#7CCBFF',textShadow:'0 0 5px rgba(98,216,255,.9)'});
     hint.appendChild(arrow);
     button.parentElement?.appendChild(hint);
-    let hintTimer=0;
     button.addEventListener('click',event=>{
         event.preventDefault();
         event.stopPropagation();
-        event.stopImmediatePropagation();
         gvRestoreActiveArrivalCamera('target icon');
-        hint.style.display='block';
-        if(hintTimer)clearTimeout(hintTimer);
-        hintTimer=setTimeout(()=>{hint.style.display='none';hintTimer=0},2200);
-    },true);
+    });
 })();
 
 let gvSurveyMode=null;
