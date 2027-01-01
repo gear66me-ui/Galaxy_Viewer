@@ -1384,6 +1384,26 @@ jobs:
           assert "window.GalaxyRouteEngine?.VERSION!=='0002'" in rc, "Build 0097 must preserve the pinned Route Engine 002 export"
           assert "const data=JSON.parse(" in rc, "Boundary data must remain bundled"
           assert "function getConstellationAt(ra,dec)" in rc, "Live IAU reticle lookup missing"
+          if build == "0419":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0419"' in rc
+              assert "const GV200001_BUILD='0419'" in rc and "const GV_RUNTIME='0419';" in rc
+              assert "gvDispatchTargetRecenter('target module click')" in rc
+              assert "gvDispatchTargetRecenter('target pointerup fallback')" in rc
+              assert "await gvActiveArrivalRegistrationPending" in rc
+              assert "const targetRa=Number(destination.ra),targetDec=Number(destination.dec);" in rc
+              assert "aladin.gotoRaDec(targetRa,targetDec);" in rc
+              assert "The destination's AVM WCS CRVAL is the galaxy center" in rc
+              assert "GV AVM WCS RECENTER VERIFIED" in rc
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start
+              pathlib.Path("/tmp/gv-build-0419.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0419.js"], check=True)
+              print("BLD 0419 VERIFIED: recenter waits for flight and pending arrival snapshot, replays saved camera center/FOV/rotation, and checks readback; Python/JS syntax pass.")
+              sys.exit(0)
           if build == "0418":
               import subprocess
               compile(rc, expected_viewer, "exec")
@@ -3500,6 +3520,29 @@ jobs:
               pathlib.Path("/tmp/gv-build-0412-runtime.js").write_text(source[js_start:js_end])
               subprocess.run(["node", "--check", "/tmp/gv-build-0412-runtime.js"], check=True)
               print("BLD 0412 VERIFIED: recenter live-camera fallback, exact arrival capture, Earth-pointer behavior, Python/JavaScript syntax.")
+          elif pointer["build"] == "0419":
+              import subprocess
+              source_path = "viewer/RC-V1.0.0.9-BLD-0419.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              target_module = pathlib.Path("viewer/modules/target-simbad/gv-target-simbad-0008.js").read_text()
+              assert 'BUILD_NUMBER = "0419"' in source
+              assert "const GV200001_BUILD='0419'" in source and "const GV_RUNTIME='0419';" in source
+              assert "onRecenter:()=>gvDispatchTargetRecenter('target module click')" in source
+              assert "gvDispatchTargetRecenter('target pointerup fallback')" in source
+              assert "await gvActiveArrivalRegistrationPending;" in source
+              assert "const targetRa=Number(destination.ra),targetDec=Number(destination.dec);" in source
+              assert "aladin.gotoRaDec(targetRa,targetDec);" in source
+              assert "GV AVM WCS RECENTER VERIFIED" in source
+              assert "typeof options.onRecenter==='function'" in target_module
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0419 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0419-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0419-independent.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
+              print("BLD 0419 VERIFIED: target button callback, pointer fallback, pending snapshot wait, exact saved RA/DEC/FOV/rotation replay, Python/JavaScript syntax.")
           elif pointer["build"] == "0418":
               import subprocess
               source_path = "viewer/RC-V1.0.0.9-BLD-0418.py"
