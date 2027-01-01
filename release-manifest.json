@@ -3,7 +3,7 @@
   "sourceBranch": "release",
   "sourceCommit": "0853e8c3c2033807be831a2eaff3196b3eaf2629",
   "build": "0413",
-  "policy": "allowlist-only; no product image mirrors in deployment artifact; BLD 0413 recenter and independent runtime validation",
+  "policy": "allowlist-only; no product image mirrors in deployment artifact; BLD 0413 validated recenter path",
   "runtime": [
     "viewer/RC-V1.0.0.9-BLD-0413.py"
   ]
