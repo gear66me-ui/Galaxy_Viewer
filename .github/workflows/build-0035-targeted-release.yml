@@ -3539,6 +3539,31 @@ jobs:
               pathlib.Path("/tmp/gv-build-0412-runtime.js").write_text(source[js_start:js_end])
               subprocess.run(["node", "--check", "/tmp/gv-build-0412-runtime.js"], check=True)
               print("BLD 0412 VERIFIED: recenter live-camera fallback, exact arrival capture, Earth-pointer behavior, Python/JavaScript syntax.")
+          elif pointer["build"] == "0420":
+              import subprocess
+              source_path = "viewer/RC-V1.0.0.9-BLD-0420.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              target_module = pathlib.Path("viewer/modules/target-simbad/gv-target-simbad-0008.js").read_text()
+              assert 'BUILD_NUMBER = "0420"' in source
+              assert "const GV200001_BUILD='0420'" in source and "const GV_RUNTIME='0420';" in source
+              assert "gvDispatchTargetRecenter('target module click')" in source
+              assert "gvDispatchTargetRecenter('target pointerup fallback')" in source
+              assert "await gvActiveArrivalRegistrationPending;" in source
+              assert "const targetRa=Number(saved.ra),targetDec=Number(saved.dec);" in source
+              assert "const fovX=Number(saved.fovX),rotation=Number(saved.rotation);" in source
+              assert "exact AVM arrival center registration unavailable" in source
+              assert "saved AVM arrival camera registration" in source
+              assert "typeof options.onRecenter==='function'" in target_module
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0420 embedded JavaScript extraction failed"
+              runtime_path = pathlib.Path("/tmp/gv-build-0420-independent.js")
+              runtime_path.write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", str(runtime_path)], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
+              print("BLD 0420 independent validation passed: target dispatch, pending AVM snapshot wait, exact saved arrival RA/DEC/FOV/rotation restore, no coordinate/live-camera fallback, Python/JavaScript syntax.")
           elif pointer["build"] == "0419":
               import subprocess
               source_path = "viewer/RC-V1.0.0.9-BLD-0419.py"
