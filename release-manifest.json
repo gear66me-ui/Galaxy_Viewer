@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "06d08df40b76c1850c1d4622dd7da946720613de",
-  "build": "0420",
-  "policy": "allowlist-only; BLD 0420 restores the exact saved AVM arrival camera registration (RA/DEC center, FOV, rotation); refuses recenter when the registration snapshot is unavailable; retries and verifies camera readback",
+  "sourceCommit": "b3ce68581123d544ecc8c6d9bcdc5bb7bafd9948",
+  "build": "0421",
+  "policy": "allowlist-only; BLD 0421 captures the immutable AVM-activated arrival camera and WCS identity; restores and verifies RA/DEC/FOV-X/FOV-Y/rotation with bounded retries; refuses success on WCS or viewport mismatch",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0420.py"
+    "viewer/RC-V1.0.0.9-BLD-0421.py"
   ]
 }
