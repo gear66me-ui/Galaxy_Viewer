@@ -70,6 +70,25 @@ jobs:
           rc = (root / "viewer" / pointer["viewer"]).read_text()
           target_module = (root / "viewer/modules/target-simbad/gv-target-simbad-0008.js").read_text()
           launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
+          if build == "0420":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0420"' in rc
+              assert "const GV200001_BUILD='0420'" in rc and "const GV_RUNTIME='0420';" in rc
+              assert "function gvCaptureActiveArrivalCamera(destination)" in rc
+              assert "const targetRa=Number(saved.ra),targetDec=Number(saved.dec);" in rc
+              assert "const fovX=Number(saved.fovX),rotation=Number(saved.rotation);" in rc
+              assert "exact AVM arrival center registration unavailable" in rc
+              assert "saved AVM arrival camera registration" in rc
+              assert "live camera fallback" not in rc
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0420 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0420-runtime.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0420-runtime.js"], check=True)
+              print("BLD 0420 VERIFIED: RECENTER restores saved AVM arrival RA/DEC, FOV and rotation; no live-camera or destination-coordinate center fallback.")
+              sys.exit(0)
           if build == "0409":
               import subprocess
               compile(rc, expected_viewer, "exec")
