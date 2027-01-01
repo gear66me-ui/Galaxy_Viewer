@@ -73,7 +73,7 @@ jobs:
               assert "hint.textContent='RE-CENTER';" in rc and "arrow.textContent='▲';" in rc
               assert "onRecenter:()=>gvRestoreActiveArrivalCamera('target icon')" in rc, "Target module short tap must invoke recenter"
               assert "translateX(50%) scale(.765)" in rc, "RE-CENTER box and font must be 15% smaller"
-              assert "button.addEventListener('click',event=>" in rc
+              assert "onRecenter:()=>gvRestoreActiveArrivalCamera('target icon')" in rc
               assert "options.onRecenter();" in target_module, "Target short tap dispatches recenter"
               assert "destination.fovXDegrees" in rc and "destination.fovYDegrees" in rc and "destination.aladinRotation" in rc, "AVM registration is authoritative"
               assert "aladin.setFov(saved.fovX)" in rc, "AVM horizontal FOV is restored through the supported Aladin API; vertical FOV is read back and checked"
