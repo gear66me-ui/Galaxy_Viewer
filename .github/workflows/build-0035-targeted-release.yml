@@ -26,7 +26,7 @@ jobs:
       - name: Checkout release
         uses: actions/checkout@v4
         with:
-          ref: release
+          ref: ${{ github.sha }}
           fetch-depth: 1
 
       - name: Validate active release pointer, persistent Earth pointer, physical scale ruler, font readiness, and preserved release behavior
@@ -54,11 +54,19 @@ jobs:
           build = str(pointer.get("build", ""))
           release = str(pointer.get("version", ""))
           expected_viewer = f"RC-V1.0.0.9-BLD-{build}.py"
-          assert release == "RC-V1.0.0.9" and re.fullmatch(r"\d{4}[A-Z]?", build), pointer
-          assert pointer.get("viewer") == expected_viewer, pointer
-          assert manifest.get("release") == release and manifest.get("build") == build, manifest
-          assert manifest.get("runtime") == [f"viewer/{expected_viewer}"], manifest
-          assert manifest.get("sourceBranch") == "release", manifest
+          print("CHECKED OUT COMMIT:", subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())
+          print("ACTIVE POINTER:", json.dumps(pointer, sort_keys=True))
+          print("RELEASE MANIFEST:", json.dumps(manifest, sort_keys=True))
+          if release != "RC-V1.0.0.9" or not re.fullmatch(r"\d{4}[A-Z]?", build):
+              raise AssertionError(f"Invalid release/build pointer: release={release!r}, build={build!r}, pointer={pointer!r}")
+          if pointer.get("viewer") != expected_viewer:
+              raise AssertionError(f"Pointer/viewer mismatch: pointer.viewer={pointer.get('viewer')!r}, expected={expected_viewer!r}, pointer={pointer!r}")
+          if manifest.get("release") != release or manifest.get("build") != build:
+              raise AssertionError(f"Manifest release/build mismatch: manifest={manifest!r}, pointer={pointer!r}")
+          if manifest.get("runtime") != [f"viewer/{expected_viewer}"]:
+              raise AssertionError(f"Manifest runtime mismatch: runtime={manifest.get('runtime')!r}, expected={[f'viewer/{expected_viewer}']!r}")
+          if manifest.get("sourceBranch") != "release":
+              raise AssertionError(f"Manifest source branch mismatch: {manifest.get('sourceBranch')!r}")
           rc = (root / "viewer" / pointer["viewer"]).read_text()
           target_module = (root / "viewer/modules/target-simbad/gv-target-simbad-0008.js").read_text()
           launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
@@ -3173,7 +3181,7 @@ jobs:
       - name: Checkout release for Pages publication
         uses: actions/checkout@v4
         with:
-          ref: release
+          ref: ${{ github.sha }}
           fetch-depth: 1
 
       - name: Configure GitHub Pages
