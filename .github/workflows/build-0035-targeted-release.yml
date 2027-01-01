@@ -61,6 +61,25 @@ jobs:
           assert manifest.get("sourceBranch") == "release", manifest
           rc = (root / "viewer" / pointer["viewer"]).read_text()
           launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
+          if build == "0397":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0397"' in rc
+              assert "const GV200001_BUILD='0397'" in rc and "const GV_RUNTIME='0397';" in rc
+              assert "let gvEarthPointerActive=true;" in rc, "BLD 0397 Earth pointer must be active by default"
+              assert "const visible=gvEarthPointerActive&&gvEarthPointerFovVisible();" in rc, "BLD 0397 Earth pointer must not depend on arrival/startup readiness"
+              assert "if(!gvReticleEnabled)return;" in rc, "BLD 0397 Earth pointer update must not be blocked by travel computation gate"
+              assert "gvReticleComputationAllowed=true;" in rc, "BLD 0397 manual gestures must re-enable reticle computation"
+              assert "gvAuthoritativeRotation=gvPinchLiveRotation;" in rc and "setNorthMarker(-gvPinchLiveRotation);" in rc, "BLD 0397 manual rotation must update compass directly"
+              assert "gvNativePinchZoomActive=true;" in rc and "gvNativePinchZoomActive=false;" in rc, "BLD 0397 native pinch lifecycle missing"
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0397 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0397-runtime.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0397-runtime.js"], check=True)
+              print("BLD 0397 VERIFIED: persistent Earth pointer, manual pinch/rotation recovery, Python/JavaScript syntax.")
+              sys.exit(0)
           if build == "0391":
               import subprocess
               module_path = root / "viewer/modules/random-galaxy/gv-random-travel-presentation-010.js"
