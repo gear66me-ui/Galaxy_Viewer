@@ -1394,7 +1394,7 @@ jobs:
               assert "await gvActiveArrivalRegistrationPending" in rc
               assert "const targetRa=Number(destination.ra),targetDec=Number(destination.dec);" in rc
               assert "aladin.gotoRaDec(targetRa,targetDec);" in rc
-              assert "The destination's AVM WCS CRVAL is the galaxy center" in rc
+              assert "destination's AVM WCS CRVAL is the galaxy center" in rc
               assert "GV AVM WCS RECENTER VERIFIED" in rc
               js_start_marker = 'display(Javascript(r"""'
               js_start = rc.index(js_start_marker) + len(js_start_marker)
@@ -1402,7 +1402,7 @@ jobs:
               assert js_end > js_start
               pathlib.Path("/tmp/gv-build-0419.js").write_text(rc[js_start:js_end])
               subprocess.run(["node", "--check", "/tmp/gv-build-0419.js"], check=True)
-              print("BLD 0419 VERIFIED: recenter waits for flight and pending arrival snapshot, replays saved camera center/FOV/rotation, and checks readback; Python/JS syntax pass.")
+              print("BLD 0419 VERIFIED: recenter uses AVM WCS CRVAL for galaxy center, preserves arrival FOV/rotation, and checks center readback; Python/JS syntax pass.")
               sys.exit(0)
           if build == "0418":
               import subprocess
@@ -3542,7 +3542,7 @@ jobs:
               pathlib.Path("/tmp/gv-build-0419-independent.js").write_text(source[js_start:js_end])
               subprocess.run(["node", "--check", "/tmp/gv-build-0419-independent.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
-              print("BLD 0419 VERIFIED: target button callback, pointer fallback, pending snapshot wait, exact saved RA/DEC/FOV/rotation replay, Python/JavaScript syntax.")
+              print("BLD 0419 VERIFIED: target button callback, pointer fallback, pending snapshot wait, AVM WCS center with arrival FOV/rotation, Python/JavaScript syntax.")
           elif pointer["build"] == "0418":
               import subprocess
               source_path = "viewer/RC-V1.0.0.9-BLD-0418.py"

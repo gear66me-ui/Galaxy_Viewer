@@ -1,7 +1,7 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "5e6ef4754e3f6c59d2742f217f3536fdd4e52a59",
+  "sourceCommit": "6072e7118bb822b7c5e0c924b110bf55e93785a2",
   "build": "0419",
   "policy": "allowlist-only; BLD 0419 recenters on active AVM WCS CRVAL (destination RA/DEC), restoring arrival FOV and rotation only; retries and verifies actual center readback",
   "runtime": [
