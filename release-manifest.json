@@ -1,7 +1,7 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "b3ce68581123d544ecc8c6d9bcdc5bb7bafd9948",
+  "sourceCommit": "28d4be74742bc54eaf427154c80fb79c2937d6ea",
   "build": "0421",
   "policy": "allowlist-only; BLD 0421 captures the immutable AVM-activated arrival camera and WCS identity; restores and verifies RA/DEC/FOV-X/FOV-Y/rotation with bounded retries; refuses success on WCS or viewport mismatch",
   "runtime": [
