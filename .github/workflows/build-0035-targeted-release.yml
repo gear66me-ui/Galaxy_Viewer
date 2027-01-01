@@ -1437,6 +1437,26 @@ jobs:
           assert "window.GalaxyRouteEngine?.VERSION!=='0002'" in rc, "Build 0097 must preserve the pinned Route Engine 002 export"
           assert "const data=JSON.parse(" in rc, "Boundary data must remain bundled"
           assert "function getConstellationAt(ra,dec)" in rc, "Live IAU reticle lookup missing"
+          if build == "0422":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0422"' in rc
+              assert "const GV200001_BUILD='0422'" in rc and "const GV_RUNTIME='0422';" in rc
+              assert "active AVM destination/layer does not match arrival registration" in rc
+              assert "saved.avmOverlay!==directHdOverlay" not in rc and "saved.avmWcs!==directHdDisplayWcs" not in rc
+              assert "target capture-click fallback" in rc
+              assert "fovYDerivedFromCurrentViewport:true" in rc
+              assert "GV TARGET RECENTER DISPATCH FINISHED" in rc
+              js_start_marker = 'display(Javascript(r\"\"\"'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('\"\"\"))')
+              assert js_end > js_start, "BLD 0422 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0422-independent.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0422-independent.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
+              subprocess.run(["node", "tests/gv-recenter-0422.test.cjs", str(root / "viewer" / expected_viewer)], check=True)
+              print("BLD 0422 independent validation passed: recenter callback fallback, AVM wrapper recreation tolerance, viewport-derived FOV-Y, mocked camera restoration, Python/JavaScript syntax.")
+              sys.exit(0)
           if build == "0419":
               import subprocess
               compile(rc, expected_viewer, "exec")
