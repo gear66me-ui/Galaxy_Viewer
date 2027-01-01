@@ -2054,7 +2054,31 @@ jobs:
           python3 - <<'PY'
           import json, pathlib, re, subprocess
           pointer = json.loads(pathlib.Path("viewer/gv-current-viewer.json").read_text())
-          if pointer["build"] == "0406":
+          if pointer["build"] == "0407":
+              source_path = "viewer/RC-V1.0.0.9-BLD-0407.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0407"' in source
+              assert "const GV200001_BUILD='0407'" in source and "const GV_RUNTIME='0407';" in source
+              assert "gvRestoreActiveArrivalCamera('arrival registration')" in source
+              assert "padding:'2.23074px 3.903795px 2.788425px'" in source
+              assert "font:'400 5.2488px/1.2" in source
+              assert "border:'.81px solid rgba(124,203,255,.9)'" in source
+              assert "borderRadius:'3.645px'" in source
+              assert "arrow.textContent='▲';" in source
+              assert "onRecenter:()=>gvRestoreActiveArrivalCamera('target icon')" in source
+              assert "aladin.setFov(saved.fovX)" in source
+              assert "gvReticleTripleTap" not in source
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0407 embedded JavaScript extraction failed"
+              runtime_path = pathlib.Path("/tmp/gv-build-0407-independent.js")
+              runtime_path.write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", str(runtime_path)], check=True)
+              print("BLD 0407 independent validation passed: font and box reduced another 10%, arrow unchanged, camera registration retained.")
+          elif pointer["build"] == "0406":
+
               source_path = "viewer/RC-V1.0.0.9-BLD-0406.py"
               source = pathlib.Path(source_path).read_text()
               compile(source, source_path, "exec")
