@@ -61,6 +61,27 @@ jobs:
           assert manifest.get("sourceBranch") == "release", manifest
           rc = (root / "viewer" / pointer["viewer"]).read_text()
           launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
+          if build == "0401":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0401"' in rc
+              assert "const GV200001_BUILD='0401'" in rc and "const GV_RUNTIME='0401';" in rc
+              assert "function gvCaptureActiveArrivalCamera(destination)" in rc
+              assert rc.count("gvCaptureActiveArrivalCamera(presentationDestination);") == 2, "Capture exact camera state on first and subsequent arrivals"
+              assert "const ra=saved.ra,dec=saved.dec,rotation=saved.rotation,arrivalFovX=saved.fovX;" in rc
+              assert "aladin.gotoRaDec(saved.ra,saved.dec);" in rc
+              assert "aladin.setRotation(saved.rotation);" in rc and "aladin.setFov(saved.fovX);" in rc
+              assert "saved?.avmRa??activeDestination.ra" not in rc and "saved?.avmRotation??activeDestination.aladinRotation" not in rc, "Do not use AVM-derived recenter coordinates or rotation"
+              assert "GV TRIPLE-TAP EXACT ARRIVAL RESTORE READBACK" in rc
+              assert "new MutationObserver(" not in rc and "gvDestinationCardMountObserver" not in rc and "gvDestinationCardResizeObserver" not in rc
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0401 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0401-runtime.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0401-runtime.js"], check=True)
+              print("BLD 0401 VERIFIED: exact arrival snapshot capture on every arrival; triple-tap replays captured RA/Dec/FOV/rotation; no AVM fallback; Python/JavaScript syntax valid.")
+              sys.exit(0)
           if build == "0400":
               import subprocess
               compile(rc, expected_viewer, "exec")
