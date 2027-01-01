@@ -70,6 +70,37 @@ jobs:
           rc = (root / "viewer" / pointer["viewer"]).read_text()
           target_module = (root / "viewer/modules/target-simbad/gv-target-simbad-0008.js").read_text()
           launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
+          if build == "0421":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0421"' in rc
+              assert "const GV200001_BUILD='0421'" in rc and "const GV_RUNTIME='0421';" in rc
+              assert "GV EXACT AVM ARRIVAL CAMERA/WCS SNAPSHOT SAVED" in rc
+              assert "avmWcs:directHdDisplayWcs" in rc and "avmOverlay:directHdOverlay" in rc
+              assert "const ra=Number(saved.ra),dec=Number(saved.dec),fovX=Number(saved.fovX),fovY=Number(saved.fovY),rotation=Number(saved.rotation);" in rc
+              assert "GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED" in rc
+              assert "GV AVM ARRIVAL SNAPSHOT RESTORE FAILED — COMPLETE CAMERA STATE NOT VERIFIED" in rc
+              assert "saved.viewportAspect" in rc and "active AVM WCS/layer no longer matches" in rc
+              assert "GV TARGET RECENTER DISPATCH FINISHED" in rc
+              assert "gvCaptureActiveArrivalCamera(presentationDestination);" in rc
+              first_trip = rc.index("if(firstTrip){", rc.index("const presentationDestination="))
+              first_capture = rc.index("await gvCaptureActiveArrivalCamera(presentationDestination);", first_trip)
+              first_activation = rc.index("arrivalAvmActivated=gvActivateStagedHd(presentationDestination)", first_trip)
+              assert first_activation < first_capture, "First-trip snapshot must follow AVM activation"
+              normal_trip = rc.index("await travelPromise;", first_trip)
+              normal_capture = rc.index("await gvCaptureActiveArrivalCamera(presentationDestination);", normal_trip)
+              normal_activation = rc.index("const arrivalAvmActivated=gvActivateStagedHd(presentationDestination)", normal_trip)
+              assert normal_activation < normal_capture, "Normal-trip snapshot must follow AVM activation"
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0421 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0421-runtime.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0421-runtime.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
+              subprocess.run(["node", "tests/gv-recenter-0421.test.cjs", expected_viewer], check=True)
+              print("BLD 0421 VERIFIED: immutable AVM+WCS arrival snapshot, post-activation capture, complete RA/DEC/FOV-X/FOV-Y/rotation readback, retries, event-dispatch trace, repeated mocked Aladin runtime test, Python/JavaScript syntax.")
+              sys.exit(0)
           if build == "0420":
               import subprocess
               compile(rc, expected_viewer, "exec")
@@ -3539,6 +3570,34 @@ jobs:
               pathlib.Path("/tmp/gv-build-0412-runtime.js").write_text(source[js_start:js_end])
               subprocess.run(["node", "--check", "/tmp/gv-build-0412-runtime.js"], check=True)
               print("BLD 0412 VERIFIED: recenter live-camera fallback, exact arrival capture, Earth-pointer behavior, Python/JavaScript syntax.")
+          elif pointer["build"] == "0421":
+              import subprocess
+              source_path = "viewer/RC-V1.0.0.9-BLD-0421.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              target_module = pathlib.Path("viewer/modules/target-simbad/gv-target-simbad-0008.js").read_text()
+              assert 'BUILD_NUMBER = "0421"' in source
+              assert "const GV200001_BUILD='0421'" in source and "const GV_RUNTIME='0421';" in source
+              assert "gvDispatchTargetRecenter('target module click')" in source
+              assert "gvDispatchTargetRecenter('target pointerup fallback')" in source
+              assert "GV TARGET RECENTER INPUT ACCEPTED" in source
+              assert "GV TARGET RECENTER DISPATCH FINISHED" in source
+              assert "avmWcs:directHdDisplayWcs" in source
+              assert "avmOverlay:directHdOverlay" in source
+              assert "const ra=Number(saved.ra),dec=Number(saved.dec),fovX=Number(saved.fovX),fovY=Number(saved.fovY),rotation=Number(saved.rotation);" in source
+              assert "GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED" in source
+              assert "GV AVM ARRIVAL SNAPSHOT RESTORE FAILED — COMPLETE CAMERA STATE NOT VERIFIED" in source
+              assert "typeof options.onRecenter==='function'" in target_module
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0421 embedded JavaScript extraction failed"
+              runtime_path = pathlib.Path("/tmp/gv-build-0421-independent.js")
+              runtime_path.write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", str(runtime_path)], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
+              subprocess.run(["node", "tests/gv-recenter-0421.test.cjs", source_path], check=True)
+              print("BLD 0421 independent validation passed: target callback + pointer fallback, immutable AVM/WCS snapshot, all five camera readbacks, retry behavior, repeated mocked Aladin runtime, Python/JavaScript syntax.")
           elif pointer["build"] == "0420":
               import subprocess
               source_path = "viewer/RC-V1.0.0.9-BLD-0420.py"
