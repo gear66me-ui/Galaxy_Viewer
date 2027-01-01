@@ -3458,11 +3458,11 @@ jobs:
               assert "gvDispatchTargetRecenter('target pointerup fallback')" in source
               assert "function gvRestoreActiveArrivalCamera(source='target icon')" in source
               assert "GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED" in source
-              first_trip = source.index("await travelPromise;")
+              first_trip = source.index("const travelPromise=gvFly130H(provisional,{firstHomeTrip:true")
               first_capture = source.index("gvCaptureActiveArrivalCamera(presentationDestination);", first_trip)
               first_wait = source.index("if(stagedInstallPromise)", first_trip)
               assert first_capture < first_wait, "First-trip camera snapshot must begin before post-arrival HD wait"
-              second_trip = source.index("await travelPromise;", first_trip + 1)
+              second_trip = source.index("await travelPromise;", first_trip)
               second_capture = source.index("gvCaptureActiveArrivalCamera(presentationDestination);", second_trip)
               second_wait = source.index("if(stagedInstallPromise)", second_trip)
               assert second_capture < second_wait, "Normal-trip camera snapshot must begin before post-arrival HD wait"
