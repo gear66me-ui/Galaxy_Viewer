@@ -1889,32 +1889,37 @@ function gvCaptureActiveArrivalCamera(destination){
 }
 function gvRestoreActiveArrivalCamera(source='target icon'){
     if(gvNavigationTravelActive||!activeDestination)return false;
+    // The saved AVM camera supplies the arrival FOV and rotation, but its measured
+    // center is not authoritative: AVM image registration can leave the galaxy
+    // displaced inside that camera. Recenter must use the catalog/AVM destination
+    // coordinates, not replay the possibly displaced live camera center.
+    const targetRa=Number(activeDestination.ra),targetDec=Number(activeDestination.dec);
+    if(!Number.isFinite(targetRa)||!Number.isFinite(targetDec)){
+      console.error('GV RECENTER FAILED: invalid destination coordinates',{source,destination:activeDestination});
+      return false;
+    }
     let saved=gvActiveArrivalRegistration?.destination===activeDestination?gvActiveArrivalRegistration:null;
-    // Arrival registration is captured after two paint frames. If the user taps
-    // RECENTER before that callback runs (or the callback was interrupted), use
-    // Aladin's current settled AVM camera immediately rather than disabling the control.
     if(!saved){
       try{
-        const center=aladin.getRaDec?.(),fov=aladin.getFov?.();
+        const fov=aladin.getFov?.();
         const rotation=Number(aladin.getRotation?.()??aladin.view?.rotation);
         const fallback={
           destination:activeDestination,
-          ra:Number(Array.isArray(center)?center[0]:center?.ra),
-          dec:Number(Array.isArray(center)?center[1]:center?.dec),
+          ra:targetRa,dec:targetDec,
           fovX:Number(Array.isArray(fov)?fov[0]:fov?.x??fov?.fovX??fov),
           fovY:Number(Array.isArray(fov)?fov[1]:fov?.y??fov?.fovY),
           rotation
         };
-        if(Number.isFinite(fallback.ra)&&Number.isFinite(fallback.dec)&&fallback.fovX>0&&fallback.fovY>0&&Number.isFinite(rotation)){
+        if(fallback.fovX>0&&fallback.fovY>0&&Number.isFinite(rotation)){
           saved=gvActiveArrivalRegistration=Object.freeze(fallback);
-          console.info('GV RECENTER LIVE-CAMERA FALLBACK REGISTRATION SAVED',saved);
+          console.info('GV RECENTER DESTINATION REGISTRATION SAVED',saved);
         }
       }catch(error){console.error('GV RECENTER LIVE-CAMERA FALLBACK FAILED',error)}
     }
-    if(!saved){console.error('GV RECENTER FAILED: no valid live AVM camera registration',{source,destination:activeDestination,center:aladin.getRaDec?.(),fov:aladin.getFov?.()});return false;}
+    if(!saved){console.error('GV RECENTER FAILED: no valid arrival FOV/rotation registration',{source,destination:activeDestination,fov:aladin.getFov?.()});return false;}
     try{
       aladin.stopAnimation?.();
-      const restore=()=>{aladin.gotoRaDec(saved.ra,saved.dec);aladin.setRotation(saved.rotation);aladin.setFov(saved.fovX);};
+      const restore=()=>{aladin.gotoRaDec(targetRa,targetDec);aladin.setRotation(saved.rotation);aladin.setFov(saved.fovX);};
       restore();
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         try{
@@ -1924,12 +1929,12 @@ function gvRestoreActiveArrivalCamera(source='target icon'){
           const ra=Number(Array.isArray(c)?c[0]:c?.ra),dec=Number(Array.isArray(c)?c[1]:c?.dec);
           const fx=Number(Array.isArray(f)?f[0]:f?.x??f?.fovX??f),fy=Number(Array.isArray(f)?f[1]:f?.y??f?.fovY);
           const wrap=(x,y)=>Math.abs(((x-y+540)%360)-180);
-          const errors={ra:wrap(ra,saved.ra),dec:Math.abs(dec-saved.dec),fovX:Math.abs(fx-saved.fovX),fovY:Number.isFinite(fy)?Math.abs(fy-saved.fovY):null,rotation:wrap(r,saved.rotation)};
+          const errors={ra:wrap(ra,targetRa),dec:Math.abs(dec-targetDec),fovX:Math.abs(fx-saved.fovX),fovY:Number.isFinite(fy)?Math.abs(fy-saved.fovY):null,rotation:wrap(r,saved.rotation)};
           const exact=errors.ra<1e-7&&errors.dec<1e-7&&errors.fovX<1e-7&&errors.fovY!==null&&errors.fovY<1e-7&&errors.rotation<1e-6;
-          console.info('GV AVM RECENTER READBACK',{source,exact,expected:saved,actual:{ra,dec,fovX:fx,fovY:fy,rotation:r},errors});
+          console.info('GV AVM DESTINATION RECENTER READBACK',{source,exact,expected:{ra:targetRa,dec:targetDec,fovX:saved.fovX,fovY:saved.fovY,rotation:saved.rotation},actual:{ra,dec,fovX:fx,fovY:fy,rotation:r},errors});
         }catch(error){console.error('GV AVM RECENTER READBACK FAILED',error)}
       }));
-      console.info('GV AVM RECENTER RESTORE REQUESTED',{source,ra:saved.ra,dec:saved.dec,fovX:saved.fovX,fovY:saved.fovY,rotation:saved.rotation});return true;
+      console.info('GV AVM DESTINATION RECENTER REQUESTED',{source,ra:targetRa,dec:targetDec,fovX:saved.fovX,fovY:saved.fovY,rotation:saved.rotation});return true;
     }catch(error){console.error('GV AVM RECENTER FAILED',{source,error});return false}
 }
 
