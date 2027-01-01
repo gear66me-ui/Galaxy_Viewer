@@ -3403,6 +3403,26 @@ jobs:
               pathlib.Path("/tmp/gv-build-0411-runtime.js").write_text(source[js_start:js_end])
               subprocess.run(["node", "--check", "/tmp/gv-build-0411-runtime.js"], check=True)
               print("BLD 0411 VERIFIED: exact live AVM arrival camera registration, preserved Earth-pointer changes, Python/JavaScript syntax.")
+          elif pointer["build"] == "0412":
+              import subprocess
+              source_path = "viewer/RC-V1.0.0.9-BLD-0412.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0412"' in source
+              assert "const GV200001_BUILD='0412'" in source and "const GV_RUNTIME='0412';" in source
+              assert "let gvEarthPointerActive=false;" in source
+              assert "return !!gvNavigationTravelActive&&Number.isFinite(fov)&&fov<=40.05;" in source
+              assert "const screenBearing=((-celestialBearing+" in source
+              assert "GV RECENTER LIVE-CAMERA FALLBACK REGISTRATION SAVED" in source
+              assert "if(!saved){\n      try{" in source
+              assert "aladin.gotoRaDec(saved.ra,saved.dec)" in source
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0412 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0412-runtime.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0412-runtime.js"], check=True)
+              print("BLD 0412 VERIFIED: recenter live-camera fallback, exact arrival capture, Earth-pointer behavior, Python/JavaScript syntax.")
           else:
               raise AssertionError(f"Unsupported active build for this independent release check: {pointer['build']}")
           PY
