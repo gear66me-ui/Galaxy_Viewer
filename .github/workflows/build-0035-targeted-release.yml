@@ -3382,6 +3382,27 @@ jobs:
               subprocess.run(["node", "--check", f"/tmp/gv-build-{build_id}-runtime.js"], check=True)
               subprocess.run(["node", "--check", str(module_path)], check=True)
               print(f"BLD {build_id} VERIFIED: Python/JavaScript syntax; immutable destination module identity; pinned loader; nine HD science fields; selected cell alignment.")
+          elif pointer["build"] == "0411":
+              import subprocess
+              source_path = "viewer/RC-V1.0.0.9-BLD-0411.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0411"' in source
+              assert "const GV200001_BUILD='0411'" in source and "const GV_RUNTIME='0411';" in source
+              assert "let gvEarthPointerActive=false;" in source
+              assert "return !!gvNavigationTravelActive&&Number.isFinite(fov)&&fov<=40.05;" in source
+              assert "const screenBearing=((-celestialBearing+" in source
+              assert "const center=aladin.getRaDec?.(),fov=aladin.getFov?.();" in source
+              assert "GV EXACT ARRIVAL CAMERA REGISTRATION SAVED" in source
+              assert "gvRestoreActiveArrivalCamera('arrival registration')" not in source
+              assert "aladin.gotoRaDec(saved.ra,saved.dec)" in source
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0411 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0411-runtime.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0411-runtime.js"], check=True)
+              print("BLD 0411 VERIFIED: exact live AVM arrival camera registration, preserved Earth-pointer changes, Python/JavaScript syntax.")
           else:
               raise AssertionError(f"Unsupported active build for this independent release check: {pointer['build']}")
           PY
