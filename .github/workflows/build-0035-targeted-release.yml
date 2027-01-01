@@ -78,9 +78,9 @@ jobs:
               assert "function gvCaptureActiveArrivalCamera(destination)" in rc
               assert "gvRestoreActiveArrivalCamera('arrival registration')" in rc
               assert "onRecenter:()=>gvRestoreActiveArrivalCamera('target icon')" in rc
-              assert "hint.textContent='RE\nCENTER';" in rc
+              assert "hint.innerHTML='RE<br>CENTER';" in rc
               assert "padding:'2px 3px 2px'" in rc
-              assert "font:'400 6.8px/1.2" in rc
+              assert "font:'400 6.8px/1 " in rc
               assert "border:'.8px solid rgba(124,203,255,.9)'" in rc
               assert "borderRadius:'3px'" in rc
               assert "arrow.textContent='▲';" in rc
@@ -2110,7 +2110,7 @@ jobs:
               assert "const GV200001_BUILD='0409'" in source and "const GV_RUNTIME='0409';" in source
               assert "gvRestoreActiveArrivalCamera('arrival registration')" in source
               assert "padding:'2px 3px 2px'" in source
-              assert "font:'400 6.8px/1.2" in source
+              assert "font:'400 6.8px/1 " in source
               assert "border:'.8px solid rgba(124,203,255,.9)'" in source
               assert "borderRadius:'3px'" in source
               assert "arrow.textContent='▲';" in source
