@@ -3462,7 +3462,7 @@ jobs:
               assert "gvCaptureActiveArrivalCamera(presentationDestination);" in source
               assert "typeof options.onRecenter==='function'" in target_module
               assert "aladin.gotoRaDec(saved.ra,saved.dec)" not in source
-              js_start_marker = 'display(Javascript(r""")'
+              js_start_marker = 'display(Javascript(r"""'
               js_start = source.index(js_start_marker) + len(js_start_marker)
               js_end = source.rfind('"""))')
               assert js_end > js_start, "BLD 0413 embedded JavaScript extraction failed"
