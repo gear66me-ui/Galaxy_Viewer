@@ -1,7 +1,7 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "PENDING",
+  "sourceCommit": "06d08df40b76c1850c1d4622dd7da946720613de",
   "build": "0420",
   "policy": "allowlist-only; BLD 0420 restores the exact saved AVM arrival camera registration (RA/DEC center, FOV, rotation); refuses recenter when the registration snapshot is unavailable; retries and verifies camera readback",
   "runtime": [

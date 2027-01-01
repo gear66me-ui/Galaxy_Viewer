@@ -1969,7 +1969,7 @@ async function gvRestoreActiveArrivalCamera(source='target icon'){
         aladin.stopAnimation?.();
         aladin.setRotation(rotation);
         setFov.call(aladin,fovX);
-        // Aladin 3.9.5 pointTo() is synchronous; apply AVM CRVAL last.
+        // Replay the saved arrival registration after restoring its FOV and rotation.
         aladin.gotoRaDec(targetRa,targetDec);
       };
       applyArrivalRegistration();
