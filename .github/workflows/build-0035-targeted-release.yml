@@ -1346,6 +1346,30 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0239-active.js"], check=True)
               print("BLD 0239 Python/JavaScript syntax, overlay 0034 pin, and constellation startup initialization order verified.")
               sys.exit(0)
+          if build == "0413":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0413"' in rc
+              assert "const GV200001_BUILD='0413'" in rc and "const GV_RUNTIME='0413';" in rc
+              assert "onRecenter:()=>gvRestoreActiveArrivalCamera('target icon')" in rc
+              assert "const targetRa=Number(activeDestination.ra),targetDec=Number(activeDestination.dec);" in rc
+              assert "const restore=()=>{aladin.setRotation(saved.rotation);aladin.setFov(saved.fovX);aladin.gotoRaDec(targetRa,targetDec);};" in rc
+              assert "GV AVM DESTINATION RECENTER READBACK" in rc
+              assert "gvCaptureActiveArrivalCamera(presentationDestination);" in rc
+              assert "gvNavigationTravelActive||!activeDestination" in rc
+              assert "const restore=()=>{aladin.gotoRaDec(targetRa,targetDec);aladin.setRotation(saved.rotation);aladin.setFov(saved.fovX);};" not in rc
+              assert "const button=target.button;" in rc
+              assert "button.title='RECENTER GALAXY';" in rc
+              assert "button.addEventListener('click'" in target_module
+              assert "typeof options.onRecenter==='function'" in target_module
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0413 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0413-runtime.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0413-runtime.js"], check=True)
+              print("BLD 0413 VERIFIED: target icon dispatch, destination RA/DEC applied last after FOV/rotation, arrival registration retained, Python/JavaScript syntax.")
+              sys.exit(0)
           assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Reticle OFF must stop both active polling intervals"
           assert "function gvStartReticlePolling(){" in rc and "setInterval(()=>{if(gvReticleEnabled&&gvReticleComputationAllowed&&document.visibilityState==='visible')updateDirectionalReticle()},500)" in rc and "setInterval(()=>{if(gvReticleEnabled&&gvReticleComputationAllowed&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "Reticle and Earth pointer must use the current visibility- and computation-gated polling cadences"
           assert "if(gvReticleEnabled){gvResyncEarthPointerFromAladin();updateDirectionalReticle();gvStartReticlePolling()}" in rc and "else{gvStopReticlePolling();" in rc, "Reticle toggle must start and stop both polling intervals"
