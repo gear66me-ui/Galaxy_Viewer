@@ -1,7 +1,7 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "TO_BE_REPLACED",
+  "sourceCommit": "93da9a6a2e71e25833357c09f9f9054a758848cb",
   "build": "0418",
   "policy": "allowlist-only; BLD 0418 restores the exact immutable AVM arrival camera snapshot (RA/DEC/FOV/rotation), waits for in-flight travel and pending two-frame capture, refuses catalog-coordinate fallback, and verifies readback",
   "runtime": [
