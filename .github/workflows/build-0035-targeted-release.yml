@@ -29,7 +29,7 @@ jobs:
           ref: release
           fetch-depth: 1
 
-      - name: Validate active release pointer, Earth pointer travel persistence, font readiness, linear AVM-anchored Earth distance, and preserved release behavior
+      - name: Validate active release pointer, persistent Earth pointer, physical scale ruler, font readiness, and preserved release behavior
         shell: bash
         run: |
           set -euo pipefail
@@ -61,6 +61,28 @@ jobs:
           assert manifest.get("sourceBranch") == "release", manifest
           rc = (root / "viewer" / pointer["viewer"]).read_text()
           launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
+          if build == "0398":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0398"' in rc
+              assert "const GV200001_BUILD='0398'" in rc and "const GV_RUNTIME='0398';" in rc
+              assert "gv-earth-distance-banner" not in rc, "BLD 0398 must remove the Earth-distance banner DOM/CSS"
+              assert "gvShowEarthDistance" not in rc and "gvSyncEarthDistanceToCenter" not in rc, "BLD 0398 must remove Earth-distance display and live-center synchronization"
+              assert "gvLinearEarthDistanceEstimate" not in rc and "gvGreatCircleDegrees" not in rc, "BLD 0398 must remove Earth-distance estimation functions"
+              assert "gvEarthDistance" not in rc and "gvFormatEarthDistance" not in rc, "BLD 0398 must remove obsolete Earth-distance state and formatting"
+              assert "function gvSetLiveScaleReference(destination)" in rc, "BLD 0398 must retain selected-galaxy AVM ruler calibration"
+              assert "function gvUpdateLivePhysicalScale()" in rc and "function gvChooseLiveScaleValue(lyPerPx)" in rc, "BLD 0398 physical scale ruler implementation missing"
+              assert "gvInstallLivePhysicalScale();" in rc and "gv-live-physical-scale" in rc, "BLD 0398 physical scale ruler DOM missing"
+              assert "gvScaleReferenceDistanceMly" in rc and "gvScaleReferenceAvmFovXDegrees" in rc, "BLD 0398 ruler must retain fixed AVM distance/FOV calibration"
+              assert "function gvUpdateEarthBearingPointer()" in rc and "let gvEarthPointerActive=true;" in rc, "BLD 0398 must preserve the Earth bearing pointer"
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0398 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0398-runtime.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0398-runtime.js"], check=True)
+              print("BLD 0398 VERIFIED: Earth-distance banner and all Earth-distance estimates removed; AVM-calibrated physical scale ruler and Earth bearing pointer preserved.")
+              sys.exit(0)
           if build == "0397":
               import subprocess
               compile(rc, expected_viewer, "exec")
