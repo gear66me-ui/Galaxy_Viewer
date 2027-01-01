@@ -1,7 +1,7 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "39ca802f2233ac5c40ab513315c907f08b381d15",
+  "sourceCommit": "e0c04509e27914917c290abcff38634ded4d7bb5",
   "build": "0416",
   "policy": "allowlist-only; BLD 0416 captures exact AVM arrival camera immediately after flight completion and before post-arrival HD waits; retains pointer-up recenter dispatch and verified snapshot restore",
   "runtime": [

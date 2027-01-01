@@ -1,10 +1,8 @@
 name: Galaxy Viewer — Active Release Validation and Deploy
 
 on:
-  push:
-    branches: [release]
-    paths:
-      - 'viewer/gv-current-viewer.json'
+  # Manual-only emergency path. Production auto-deploy is gated by the strict
+  # build-0035 validation workflow, which validates before Pages staging/deploy.
   workflow_dispatch:
 
 permissions:
