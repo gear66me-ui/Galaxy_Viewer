@@ -3855,6 +3855,28 @@ jobs:
               subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
               subprocess.run(["node", "tests/gv-recenter-0422.test.cjs"], check=True)
               print("BLD 0422 VERIFIED: semantic AVM destination/layer validation, overlay-wrapper recreation supported, capture-click fallback, recenter regression test, Python/JavaScript syntax.")
+          elif pointer["build"] == "0423":
+              import subprocess
+              source_path = "viewer/RC-V1.0.0.9-BLD-0423.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              target_module = pathlib.Path("viewer/modules/target-simbad/gv-target-simbad-0008.js").read_text()
+              assert 'BUILD_NUMBER = "0423"' in source
+              assert "const GV200001_BUILD='0423'" in source and "const GV_RUNTIME='0423';" in source
+              assert "gvDispatchTargetRecenter('target module click')" in source
+              assert "target touchend fallback" in source
+              assert "directHdDestination!==destination||directHdLayerName!==saved.avmLayerName" in source
+              assert "directHdOverlay===saved.avmOverlay" not in source
+              assert "typeof options.onRecenter==='function'" in target_module
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0423 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0423-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0423-independent.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
+              subprocess.run(["node", "tests/gv-recenter-0422.test.cjs", source_path], check=True)
+              print("BLD 0423 VERIFIED: semantic AVM destination/layer validation, overlay-wrapper recreation supported, Android touchend fallback, recenter regression test, Python/JavaScript syntax.")
           else:
               raise AssertionError(f"Unsupported active build for this independent release check: {pointer['build']}")
           PY
