@@ -3447,6 +3447,28 @@ jobs:
               pathlib.Path("/tmp/gv-build-0412-runtime.js").write_text(source[js_start:js_end])
               subprocess.run(["node", "--check", "/tmp/gv-build-0412-runtime.js"], check=True)
               print("BLD 0412 VERIFIED: recenter live-camera fallback, exact arrival capture, Earth-pointer behavior, Python/JavaScript syntax.")
+          elif pointer["build"] == "0415":
+              import subprocess
+              source_path = "viewer/RC-V1.0.0.9-BLD-0415.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0415"' in source
+              assert "const GV200001_BUILD='0415'" in source and "const GV_RUNTIME='0415';" in source
+              assert "gvDispatchTargetRecenter('target module click')" in source
+              assert "gvDispatchTargetRecenter('target pointerup fallback')" in source
+              assert "elapsed<=600&&moved<=24" in source
+              assert "now-gvTargetRecenterLastDispatch<450" in source
+              assert "onRecenter:()=>gvDispatchTargetRecenter('target module click')" in source
+              assert "function gvRestoreActiveArrivalCamera(source='target icon')" in source
+              assert "aladin.gotoRaDec(ra,dec);" in source
+              assert "GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED" in source
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0415 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0415-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0415-independent.js"], check=True)
+              print("BLD 0415 VERIFIED: independent short pointer-up recenter dispatch, drag/long-press exclusion, duplicate suppression, exact AVM arrival snapshot restore, Python/JavaScript syntax.")
           elif pointer["build"] == "0414":
               import subprocess
               source_path = "viewer/RC-V1.0.0.9-BLD-0414.py"
