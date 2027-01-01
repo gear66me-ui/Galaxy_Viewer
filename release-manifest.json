@@ -2,9 +2,9 @@
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
   "sourceCommit": "d3f78f0e56c94d2ace8fe6f6ffe4de4dde505049",
-  "build": "0417",
-  "policy": "allowlist-only; BLD 0417 recenters on active AVM runtime WCS CRVAL, AVM rotation, and arrival FOV; no longer restores a potentially displaced post-arrival camera-center snapshot",
+  "build": "0418",
+  "policy": "allowlist-only; BLD 0418 restores the exact immutable AVM arrival camera snapshot (RA/DEC/FOV/rotation), waits for in-flight travel and pending two-frame capture, refuses catalog-coordinate fallback, and verifies readback",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0417.py"
+    "viewer/RC-V1.0.0.9-BLD-0418.py"
   ]
 }
