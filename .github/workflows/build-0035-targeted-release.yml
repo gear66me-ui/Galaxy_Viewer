@@ -70,6 +70,8 @@ jobs:
               assert "gvRestoreActiveArrivalCamera('target icon');" in rc
               assert "button.setAttribute('aria-label','RECENTER GALAXY');" in rc
               assert "hint.textContent='RE-CENTER';" in rc and "arrow.textContent='▲';" in rc
+              assert "gvRestoreActiveArrivalCamera('target icon');" in rc and "},true);" in rc, "Short target tap must be intercepted before the survey module's bubble toggle"
+              assert "translateX(50%) scale(.85)" in rc, "RE-CENTER box and font must be 15% smaller"
               assert "button.addEventListener('click',event=>" in rc
               assert "gvReticleTripleTap" not in rc and "GV TRIPLE-TAP EXACT ARRIVAL RESTORE READBACK" not in rc
               js_start_marker = 'display(Javascript(r"""'

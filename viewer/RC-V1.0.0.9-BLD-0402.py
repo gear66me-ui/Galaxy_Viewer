@@ -1926,17 +1926,21 @@ function gvRestoreActiveArrivalCamera(source='reticle'){
     const hint=document.createElement('div');
     hint.className='gv-target-recenter-hint';
     hint.textContent='RE-CENTER';
-    Object.assign(hint.style,{position:'absolute',top:'42px',right:'50%',transform:'translateX(50%)',zIndex:'99999',display:'block',padding:'4px 7px 5px',border:'1px solid rgba(124,203,255,.9)',borderRadius:'5px',background:'rgba(3,15,35,.94)',color:'#DDF8FF',font:'400 8px/1.2 "GV Space Age",sans-serif',letterSpacing:'.35px',whiteSpace:'nowrap',textShadow:'0 0 5px rgba(98,216,255,.9)',boxShadow:'0 0 8px rgba(98,191,255,.45)',pointerEvents:'none'});
+    Object.assign(hint.style,{position:'absolute',top:'42px',right:'50%',transform:'translateX(50%) scale(.85)',zIndex:'99999',display:'block',padding:'4px 7px 5px',border:'1px solid rgba(124,203,255,.9)',borderRadius:'5px',background:'rgba(3,15,35,.94)',color:'#DDF8FF',font:'400 8px/1.2 "GV Space Age",sans-serif',letterSpacing:'.35px',whiteSpace:'nowrap',textShadow:'0 0 5px rgba(98,216,255,.9)',boxShadow:'0 0 8px rgba(98,191,255,.45)',pointerEvents:'none'});
     const arrow=document.createElement('span');
     arrow.textContent='▲';
     Object.assign(arrow.style,{position:'absolute',top:'-10px',left:'50%',transform:'translateX(-50%)',font:'10px/10px sans-serif',color:'#7CCBFF',textShadow:'0 0 5px rgba(98,216,255,.9)'});
     hint.appendChild(arrow);
     button.parentElement?.appendChild(hint);
     button.addEventListener('click',event=>{
+        // The target module's own bubble listener toggles the survey menu.
+        // Intercept only a short tap here; long-press calculator remains owned by the module.
+        if(target.calculatorOpen)return;
         event.preventDefault();
         event.stopPropagation();
+        event.stopImmediatePropagation();
         gvRestoreActiveArrivalCamera('target icon');
-    });
+    },true);
 })();
 
 let gvSurveyMode=null;
