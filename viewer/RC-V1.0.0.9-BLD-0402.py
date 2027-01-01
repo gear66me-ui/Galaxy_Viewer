@@ -1866,7 +1866,7 @@ function gvRestoreActiveArrivalCamera(source='target icon'){
     if(!saved){console.warn('GV RECENTER UNAVAILABLE: AVM registration not saved',{source});return false;}
     try{
       aladin.stopAnimation?.();
-      const restore=()=>{aladin.gotoRaDec(saved.ra,saved.dec);aladin.setRotation(saved.rotation);aladin.setFov([saved.fovX,saved.fovY]);};
+      const restore=()=>{aladin.gotoRaDec(saved.ra,saved.dec);aladin.setRotation(saved.rotation);aladin.setFov(saved.fovX);};
       restore();
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         try{

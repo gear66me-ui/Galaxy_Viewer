@@ -76,7 +76,7 @@ jobs:
               assert "button.addEventListener('click',event=>" in rc
               assert "options.onRecenter();" in target_module, "Target short tap dispatches recenter"
               assert "destination.fovXDegrees" in rc and "destination.fovYDegrees" in rc and "destination.aladinRotation" in rc, "AVM registration is authoritative"
-              assert "aladin.setFov([saved.fovX,saved.fovY])" in rc, "Both AVM FOV axes are restored"
+              assert "aladin.setFov(saved.fovX)" in rc, "AVM horizontal FOV is restored through the supported Aladin API; vertical FOV is read back and checked"
               assert "gvReticleTripleTap" not in rc and "GV TRIPLE-TAP EXACT ARRIVAL RESTORE READBACK" not in rc
               js_start_marker = 'display(Javascript(r"""'
               js_start = rc.index(js_start_marker) + len(js_start_marker)
