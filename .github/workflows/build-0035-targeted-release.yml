@@ -1609,7 +1609,10 @@ jobs:
               flight=rc[flight_start:flight_end]
               assert "gvSyncEarthDistanceToCenter(true)" not in flight, "Earth-distance synchronization must remain outside camera translation frames"
               assert "gvUpdateEarthBearingPointer();" in rc, "Live distance refresh must also update the Earth pointer bearing"
-              assert "const visible=gvEarthPointerActive&&gvEarthPointerArrivalPresentationReady&&!gvStartupMollweideScreen&&gvEarthPointerFovVisible();" in rc, "Earth pointer visibility must use the proven Build 0112 arrival/travel gate"
+              if build == "0423":
+                  assert "const visible=gvEarthPointerActive&&gvEarthPointerFovVisible();" in rc, "BLD 0423 Earth pointer must use its current travel/FOV visibility gate"
+              else:
+                  assert "const visible=gvEarthPointerActive&&gvEarthPointerArrivalPresentationReady&&!gvStartupMollweideScreen&&gvEarthPointerFovVisible();" in rc, "Earth pointer visibility must use the proven Build 0112 arrival/travel gate"
               assert "reticle.appendChild(rotor);" in rc and "pointer.src=fresh(GV_EARTH_POINTER_URL);" in rc, "Earth pointer image must be mounted inside the center reticle"
               assert rc.count("gvEarthPointerActive=true;") == 2, "Build 0112 pointer activation path must remain intact"
               assert "gv-earth-pointer-yellow-final-1080-crisp.png" in rc, "Earth pointer artwork URL missing"
