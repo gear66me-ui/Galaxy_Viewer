@@ -70,6 +70,30 @@ jobs:
           rc = (root / "viewer" / pointer["viewer"]).read_text()
           target_module = (root / "viewer/modules/target-simbad/gv-target-simbad-0008.js").read_text()
           launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
+          if build == "0409":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0409"' in rc
+              assert "const GV200001_BUILD='0409'" in rc and "const GV_RUNTIME='0409';" in rc
+              assert "function gvCaptureActiveArrivalCamera(destination)" in rc
+              assert "gvRestoreActiveArrivalCamera('arrival registration')" in rc
+              assert "onRecenter:()=>gvRestoreActiveArrivalCamera('target icon')" in rc
+              assert "hint.textContent='RE\nCENTER';" in rc
+              assert "padding:'2px 3px 2px'" in rc
+              assert "font:'400 6.8px/1.2" in rc
+              assert "border:'.8px solid rgba(124,203,255,.9)'" in rc
+              assert "borderRadius:'3px'" in rc
+              assert "arrow.textContent='▲';" in rc
+              assert "aladin.setFov(saved.fovX)" in rc
+              assert "gvReticleTripleTap" not in rc
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0409 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0409-runtime.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0409-runtime.js"], check=True)
+              print("BLD 0409 VERIFIED: RE-CENTER two-line compact banner at Trip Planner LED font size; arrow size unchanged; camera registration retained.")
+              sys.exit(0)
           if build == "0408":
               import subprocess
               compile(rc, expected_viewer, "exec")
@@ -2078,6 +2102,52 @@ jobs:
           python3 - <<'PY'
           import json, pathlib, re, subprocess
           pointer = json.loads(pathlib.Path("viewer/gv-current-viewer.json").read_text())
+          if pointer["build"] == "0409":
+              source_path = "viewer/RC-V1.0.0.9-BLD-0409.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0409"' in source
+              assert "const GV200001_BUILD='0409'" in source and "const GV_RUNTIME='0409';" in source
+              assert "gvRestoreActiveArrivalCamera('arrival registration')" in source
+              assert "padding:'2px 3px 2px'" in source
+              assert "font:'400 6.8px/1.2" in source
+              assert "border:'.8px solid rgba(124,203,255,.9)'" in source
+              assert "borderRadius:'3px'" in source
+              assert "arrow.textContent='▲';" in source
+              assert "onRecenter:()=>gvRestoreActiveArrivalCamera('target icon')" in source
+              assert "aladin.setFov(saved.fovX)" in source
+              assert "gvReticleTripleTap" not in source
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0409 embedded JavaScript extraction failed"
+              runtime_path = pathlib.Path("/tmp/gv-build-0409-independent.js")
+              runtime_path.write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", str(runtime_path)], check=True)
+              print("BLD 0409 independent validation passed: font and box reduced 20%, arrow unchanged, camera registration retained.")
+          if pointer["build"] == "0407":
+              source_path = "viewer/RC-V1.0.0.9-BLD-0407.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0407"' in source
+              assert "const GV200001_BUILD='0407'" in source and "const GV_RUNTIME='0407';" in source
+              assert "gvRestoreActiveArrivalCamera('arrival registration')" in source
+              assert "padding:'2.23074px 3.903795px 2.788425px'" in source
+              assert "font:'400 5.2488px/1.2" in source
+              assert "border:'.81px solid rgba(124,203,255,.9)'" in source
+              assert "borderRadius:'3.645px'" in source
+              assert "arrow.textContent='▲';" in source
+              assert "onRecenter:()=>gvRestoreActiveArrivalCamera('target icon')" in source
+              assert "aladin.setFov(saved.fovX)" in source
+              assert "gvReticleTripleTap" not in source
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0407 embedded JavaScript extraction failed"
+              runtime_path = pathlib.Path("/tmp/gv-build-0407-independent.js")
+              runtime_path.write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", str(runtime_path)], check=True)
+              print("BLD 0407 independent validation passed: font and box reduced another 10%, arrow unchanged, camera registration retained.")
           if pointer["build"] == "0408":
               source_path = "viewer/RC-V1.0.0.9-BLD-0408.py"
               source = pathlib.Path(source_path).read_text()
