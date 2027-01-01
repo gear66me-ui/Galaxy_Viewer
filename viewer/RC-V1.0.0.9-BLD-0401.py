@@ -8,7 +8,7 @@ import json
 VIEWER_VERSION = "RC-V1.0.0.9"
 # BUILD 0142 — demand-driven constellation and reticle polling. BUILD 0031 THREE-ROW HUD TRIP PLANNER: minimal transient caches and hidden-page polling suspension; preserve 0027 zoom behavior.
 # BUILD 0167 — preserve AVM image orientation through the HD WCS and Aladin camera handoff.
-BUILD_NUMBER = "0400"
+BUILD_NUMBER = "0401"
 # BLD 0385 — web provider opens a separate tab without navigating or reloading the Galaxy Viewer tab; Android native handoff remains unchanged.
 # Build 0022: canonical emission age computed from redshift with one flat-LCDM cosmic-age equation for every galaxy.
 # BUILD 0013 — live Earth-distance match constrained to current field of view
@@ -92,8 +92,8 @@ display(Javascript(r"""
 (async()=>{
 'use strict';
 const VERSION='RC-V1.0.0.9';
-const GV200001_BUILD='0400'
-const GV_RUNTIME='0400';
+const GV200001_BUILD='0401'
+const GV_RUNTIME='0401';
 const fresh=url=>`${url}${url.includes('?')?'&':'?'}v=GV200001-${GV200001_BUILD}-RELEASE-1.0.0.9-BUILD-${GV200001_BUILD}`;
 const requestPortraitLock=()=>{try{const lock=screen?.orientation?.lock;if(typeof lock==='function')Promise.resolve(lock.call(screen.orientation,'portrait-primary')).catch(()=>{})}catch(_){}};
 requestPortraitLock();
