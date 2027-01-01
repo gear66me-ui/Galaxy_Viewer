@@ -174,7 +174,26 @@ function createInstance(options={}){
     }
   },true);
   button.addEventListener('pointercancel',()=>{recenterPointerDown=null},true);
-  button.addEventListener('touchstart',event=>{const t=event.changedTouches&&event.changedTouches[0];if(t)startCalculatorHold(t.clientX,t.clientY);},{capture:true,passive:true});
+  let recenterTouchStart=null;
+  button.addEventListener('touchstart',event=>{
+    const t=event.changedTouches&&event.changedTouches[0];
+    if(!t)return;
+    recenterTouchStart={identifier:t.identifier,x:t.clientX,y:t.clientY,time:performance.now()};
+    startCalculatorHold(t.clientX,t.clientY);
+  },{capture:true,passive:true});
+  // Some Android WebViews deliver touch events without a dependable PointerEvent
+  // or compatibility-click sequence. Use the completed touch as an independent
+  // recenter path; the viewer's dispatch guard coalesces any pointer/click twin.
+  button.addEventListener('touchend',event=>{
+    const start=recenterTouchStart;recenterTouchStart=null;
+    if(!start||calculatorLongPressed||calculatorOpen||typeof options.onRecenter!=='function')return;
+    const t=Array.from(event.changedTouches||[]).find(item=>item.identifier===start.identifier);
+    if(!t)return;
+    const elapsed=performance.now()-start.time;
+    const moved=Math.hypot(t.clientX-start.x,t.clientY-start.y);
+    if(elapsed<=600&&moved<=24)options.onRecenter();
+  },{capture:true,passive:true});
+  button.addEventListener('touchcancel',()=>{recenterTouchStart=null},true);
   for(const eventName of ['pointerup','pointercancel','touchend','touchcancel','mouseleave'])button.addEventListener(eventName,cancelCalculatorHold,true);
   button.addEventListener('pointermove',event=>{if(calculatorDownPoint&&Math.hypot(event.clientX-calculatorDownPoint.x,event.clientY-calculatorDownPoint.y)>24)cancelCalculatorHold()},true);
   button.addEventListener('touchmove',event=>{const t=event.changedTouches&&event.changedTouches[0];if(t&&calculatorDownPoint&&Math.hypot(t.clientX-calculatorDownPoint.x,t.clientY-calculatorDownPoint.y)>24)cancelCalculatorHold()},{capture:true,passive:true});
