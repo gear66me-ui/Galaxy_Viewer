@@ -1891,6 +1891,7 @@ function gvStartRandomNavigationWatchdog(generation){
 let activeDestination=null;
 let gvActiveArrivalRegistration=null;
 let gvActiveArrivalRegistrationPending=null;
+let gvActiveArrivalRegistrationPendingDestination=null;
 // Save the exact camera established by the AVM arrival. RECENTER must replay
 // this immutable snapshot; catalog CRVAL coordinates are not a substitute for
 // the camera center that actually framed the registered AVM image.
@@ -1940,6 +1941,7 @@ function gvCaptureActiveArrivalCamera(destination){
         }catch(error){console.error('GV EXACT AVM ARRIVAL CAMERA/WCS SNAPSHOT FAILED',error);resolve(false)}
       }));
     });
+    gvActiveArrivalRegistrationPendingDestination=destination;
     gvActiveArrivalRegistrationPending=pending;
     return pending;
 }
@@ -1967,7 +1969,18 @@ async function gvRestoreActiveArrivalCamera(source='target icon'){
         }
       }
       let saved=gvActiveArrivalRegistration?.destination===destination?gvActiveArrivalRegistration:null;
-      if(!saved&&gvActiveArrivalRegistrationPending){
+      // A tap can arrive in the short interval after flight settles but before
+      // the AVM layer's success callback has allowed the immutable snapshot capture to start.
+      if(!saved&&gvActiveArrivalRegistrationPendingDestination!==destination){
+        const registrationWaitStarted=performance.now();
+        while(activeDestination===destination&&
+              gvActiveArrivalRegistrationPendingDestination!==destination&&
+              gvActiveArrivalRegistration?.destination!==destination&&
+              performance.now()-registrationWaitStarted<15000){
+          await new Promise(resolve=>requestAnimationFrame(resolve));
+        }
+      }
+      if(!saved&&gvActiveArrivalRegistrationPendingDestination===destination&&gvActiveArrivalRegistrationPending){
         await gvActiveArrivalRegistrationPending;
         if(activeDestination!==destination){
           console.error('GV RECENTER ABORTED: destination changed while awaiting immutable arrival snapshot',{source});
