@@ -1,7 +1,7 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "pending",
+  "sourceCommit": "869d7d6ec7bff8d8964ba0bae8ce32afba766bef",
   "build": "0422",
   "policy": "allowlist-only; BLD 0422 restores the immutable AVM arrival camera despite transient overlay/WCS wrapper recreation or viewport aspect changes; verifies RA/DEC/FOV-X/rotation with bounded retries and retains semantic destination/layer validation",
   "runtime": [
