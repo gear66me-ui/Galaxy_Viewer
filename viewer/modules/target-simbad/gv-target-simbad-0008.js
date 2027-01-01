@@ -153,7 +153,27 @@ function createInstance(options={}){
 
   const startCalculatorHold=(x,y)=>{flashGreen(button);calculatorLongPressed=false;calculatorDownPoint={x:Number(x)||0,y:Number(y)||0};clearTimeout(calculatorHoldTimer);calculatorHoldTimer=setTimeout(()=>{calculatorLongPressed=true;calcOpen();},650);};
   const cancelCalculatorHold=()=>{clearTimeout(calculatorHoldTimer);calculatorHoldTimer=0;calculatorDownPoint=null;};
-  button.addEventListener('pointerdown',event=>{if(event.button!==undefined&&event.button!==0)return;startCalculatorHold(event.clientX,event.clientY);},true);
+  let recenterPointerDown=null;
+  button.addEventListener('pointerdown',event=>{
+    if(event.button!==undefined&&event.button!==0)return;
+    recenterPointerDown={pointerId:event.pointerId,x:event.clientX,y:event.clientY,time:performance.now()};
+    startCalculatorHold(event.clientX,event.clientY);
+  },true);
+  // Dispatch recenter on the completed short pointer gesture itself. Do not
+  // depend on Android synthesizing a compatibility click after touch input.
+  // The normal click path remains for keyboard/assistive activation; the
+  // viewer-level duplicate guard collapses the two paths into one restore.
+  button.addEventListener('pointerup',event=>{
+    const down=recenterPointerDown;recenterPointerDown=null;
+    if(!down||down.pointerId!==event.pointerId)return;
+    const elapsed=performance.now()-down.time;
+    const moved=Math.hypot(event.clientX-down.x,event.clientY-down.y);
+    if(elapsed<=600&&moved<=24&&!calculatorLongPressed&&!calculatorOpen&&typeof options.onRecenter==='function'){
+      event.preventDefault();
+      options.onRecenter();
+    }
+  },true);
+  button.addEventListener('pointercancel',()=>{recenterPointerDown=null},true);
   button.addEventListener('touchstart',event=>{const t=event.changedTouches&&event.changedTouches[0];if(t)startCalculatorHold(t.clientX,t.clientY);},{capture:true,passive:true});
   for(const eventName of ['pointerup','pointercancel','touchend','touchcancel','mouseleave'])button.addEventListener(eventName,cancelCalculatorHold,true);
   button.addEventListener('pointermove',event=>{if(calculatorDownPoint&&Math.hypot(event.clientX-calculatorDownPoint.x,event.clientY-calculatorDownPoint.y)>24)cancelCalculatorHold()},true);
