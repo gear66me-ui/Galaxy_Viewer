@@ -1373,14 +1373,10 @@ jobs:
           assert "function gvStopReticlePolling(){" in rc and "clearInterval(directionalReticleTimer)" in rc and "clearInterval(gvEarthBearingTimer)" in rc, "Reticle OFF must stop both active polling intervals"
           assert "function gvStartReticlePolling(){" in rc and "setInterval(()=>{if(gvReticleEnabled&&gvReticleComputationAllowed&&document.visibilityState==='visible')updateDirectionalReticle()},500)" in rc and "setInterval(()=>{if(gvReticleEnabled&&gvReticleComputationAllowed&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},50)" in rc, "Reticle and Earth pointer must use the current visibility- and computation-gated polling cadences"
           assert "if(gvReticleEnabled){gvResyncEarthPointerFromAladin();updateDirectionalReticle();gvStartReticlePolling()}" in rc and "else{gvStopReticlePolling();" in rc, "Reticle toggle must start and stop both polling intervals"
-          assert "function gvGreatCircleDegrees(ra1,dec1,ra2,dec2)" in rc, "Great-circle angular fraction helper missing"
-          assert "function gvLinearEarthDistanceEstimate(ra,dec)" in rc, "Linear AVM-anchored estimate missing"
-          assert "const progress=Math.max(0,Math.min(1,movedDegrees/totalDegrees))" in rc, "Linear estimate must update continuously from the AVM anchor toward HOME"
-          assert "const distanceMly=baseMly*(1-progress)" in rc, "Linear estimate must scale the fixed AVM distance anchor"
-          assert "GV0109 LINEAR AVM-ANCHORED EARTH DISTANCE UPDATED" in rc, "Build 0109 live linear estimate diagnostic missing"
-          assert "gvEarthDistanceLinearLabel" in rc, "Build 0109 linear banner state missing"
-          assert "gvEarthDistanceArrivalDestination=presentationDestination" in rc, "Arrival galaxy must remain the fixed interpolation anchor"
-          assert "gvAngularEarthDistanceLabel" not in rc and "const approxLy=angleDeg*1000" not in rc, "Remove arbitrary angular-to-light-years conversion"
+          # Legacy BLD 0109 Earth-distance interpolation checks were retired when the
+          # travelled-distance banner was removed. Do not impose them on current builds.
+          # Current navigation still uses the great-circle flight interpolator below.
+          assert "function gvFlightGreatCirclePosition(ra1,dec1,ra2,dec2,progress)" in rc, "Current flight path interpolator missing"
           assert "GV RANDOM NAVIGATION NO-MOTION WATCHDOG ARMED" in rc, "Random navigation watchdog missing"
           assert "GV_RANDOM_NO_MOTION_LIMIT_MS" in rc and "10000" in rc, "Random navigation watchdog must be capped at 10 seconds"
           assert "gvStartRandomNavigationWatchdog(randomAttempt)" in rc, "Random navigation watchdog is not armed"
