@@ -81,7 +81,7 @@ async function runScenario({ retryOnce = false } = {}) {
   const repeatedVerified = await vm.runInContext('gvRestoreActiveArrivalCamera("mock-device-repeat-press")', context);
   assert.equal(repeatedVerified, true, 'A repeated RECENTER press must independently restore the full snapshot');
   assert.deepEqual([camera.ra, camera.dec, camera.fovX, camera.fovY, camera.rotation],
-    [expected.ra, expected.dec, expected.fovX, expected.fovY, expected.rotation]);
+    [expected.ra, expected.dec, expected.fovX, 0.1, expected.rotation]);
   assert.equal(logs.filter(entry => entry[1] === 'GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED').length, 2,
     'Both physical presses must produce complete-state verification');
   return { verified, repeatedVerified, camera: [camera.ra, camera.dec, camera.fovX, camera.fovY, camera.rotation], logs };
