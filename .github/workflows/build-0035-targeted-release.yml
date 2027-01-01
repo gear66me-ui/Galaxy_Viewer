@@ -61,6 +61,25 @@ jobs:
           assert manifest.get("sourceBranch") == "release", manifest
           rc = (root / "viewer" / pointer["viewer"]).read_text()
           launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
+          if build == "0402":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0402"' in rc
+              assert "const GV200001_BUILD='0402'" in rc and "const GV_RUNTIME='0402';" in rc
+              assert "function gvRestoreActiveArrivalCamera(source='reticle')" in rc
+              assert "gvRestoreActiveArrivalCamera('target icon');" in rc
+              assert "button.setAttribute('aria-label','RECENTER GALAXY');" in rc
+              assert "hint.textContent='RE-CENTER';" in rc and "arrow.textContent='▲';" in rc
+              assert "button.addEventListener('click',event=>" in rc
+              assert "gvReticleTripleTap" not in rc and "GV TRIPLE-TAP EXACT ARRIVAL RESTORE READBACK" not in rc
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0402 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0402-runtime.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0402-runtime.js"], check=True)
+              print("BLD 0402 VERIFIED: independent target-icon recenter, persistent RE-CENTER label, triple-tap retired, Python/JavaScript syntax valid.")
+              sys.exit(0)
           if build == "0401":
               import subprocess
               compile(rc, expected_viewer, "exec")
