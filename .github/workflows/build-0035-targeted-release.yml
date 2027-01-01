@@ -1620,7 +1620,10 @@ jobs:
                   assert "if(!gvReticleEnabled)return;" in rc and "if(!gvReticleComputationAllowed&&!gvNativePinchZoomActive&&!gvNavigationTravelActive)return;" in rc and "if(window.GV_NAV_BACKGROUND_SUSPENDED&&!gvNavigationTravelActive&&!gvNativePinchZoomActive)return;" in rc, "BLD 0423 pointer refresh must stop with reticle off and permit only active pinch/travel while background-suspended"
               else:
                   assert "function gvUpdateEarthBearingPointer(){\n    if(!gvReticleEnabled||!gvReticleComputationAllowed)return;\n    if(window.GV_NAV_BACKGROUND_SUSPENDED&&!gvNavigationTravelActive)return;" in rc, "Pointer refresh must stop when reticle is off and remain suspended off-travel"
-              assert "setInterval(()=>{if(gvReticleEnabled&&gvReticleComputationAllowed&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "Earth pointer must retain the 100 ms visibility-gated polling cadence"
+              if build == "0423":
+                  assert "gvEarthBearingTimer=setInterval(()=>{if(gvReticleEnabled&&gvReticleComputationAllowed&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},50);" in rc, "BLD 0423 Earth pointer must retain its 50 ms visibility-gated polling cadence"
+              else:
+                  assert "setInterval(()=>{if(gvReticleEnabled&&gvReticleComputationAllowed&&document.visibilityState==='visible')gvUpdateEarthBearingPointer()},100)" in rc, "Earth pointer must retain the 100 ms visibility-gated polling cadence"
               assert "GV_EARTH_BEARING_INTERVAL_MS=25" not in rc, "Do not require the retired 25 ms shared RAF implementation"
               assert rc.count("gvEarthPointerArrivalPresentationReady=true;") == 2, "Both arrival paths must enable the Earth pointer"
               assert rc.count("gvEarthPointerArrivalPresentationReady=true;") == 2, "Both arrival paths must release the 0112 arrival visibility gate"
