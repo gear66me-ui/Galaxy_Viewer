@@ -1847,9 +1847,8 @@ function gvStartRandomNavigationWatchdog(generation){
 let activeDestination=null;
 let gvActiveArrivalRegistration=null;
 
-// Capture the actual settled Aladin camera state for this destination. This is
-// the sole source of truth for triple-tap restoration; never substitute AVM
-// catalogue coordinates or orientation for the user's arrival presentation.
+// Capture the actual settled Aladin camera state for this destination.
+// The target-icon recenter action restores this exact arrival presentation.
 function gvCaptureActiveArrivalCamera(destination){
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
         if(activeDestination!==destination)return;
@@ -1914,28 +1913,7 @@ function gvRestoreActiveArrivalCamera(source='reticle'){
     }catch(error){console.error('GV RECENTER FAILED',{source,error});return false}
 }
 
-// Triple-tap recognition uses click events (the browser's completed activation),
-// not pointerup. This avoids losing taps when the Aladin canvas takes pointer capture.
-(()=>{
-    const root=document.getElementById('aladin-cosmic-command-test');
-    if(!root)return;
-    let tapCount=0,lastTapAt=0,resetTimer=0;
-    const TAP_WINDOW_MS=1400,CENTER_RADIUS_PX=110;
-    const reset=()=>{tapCount=0;lastTapAt=0;if(resetTimer){clearTimeout(resetTimer);resetTimer=0}};
-    root.addEventListener('click',event=>{
-        const rect=root.getBoundingClientRect();
-        const dx=event.clientX-(rect.left+rect.width/2);
-        const dy=event.clientY-(rect.top+rect.height/2);
-        if(Math.hypot(dx,dy)>CENTER_RADIUS_PX){reset();return}
-        const now=performance.now();
-        if(lastTapAt&&now-lastTapAt>TAP_WINDOW_MS)tapCount=0;
-        tapCount++;lastTapAt=now;
-        if(resetTimer)clearTimeout(resetTimer);
-        resetTimer=setTimeout(reset,TAP_WINDOW_MS+100);
-        if(tapCount===3){reset();gvRestoreActiveArrivalCamera('center triple-tap')}
-    },true);
-    root.addEventListener('pointercancel',reset,true);
-})();
+// Triple-tap camera restoration has been retired. Recenter is now assigned to the target icon.
 
 // TARGET ICON RECENTER — the target control is also a direct recenter shortcut.
 (()=>{
