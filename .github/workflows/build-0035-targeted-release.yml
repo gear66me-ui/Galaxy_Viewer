@@ -3447,6 +3447,33 @@ jobs:
               pathlib.Path("/tmp/gv-build-0412-runtime.js").write_text(source[js_start:js_end])
               subprocess.run(["node", "--check", "/tmp/gv-build-0412-runtime.js"], check=True)
               print("BLD 0412 VERIFIED: recenter live-camera fallback, exact arrival capture, Earth-pointer behavior, Python/JavaScript syntax.")
+          elif pointer["build"] == "0416":
+              import subprocess
+              source_path = "viewer/RC-V1.0.0.9-BLD-0416.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              assert 'BUILD_NUMBER = "0416"' in source
+              assert "const GV200001_BUILD='0416'" in source and "const GV_RUNTIME='0416';" in source
+              assert "gvDispatchTargetRecenter('target module click')" in source
+              assert "gvDispatchTargetRecenter('target pointerup fallback')" in source
+              assert "function gvRestoreActiveArrivalCamera(source='target icon')" in source
+              assert "GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED" in source
+              first_trip = source.index("await travelPromise;")
+              first_capture = source.index("gvCaptureActiveArrivalCamera(presentationDestination);", first_trip)
+              first_wait = source.index("if(stagedInstallPromise)", first_trip)
+              assert first_capture < first_wait, "First-trip camera snapshot must begin before post-arrival HD wait"
+              second_trip = source.index("await travelPromise;", first_trip + 1)
+              second_capture = source.index("gvCaptureActiveArrivalCamera(presentationDestination);", second_trip)
+              second_wait = source.index("if(stagedInstallPromise)", second_trip)
+              assert second_capture < second_wait, "Normal-trip camera snapshot must begin before post-arrival HD wait"
+              assert source.count("gvCaptureActiveArrivalCamera(presentationDestination);") == 2, "Only immediate post-flight snapshots are allowed; late captures must not overwrite them"
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0416 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0416-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0416-independent.js"], check=True)
+              print("BLD 0416 VERIFIED: arrival snapshot starts immediately after flight completion and before HD waits on first and normal trips; no late overwrite; pointer recenter retained; Python/JavaScript syntax.")
           elif pointer["build"] == "0415":
               import subprocess
               source_path = "viewer/RC-V1.0.0.9-BLD-0415.py"

@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "0853e8c3c2033807be831a2eaff3196b3eaf2629",
-  "build": "0415",
-  "policy": "allowlist-only; no product image mirrors in deployment artifact; BLD 0415 independent short pointer-up recenter dispatch with deduplication; preserves BLD 0414 exact AVM arrival camera snapshot restore with verified readback",
+  "sourceCommit": "39ca802f2233ac5c40ab513315c907f08b381d15",
+  "build": "0416",
+  "policy": "allowlist-only; BLD 0416 captures exact AVM arrival camera immediately after flight completion and before post-arrival HD waits; retains pointer-up recenter dispatch and verified snapshot restore",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0415.py"
+    "viewer/RC-V1.0.0.9-BLD-0416.py"
   ]
 }
