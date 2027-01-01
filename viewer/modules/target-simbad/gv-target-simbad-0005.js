@@ -130,19 +130,11 @@
       if(active)setActive(false);
     }
 
-    // BLD 0413 FIX: the target icon's short tap is the dedicated galaxy recenter action.
-    // Do not route this through SIMBAD mode or alter the status/long-press behavior.
-    button.setAttribute('aria-disabled','false');
-    button.setAttribute('tabindex','0');
-    button.style.cursor='pointer';
-    button.addEventListener('click',event=>{
-      event.preventDefault();
-      event.stopPropagation();
-      try{
-        const result=options.onRecenter?.();
-        if(result===false)console.warn('GV TARGET RECENTER CALLBACK DID NOT COMPLETE');
-      }catch(error){console.error('GV TARGET RECENTER CALLBACK FAILED',error)}
-    });
+    // Release 0005: target/SIMBAD control is intentionally display-only.
+    // Keep the artwork and dormant API for a future release, but do not bind any user trigger.
+    button.setAttribute('aria-disabled','true');
+    button.setAttribute('tabindex','-1');
+    button.style.cursor='default';
 
     const api={
       version:VERSION,
