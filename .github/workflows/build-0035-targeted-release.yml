@@ -1384,6 +1384,29 @@ jobs:
           assert "window.GalaxyRouteEngine?.VERSION!=='0002'" in rc, "Build 0097 must preserve the pinned Route Engine 002 export"
           assert "const data=JSON.parse(" in rc, "Boundary data must remain bundled"
           assert "function getConstellationAt(ra,dec)" in rc, "Live IAU reticle lookup missing"
+          if build == "0416":
+              compile(rc, expected_viewer, "exec")
+              assert "function gvCaptureActiveArrivalCamera(destination)" in rc
+              assert "function gvRestoreActiveArrivalCamera(source='target icon')" in rc
+              assert "GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED" in rc
+              assert "gvDispatchTargetRecenter('target pointerup fallback')" in rc
+              first_trip = rc.index("const travelPromise=gvFly130H(provisional,{firstHomeTrip:true")
+              first_capture = rc.index("gvCaptureActiveArrivalCamera(presentationDestination);", first_trip)
+              first_wait = rc.index("if(stagedInstallPromise)", first_trip)
+              assert first_capture < first_wait, "First-trip arrival snapshot must start before HD waits"
+              second_trip = rc.index("await travelPromise;", first_trip)
+              second_capture = rc.index("gvCaptureActiveArrivalCamera(presentationDestination);", second_trip)
+              second_wait = rc.index("if(stagedInstallPromise)", second_trip)
+              assert second_capture < second_wait, "Normal-trip arrival snapshot must start before HD waits"
+              assert rc.count("gvCaptureActiveArrivalCamera(presentationDestination);") == 2
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0416 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0416.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0416.js"], check=True)
+              print("BLD 0416 ARRIVAL RECENTER TIMING VERIFIED; Python and embedded JavaScript syntax pass.")
+              sys.exit(0)
           if build == "0259":
               import subprocess
               assert 'BUILD_NUMBER = "0259"' in rc
