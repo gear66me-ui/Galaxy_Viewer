@@ -8,7 +8,7 @@ import json
 VIEWER_VERSION = "RC-V1.0.0.9"
 # BUILD 0142 — demand-driven constellation and reticle polling. BUILD 0031 THREE-ROW HUD TRIP PLANNER: minimal transient caches and hidden-page polling suspension; preserve 0027 zoom behavior.
 # BUILD 0167 — preserve AVM image orientation through the HD WCS and Aladin camera handoff.
-BUILD_NUMBER = "0401"
+BUILD_NUMBER = "0402"
 # BLD 0385 — web provider opens a separate tab without navigating or reloading the Galaxy Viewer tab; Android native handoff remains unchanged.
 # Build 0022: canonical emission age computed from redshift with one flat-LCDM cosmic-age equation for every galaxy.
 # BUILD 0013 — live Earth-distance match constrained to current field of view
@@ -1871,75 +1871,101 @@ function gvCaptureActiveArrivalCamera(destination){
     }));
 }
 
-// CENTER-RETICLE RECENTER — replay the exact settled arrival camera snapshot.
- // RA, declination, FOV and compass rotation all come from the same arrival frame.
+// SHARED RECENTER — restore the exact settled arrival camera snapshot.
+function gvRestoreActiveArrivalCamera(source='reticle'){
+    if(gvNavigationTravelActive||navigationInFlight||!activeDestination)return false;
+    const saved=gvActiveArrivalRegistration?.destination===activeDestination?gvActiveArrivalRegistration:null;
+    if(!saved){
+        console.warn('GV RECENTER UNAVAILABLE: arrival camera snapshot not registered',{source,name:activeDestination?.name||activeDestination?.objectName||''});
+        return false;
+    }
+    if(!Number.isFinite(saved.ra)||!Number.isFinite(saved.dec)||!Number.isFinite(saved.rotation)||!(saved.fovX>0))return false;
+    try{
+        aladin.stopAnimation?.();
+        const restore=()=>{
+            aladin.gotoRaDec(saved.ra,saved.dec);
+            aladin.setRotation(saved.rotation);
+            aladin.setFov(saved.fovX);
+        };
+        restore();
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+            try{
+                restore();
+                gvAuthoritativeRotation=saved.rotation;
+                setNorthMarker(-saved.rotation);
+                gvResyncEarthPointerFromAladin();
+                gvUpdateLivePhysicalScale();
+                gvSyncConstellationCenterLabel(true);
+                const actual=aladin.getRaDec?.(),actualFov=aladin.getFov?.();
+                const actualRotation=Number(aladin.getRotation?.()??aladin.view?.rotation);
+                const actualRa=Number(Array.isArray(actual)?actual[0]:actual?.ra);
+                const actualDec=Number(Array.isArray(actual)?actual[1]:actual?.dec);
+                const actualFovX=Number(Array.isArray(actualFov)?actualFov[0]:actualFov?.x??actualFov?.fovX??actualFov);
+                const raErrorDeg=Math.abs(((actualRa-saved.ra+540)%360)-180);
+                const decErrorDeg=Math.abs(actualDec-saved.dec);
+                const rotationErrorDeg=Math.abs(((actualRotation-saved.rotation+540)%360)-180);
+                const fovError=Math.abs(actualFovX-saved.fovX);
+                const exact=raErrorDeg<1e-7&&decErrorDeg<1e-7&&rotationErrorDeg<1e-6&&fovError<1e-7;
+                console.info('GV RECENTER CAMERA READBACK',{source,name:activeDestination?.name||activeDestination?.objectName||'',exact,errors:{raErrorDeg,decErrorDeg,rotationErrorDeg,fovError}});
+            }catch(error){console.error('GV RECENTER READBACK FAILED',error)}
+        }));
+        console.info('GV RECENTER RESTORE REQUESTED',{source,name:activeDestination?.name||activeDestination?.objectName||'',ra:saved.ra,dec:saved.dec,fovX:saved.fovX,rotation:saved.rotation});
+        return true;
+    }catch(error){console.error('GV RECENTER FAILED',{source,error});return false}
+}
+
+// Triple-tap recognition uses click events (the browser's completed activation),
+// not pointerup. This avoids losing taps when the Aladin canvas takes pointer capture.
 (()=>{
     const root=document.getElementById('aladin-cosmic-command-test');
     if(!root)return;
     let tapCount=0,lastTapAt=0,resetTimer=0;
-    const TAP_WINDOW_MS=1200,CENTER_RADIUS_PX=96;
-    const resetSequence=()=>{tapCount=0;lastTapAt=0;if(resetTimer){clearTimeout(resetTimer);resetTimer=0}};
-    // Count completed taps at the reticle; do not depend on a paired pointerdown
-    // surviving Aladin's canvas gesture handlers. The larger hit radius tolerates
-    // real touch placement while remaining centered on the viewport reticle.
-    root.addEventListener('pointerup',event=>{
-        if(event.isPrimary===false||event.button!==0)return;
+    const TAP_WINDOW_MS=1400,CENTER_RADIUS_PX=110;
+    const reset=()=>{tapCount=0;lastTapAt=0;if(resetTimer){clearTimeout(resetTimer);resetTimer=0}};
+    root.addEventListener('click',event=>{
         const rect=root.getBoundingClientRect();
         const dx=event.clientX-(rect.left+rect.width/2);
         const dy=event.clientY-(rect.top+rect.height/2);
-        if(Math.hypot(dx,dy)>CENTER_RADIUS_PX){resetSequence();return}
+        if(Math.hypot(dx,dy)>CENTER_RADIUS_PX){reset();return}
         const now=performance.now();
         if(lastTapAt&&now-lastTapAt>TAP_WINDOW_MS)tapCount=0;
         tapCount++;lastTapAt=now;
         if(resetTimer)clearTimeout(resetTimer);
-        resetTimer=setTimeout(resetSequence,TAP_WINDOW_MS+50);
-        if(tapCount<3)return;
-        resetSequence();
-        if(gvNavigationTravelActive||navigationInFlight||!activeDestination)return;
-        const saved=gvActiveArrivalRegistration?.destination===activeDestination?gvActiveArrivalRegistration:null;
-        // Never derive a new centre/orientation from the AVM catalogue here.
-        // If an exact arrival snapshot is unavailable, fail visibly instead of
-        // silently substituting different coordinates or equations.
-        if(!saved){
-            console.error('GV TRIPLE-TAP RESTORE ABORTED: exact arrival camera snapshot unavailable',{name:activeDestination.name||activeDestination.objectName||''});
-            return;
-        }
-        const ra=saved.ra,dec=saved.dec,rotation=saved.rotation,arrivalFovX=saved.fovX;
-        if(!Number.isFinite(ra)||!Number.isFinite(dec)||!Number.isFinite(rotation)||!(arrivalFovX>0))return;
-        try{
-            aladin.stopAnimation?.();
-            const restoreArrivalSnapshot=()=>{
-                aladin.gotoRaDec(saved.ra,saved.dec);
-                aladin.setRotation(saved.rotation);
-                aladin.setFov(saved.fovX);
-            };
-            restoreArrivalSnapshot();
-            requestAnimationFrame(()=>requestAnimationFrame(()=>{
-                try{
-                    restoreArrivalSnapshot();
-                    gvAuthoritativeRotation=saved.rotation;
-                    setNorthMarker(-saved.rotation);
-                    gvResyncEarthPointerFromAladin();
-                    gvUpdateLivePhysicalScale();
-                    gvSyncConstellationCenterLabel(true);
-                    const actual=aladin.getRaDec?.(),actualFov=aladin.getFov?.();
-                    const actualRotation=Number(aladin.getRotation?.()??aladin.view?.rotation);
-                    const actualRa=Number(Array.isArray(actual)?actual[0]:actual?.ra);
-                    const actualDec=Number(Array.isArray(actual)?actual[1]:actual?.dec);
-                    const actualFovX=Number(Array.isArray(actualFov)?actualFov[0]:actualFov?.x??actualFov?.fovX??actualFov);
-                    const raErrorDeg=Math.abs(((actualRa-saved.ra+540)%360)-180);
-                    const decErrorDeg=Math.abs(actualDec-saved.dec);
-                    const rotationErrorDeg=Math.abs(((actualRotation-saved.rotation+540)%360)-180);
-                    const fovError=Math.abs(actualFovX-saved.fovX);
-                    const exact=raErrorDeg<1e-7&&decErrorDeg<1e-7&&rotationErrorDeg<1e-6&&fovError<1e-7;
-                    console.info('GV TRIPLE-TAP EXACT ARRIVAL RESTORE READBACK',{name:activeDestination.name||activeDestination.objectName||'',saved:{ra:saved.ra,dec:saved.dec,fovX:saved.fovX,fovY:saved.fovY,rotation:saved.rotation},actual:{ra:actualRa,dec:actualDec,fovX:actualFovX,rotation:actualRotation},errors:{raErrorDeg,decErrorDeg,rotationErrorDeg,fovError},exact});
-                }catch(error){console.warn('GV TRIPLE-TAP ARRIVAL READBACK FAILED',error)}
-            }));
-            console.info('GV TRIPLE-TAP REPLAYING EXACT ARRIVAL CAMERA SNAPSHOT',{name:activeDestination.name||activeDestination.objectName||'',ra,dec,rotation,arrivalFovX});
-        }catch(error){console.error('GV RETICLE RECENTER FAILED',error)}
+        resetTimer=setTimeout(reset,TAP_WINDOW_MS+100);
+        if(tapCount===3){reset();gvRestoreActiveArrivalCamera('center triple-tap')}
     },true);
-    root.addEventListener('pointercancel',resetSequence,true);
+    root.addEventListener('pointercancel',reset,true);
 })();
+
+// TARGET ICON RECENTER — the target control is also a direct recenter shortcut.
+(()=>{
+    if(!target?.button)return;
+    const button=target.button;
+    button.setAttribute('aria-disabled','false');
+    button.setAttribute('tabindex','0');
+    button.setAttribute('aria-label','RECENTER GALAXY');
+    button.title='RECENTER GALAXY';
+    const hint=document.createElement('div');
+    hint.className='gv-target-recenter-hint';
+    hint.textContent='RE-CENTER';
+    Object.assign(hint.style,{position:'absolute',top:'42px',right:'50%',transform:'translateX(50%)',zIndex:'99999',display:'none',padding:'4px 7px 5px',border:'1px solid rgba(124,203,255,.9)',borderRadius:'5px',background:'rgba(3,15,35,.94)',color:'#DDF8FF',font:'400 8px/1.2 "GV Space Age",sans-serif',letterSpacing:'.35px',whiteSpace:'nowrap',textShadow:'0 0 5px rgba(98,216,255,.9)',boxShadow:'0 0 8px rgba(98,191,255,.45)',pointerEvents:'none'});
+    const arrow=document.createElement('span');
+    arrow.textContent='▲';
+    Object.assign(arrow.style,{position:'absolute',top:'-10px',left:'50%',transform:'translateX(-50%)',font:'10px/10px sans-serif',color:'#7CCBFF',textShadow:'0 0 5px rgba(98,216,255,.9)'});
+    hint.appendChild(arrow);
+    button.parentElement?.appendChild(hint);
+    let hintTimer=0;
+    button.addEventListener('click',event=>{
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        gvRestoreActiveArrivalCamera('target icon');
+        hint.style.display='block';
+        if(hintTimer)clearTimeout(hintTimer);
+        hintTimer=setTimeout(()=>{hint.style.display='none';hintTimer=0},2200);
+    },true);
+})();
+
 let gvSurveyMode=null;
 const gvSurveyCursors=new Map();
 
