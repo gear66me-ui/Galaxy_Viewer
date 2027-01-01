@@ -70,7 +70,28 @@ jobs:
           rc = (root / "viewer" / pointer["viewer"]).read_text()
           target_module = (root / "viewer/modules/target-simbad/gv-target-simbad-0008.js").read_text()
           launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
-          if build == "0422":
+          if build == "0423":
+    import subprocess
+    compile(rc, expected_viewer, "exec")
+    assert 'BUILD_NUMBER = "0423"' in rc
+    assert "const GV200001_BUILD='0423'" in rc and "const GV_RUNTIME='0423';" in rc
+    assert "function gvCaptureActiveArrivalCamera(destination)" in rc
+    assert "async function gvRestoreActiveArrivalCamera(source='target icon')" in rc
+    assert "onRecenter:()=>gvDispatchTargetRecenter('target module click')" in rc
+    assert "GV TARGET RECENTER INPUT ACCEPTED" in rc
+    assert "target touchend fallback" in rc and "target pointerup fallback" in rc
+    assert "const setFov=typeof aladin.setFoV==='function'?aladin.setFoV:aladin.setFov" in rc
+    assert "aladin.gotoRaDec(ra,dec)" in rc and "aladin.setRotation(rotation)" in rc
+    assert "const maximumFovDegrees=avmFovX*4" in rc and "gvScaleReferenceAvmFovXDegrees" in rc
+    vendor395 = (root / "viewer/vendor/aladin-lite/3.9.5/aladin.js").read_text()
+    assert 'const VA="3.9.5"' in vendor395
+    assert "B.prototype.setRotation=function(C)" in vendor395
+    assert "B.prototype.setFoV=function" in vendor395 or "B.prototype.setFoV =" in vendor395
+    subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
+    subprocess.run(["node", "tests/gv-recenter-0422.test.cjs", str(root / "viewer" / expected_viewer)], check=True)
+    print("BLD 0423 VERIFIED: Aladin 3.9.5 camera API, target short-tap dispatch paths, immutable AVM camera restoration, repeat-press restoration, Python/JavaScript syntax.")
+    sys.exit(0)
+if build == "0422":
               import subprocess
               compile(rc, expected_viewer, "exec")
               assert 'BUILD_NUMBER = "0422"' in rc
