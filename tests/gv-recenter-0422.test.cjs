@@ -16,9 +16,9 @@ async function runScenario({ retryOnce = false } = {}) {
   const overlay = Object.freeze({ id: 'original-AVM-overlay' });
   const layerName = 'gv-avm-original-registration';
   const expected = Object.freeze({
-    destination, ra: 10.125, dec: -18.375, fovX: 0.12, fovY: 0.09,
+    destination, ra: destination.ra, dec: destination.dec, fovX: 0.12, fovY: 0.09,
     rotation: 12.75, viewportWidth: 1200, viewportHeight: 900,
-    viewportAspect: 4 / 3, avmWcs: wcs, avmLayerName: layerName, avmOverlay: overlay
+    viewportAspect: 4 / 3, avmRa: destination.ra, avmDec: destination.dec, avmWcs: wcs, avmLayerName: layerName, avmOverlay: overlay
   });
   const logs = [];
   const camera = {
@@ -44,7 +44,7 @@ async function runScenario({ retryOnce = false } = {}) {
     gvNavigationTravelActive: false,
     gvActiveArrivalRestorePromise: null,
     directHdDisplayWcs: Object.freeze({ crval1: 10.25, crval2: -18.5, marker: 'recreated-AVM-WCS-wrapper' }),
-    directHdLayerName: layerName,
+    directHdLayerName: 'recreated-layer-wrapper',
     directHdOverlay: Object.freeze({ id: 'recreated-AVM-overlay' }),
     directHdDestination: destination,
     aladin: camera,
