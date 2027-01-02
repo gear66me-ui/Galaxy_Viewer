@@ -3883,8 +3883,10 @@ jobs:
               assert "const GV200001_BUILD='0422'" in source and "const GV_RUNTIME='0422';" in source
               assert "gvDispatchTargetRecenter('target module click')" in source
               assert "target capture-click fallback" in source
-              assert "directHdDestination!==destination||directHdLayerName!==saved.avmLayerName" in source
-              assert "directHdOverlay===saved.avmOverlay" not in source
+              assert "const ra=Number(destination.ra),dec=Number(destination.dec);" in source
+              assert "gvActiveArrivalRegistration?.destination===destination?gvActiveArrivalRegistration:null" in source
+              assert "RECENTER must not be gated by an optional AVM snapshot or layer wrapper." in source
+              assert "directHdDestination!==destination||directHdLayerName!==saved.avmLayerName" not in source
               assert "typeof options.onRecenter==='function'" in target_module
               js_start_marker = 'display(Javascript(r"""'
               js_start = source.index(js_start_marker) + len(js_start_marker)
@@ -3916,7 +3918,7 @@ jobs:
               subprocess.run(["node", "--check", "/tmp/gv-build-0423-independent.js"], check=True)
               subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
               subprocess.run(["node", "tests/gv-recenter-0422.test.cjs", source_path], check=True)
-              print("BLD 0423 VERIFIED: semantic AVM destination/layer validation, overlay-wrapper recreation supported, Android touchend fallback, recenter regression test, Python/JavaScript syntax.")
+              print("BLD 0423 VERIFIED: TARGET centers on active destination RA/Dec, preserves available arrival FOV/rotation with live-camera fallback, Android touchend fallback, recenter regression test, Python/JavaScript syntax.")
           else:
               raise AssertionError(f"Unsupported active build for this independent release check: {pointer['build']}")
           PY
