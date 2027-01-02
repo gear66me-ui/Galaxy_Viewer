@@ -2015,19 +2015,19 @@ async function gvRestoreActiveArrivalCamera(source='target icon'){
         console.error('GV RECENTER REFUSED: immutable AVM arrival camera/WCS snapshot unavailable; no fallback is permitted',{source,destination,pending:Boolean(gvActiveArrivalRegistrationPending)});
         return false;
       }
-      const ra=Number(saved.ra),dec=Number(saved.dec),fovX=Number(saved.fovX),fovY=Number(saved.fovY),rotation=Number(saved.rotation);
+      // RECENTER means put the active galaxy's registered AVM sky coordinate
+      // at the center of the viewport. The arrival camera snapshot can contain
+      // a transient/off-center framing coordinate, so never replay its RA/Dec.
+      // Keep the arrival FOV and rotation, but center on the destination record.
+      const ra=Number(saved.avmRa??destination.ra),dec=Number(saved.avmDec??destination.dec);
+      const fovX=Number(saved.fovX),fovY=Number(saved.fovY),rotation=Number(saved.rotation);
       const valid=Number.isFinite(ra)&&Number.isFinite(dec)&&fovX>0&&fovY>0&&Number.isFinite(rotation);
       if(!valid){
-        console.error('GV RECENTER REFUSED: saved AVM arrival camera snapshot invalid',{source,saved});
+        console.error('GV RECENTER REFUSED: registered galaxy center or arrival camera settings invalid',{source,saved,destination});
         return false;
       }
-      // BLD 0422: AVM overlays/WCS wrappers may be recreated during resource
-      // release/reinstall. Preserve the immutable arrival camera; validate the
-      // destination and semantic layer identity, not transient object identity.
-      if(directHdDestination!==destination||directHdLayerName!==saved.avmLayerName){
-        console.error('GV RECENTER REFUSED: active AVM destination/layer does not match arrival registration',{source,saved,active:{destination:directHdDestination,layer:directHdLayerName}});
-        return false;
-      }
+      // Camera centering does not depend on the AVM overlay wrapper remaining
+      // the same JavaScript object/layer after resource refresh.
       // Aladin 3.9.5 derives FOV-Y from FOV-X and the current viewport aspect.
       // A changed viewport must not block centering; verify RA/DEC/FOV-X/rotation.
       const setFov=typeof aladin.setFoV==='function'?aladin.setFoV:aladin.setFov;
@@ -2076,7 +2076,7 @@ async function gvRestoreActiveArrivalCamera(source='target icon'){
             gvResyncEarthPointerFromAladin();
             gvUpdateLivePhysicalScale();
             gvSyncConstellationCenterLabel(true);
-            console.info('GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED',{source,verified:true,attempt,expected:{ra,dec,fovX,rotation},actual:lastActual,errors:lastErrors,tolerances,wcsPreserved:true,avmLayerName:saved.avmLayerName,fovYDerivedFromCurrentViewport:true});
+            console.info('GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED',{source,verified:true,attempt,expected:{ra,dec,fovX,rotation,centerSource:'active destination AVM coordinates'},actual:lastActual,errors:lastErrors,tolerances,wcsPreserved:true,avmLayerName:saved.avmLayerName,centerSource:'active destination AVM coordinates',fovYDerivedFromCurrentViewport:true});
             return true;
           }
           console.warn('GV AVM ARRIVAL SNAPSHOT RESTORE READBACK MISMATCH',{source,attempt,expected:{ra,dec,fovX,fovY,rotation},actual:lastActual,errors:lastErrors,tolerances});
