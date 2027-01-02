@@ -31,7 +31,7 @@ async function testRestoreHelper(){
  const context={directHdObjectUrl:'blob:exact',directHdDestination:destination,activeDestination:destination,directHdDisplayWcs:wcs,directHdLayerName:'exact-layer',directHdOverlay:null,gvHdTravelRetired:true,A:{image:(url,opts)=>{assert.equal(url,'blob:exact');options=opts;return layer}},aladin:{setOverlayImageLayer:(overlay,name)=>{attached=[overlay,name]}},applyDirectHdOpacity:()=>opacityCalls++,console:{info(){},warn(){}},setTimeout};
  vm.createContext(context);
  const helperStart=source.indexOf('function gvRestoreDirectHd({waitForReady=false}={})');
- const helperEnd=source.indexOf('\\nlet gvForegroundRestoreGeneration',helperStart);
+ const helperEnd=source.indexOf('\nlet gvForegroundRestoreGeneration',helperStart);
  assert(helperStart>=0&&helperEnd>helperStart,'production AVM restore helper not found');
  vm.runInContext(source.slice(helperStart,helperEnd),context,{timeout:2000});
  const pending=vm.runInContext('gvRestoreDirectHd({waitForReady:true})',context);
