@@ -80,8 +80,12 @@ jobs:
               assert "onRecenter:()=>gvDispatchTargetRecenter('target module click')" in rc
               assert "GV TARGET RECENTER INPUT ACCEPTED" in rc
               assert "target touchend fallback" in rc and "target pointerup fallback" in rc
-              assert "const setFov=typeof aladin.setFoV==='function'?aladin.setFoV:aladin.setFov" in rc
+              assert "let saved=gvActiveArrivalRegistration?.destination===destination?gvActiveArrivalRegistration:null" in rc
+              assert "gvActiveArrivalRegistrationPendingDestination===destination&&gvActiveArrivalRegistrationPending" in rc, "TARGET must wait for this trip's AVM arrival registration"
+              assert "const ra=Number(saved.ra),dec=Number(saved.dec),fovX=Number(saved.fovX),fovY=Number(saved.fovY),rotation=Number(saved.rotation);" in rc, "Restore captured AVM camera center, FOV and rotation"
+              assert "directHdDestination!==destination||directHdLayerName!==saved.avmLayerName" in rc, "Require matching active AVM destination and semantic layer registration"
               assert "aladin.gotoRaDec(ra,dec)" in rc and "aladin.setRotation(rotation)" in rc
+              assert "GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED" in rc and "GV AVM ARRIVAL SNAPSHOT RESTORE FAILED — COMPLETE CAMERA STATE NOT VERIFIED" in rc
               assert "const maximumFovDegrees=avmFovX*4" in rc and "gvScaleReferenceAvmFovXDegrees" in rc
               vendor395 = (root / "viewer/vendor/aladin-lite/3.9.5/aladin.js").read_text()
               assert 'const VA="3.9.5"' in vendor395
