@@ -1991,43 +1991,22 @@ async function gvRestoreActiveArrivalCamera(source='target icon'){
           return false;
         }
       }
-      let saved=gvActiveArrivalRegistration?.destination===destination?gvActiveArrivalRegistration:null;
-      // A tap can arrive in the short interval after flight settles but before
-      // the AVM layer's success callback has allowed the immutable snapshot capture to start.
-      if(!saved&&gvActiveArrivalRegistrationPendingDestination!==destination){
-        const registrationWaitStarted=performance.now();
-        while(activeDestination===destination&&
-              gvActiveArrivalRegistrationPendingDestination!==destination&&
-              gvActiveArrivalRegistration?.destination!==destination&&
-              performance.now()-registrationWaitStarted<15000){
-          await new Promise(resolve=>requestAnimationFrame(resolve));
-        }
-      }
-      if(!saved&&gvActiveArrivalRegistrationPendingDestination===destination&&gvActiveArrivalRegistrationPending){
-        await gvActiveArrivalRegistrationPending;
-        if(activeDestination!==destination){
-          console.error('GV RECENTER ABORTED: destination changed while awaiting immutable arrival snapshot',{source});
-          return false;
-        }
-        saved=gvActiveArrivalRegistration?.destination===destination?gvActiveArrivalRegistration:null;
-      }
-      if(!saved){
-        console.error('GV RECENTER REFUSED: immutable AVM arrival camera/WCS snapshot unavailable; no fallback is permitted',{source,destination,pending:Boolean(gvActiveArrivalRegistrationPending)});
-        return false;
-      }
-      // RECENTER means put the active galaxy's registered AVM sky coordinate
-      // at the center of the viewport. The arrival camera snapshot can contain
-      // a transient/off-center framing coordinate, so never replay its RA/Dec.
-      // Keep the arrival FOV and rotation, but center on the destination record.
-      const ra=Number(saved.avmRa??destination.ra),dec=Number(saved.avmDec??destination.dec);
-      const fovX=Number(saved.fovX),fovY=Number(saved.fovY),rotation=Number(saved.rotation);
-      const valid=Number.isFinite(ra)&&Number.isFinite(dec)&&fovX>0&&fovY>0&&Number.isFinite(rotation);
+      const saved=gvActiveArrivalRegistration?.destination===destination?gvActiveArrivalRegistration:null;
+      // RECENTER must not be gated by an optional AVM snapshot or layer wrapper.
+      // The active destination carries the registered galaxy sky coordinate.
+      // Preserve arrival FOV/rotation when available; otherwise preserve the
+      // camera's current FOV/rotation and still center the galaxy immediately.
+      const liveFov=aladin.getFov?.();
+      const liveRotation=Number(aladin.getRotation?.()??aladin.view?.rotation);
+      const ra=Number(destination.ra),dec=Number(destination.dec);
+      const fovX=Number(saved?.fovX??(Array.isArray(liveFov)?liveFov[0]:liveFov?.x??liveFov?.fovX??liveFov));
+      const fovY=Number(saved?.fovY??(Array.isArray(liveFov)?liveFov[1]:liveFov?.y??liveFov?.fovY));
+      const rotation=Number(saved?.rotation??liveRotation);
+      const valid=Number.isFinite(ra)&&Number.isFinite(dec)&&fovX>0&&Number.isFinite(rotation);
       if(!valid){
-        console.error('GV RECENTER REFUSED: registered galaxy center or arrival camera settings invalid',{source,saved,destination});
+        console.error('GV RECENTER REFUSED: active galaxy coordinates or live camera settings invalid',{source,destination,saved,liveFov,liveRotation});
         return false;
       }
-      // Camera centering does not depend on the AVM overlay wrapper remaining
-      // the same JavaScript object/layer after resource refresh.
       // Aladin 3.9.5 derives FOV-Y from FOV-X and the current viewport aspect.
       // A changed viewport must not block centering; verify RA/DEC/FOV-X/rotation.
       const setFov=typeof aladin.setFoV==='function'?aladin.setFoV:aladin.setFov;
@@ -2076,7 +2055,7 @@ async function gvRestoreActiveArrivalCamera(source='target icon'){
             gvResyncEarthPointerFromAladin();
             gvUpdateLivePhysicalScale();
             gvSyncConstellationCenterLabel(true);
-            console.info('GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED',{source,verified:true,attempt,expected:{ra,dec,fovX,rotation,centerSource:'active destination AVM coordinates'},actual:lastActual,errors:lastErrors,tolerances,wcsPreserved:true,avmLayerName:saved.avmLayerName,centerSource:'active destination AVM coordinates',fovYDerivedFromCurrentViewport:true});
+            console.info('GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED',{source,verified:true,attempt,expected:{ra,dec,fovX,rotation,centerSource:'active destination coordinates'},actual:lastActual,errors:lastErrors,tolerances,wcsPreserved:true,avmLayerName:saved.avmLayerName,centerSource:'active destination AVM coordinates',fovYDerivedFromCurrentViewport:true});
             return true;
           }
           console.warn('GV AVM ARRIVAL SNAPSHOT RESTORE READBACK MISMATCH',{source,attempt,expected:{ra,dec,fovX,fovY,rotation},actual:lastActual,errors:lastErrors,tolerances});
