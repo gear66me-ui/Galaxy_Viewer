@@ -70,7 +70,7 @@ jobs:
           rc = (root / "viewer" / pointer["viewer"]).read_text()
           target_module = (root / "viewer/modules/target-simbad/gv-target-simbad-0008.js").read_text()
           launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
-          if build == "0423":
+          if build in ("0423", "0424"):
               import subprocess
               compile(rc, expected_viewer, "exec")
               assert 'BUILD_NUMBER = "0423"' in rc
@@ -1973,7 +1973,7 @@ jobs:
               assert "if(!gvOverlayManualOverride)" in rc and "gvSetSkyOverlaysEnabled(true);" in rc, "First Random Galaxy may auto-enable overlays only when not manually overridden"
               assert "if(!hamburger.root.__gvConstellationsEnabled)" in rc, "Travel constellation glow must respect manual OFF state"
               pins = set(re.findall(r"https://cdn\.jsdelivr\.net/gh/gear66me-ui/Galaxy_Viewer@([0-9a-f]{40})", rc))
-              expected_pin_count = 12 if build in ("0380", "0381", "0386", "0388", "0389", "0392", "0393", "0394", "0395", "0423") else 11
+              expected_pin_count = 12 if build in ("0380", "0381", "0386", "0388", "0389", "0392", "0393", "0394", "0395", "0423", "0424") else 11
               assert len(pins) == expected_pin_count, f"Expected {expected_pin_count} unique immutable jsDelivr dependency revisions; found {len(pins)}"
               if build in ("0386", "0388", "0389", "0392", "0393", "0394", "0395", "0423"):
                   assert "ALADIN_VERSION = \"3.9.5\"" in rc, "BLD 0386/0388 must declare Aladin Lite 3.9.5"
@@ -3928,6 +3928,33 @@ jobs:
               subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
               subprocess.run(["node", "tests/gv-recenter-0422.test.cjs", source_path], check=True)
               print("BLD 0423 VERIFIED: TARGET centers on active destination RA/Dec, preserves available arrival FOV/rotation with live-camera fallback, Android touchend fallback, recenter regression test, Python/JavaScript syntax.")
+          elif pointer["build"] == "0424":
+              import subprocess
+              source_path = "viewer/RC-V1.0.0.9-BLD-0424.py"
+              source = pathlib.Path(source_path).read_text()
+              compile(source, source_path, "exec")
+              target_module = pathlib.Path("viewer/modules/target-simbad/gv-target-simbad-0008.js").read_text()
+              assert 'BUILD_NUMBER = "0424"' in source
+              assert "const GV200001_BUILD='0424'" in source and "const GV_RUNTIME='0424';" in source
+              assert "gvDispatchTargetRecenter('target module click')" in source
+              assert "target touchend fallback" in source
+              assert "const avmRa=Number(directHdDisplayWcs?.CRVAL1??destination.ra)" in source
+              assert "const avmRotation=Number(destination.aladinRotation)" in source
+              assert "destination.fovXDegrees??destination.avmHorizontalFovDegrees" in source
+              assert "destination.fovYDegrees??destination.avmVerticalFovDegrees" in source
+              assert "const ra=Number(saved.ra),dec=Number(saved.dec),fovX=Number(saved.fovX),fovY=Number(saved.fovY),rotation=Number(saved.rotation);" in source
+              assert "directHdDestination!==destination||directHdLayerName!==saved.avmLayerName" in source
+              assert "aladin.gotoRaDec(ra,dec);" in source and source.index("aladin.gotoRaDec(ra,dec);") > source.index("aladin.setRotation(rotation);")
+              assert "typeof options.onRecenter==='function'" in target_module
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = source.index(js_start_marker) + len(js_start_marker)
+              js_end = source.rfind('"""))')
+              assert js_end > js_start, "BLD 0424 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0424-independent.js").write_text(source[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0424-independent.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
+              subprocess.run(["node", "tests/gv-recenter-0422.test.cjs", source_path], check=True)
+              print("BLD 0424 VERIFIED: AVM-authoritative center/orientation/FOV capture, exact camera restore order, Android touchend fallback, regression test, Python/JavaScript syntax.")
           else:
               raise AssertionError(f"Unsupported active build for this independent release check: {pointer['build']}")
           PY
