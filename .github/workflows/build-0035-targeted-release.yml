@@ -3907,7 +3907,9 @@ jobs:
               assert "const GV200001_BUILD='0423'" in source and "const GV_RUNTIME='0423';" in source
               assert "gvDispatchTargetRecenter('target module click')" in source
               assert "target touchend fallback" in source
-              assert "directHdDestination!==destination||directHdLayerName!==saved.avmLayerName" in source
+              assert "const ra=Number(destination.ra),dec=Number(destination.dec);" in source, "TARGET must center on destination coordinates"
+              assert "RECENTER must not be gated by an optional AVM snapshot or layer wrapper." in source, "Optional AVM snapshot must not gate recenter"
+              assert "directHdDestination!==destination||directHdLayerName!==saved.avmLayerName" not in source, "Stale AVM identity guard must be absent"
               assert "directHdOverlay===saved.avmOverlay" not in source
               assert "typeof options.onRecenter==='function'" in target_module
               js_start_marker = 'display(Javascript(r"""'
