@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "6d5d38c0c0bad1ffaab28a1e694d4400ab72ff37",
-  "build": "0425",
-  "policy": "allowlist-only; BLD 0425 replays the exact active AVM image/WCS registration before TARGET recenter camera restoration and retries a missed arrival snapshot capture; preserve BLD 0424 navigation, Earth-pointer, and camera-travel behavior.",
+  "sourceCommit": "7848a15180baf9425518ffd77dd2035b939c350c",
+  "build": "0426",
+  "policy": "allowlist-only; BLD 0426 preserves BLD 0425 AVM-authoritative capture and exact layer identity, and waits for the AVM image/WCS reattachment success callback before restoring the camera; preserves navigation and Earth-pointer behavior.",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0425.py"
+    "viewer/RC-V1.0.0.9-BLD-0426.py"
   ]
 }
