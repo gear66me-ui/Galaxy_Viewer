@@ -1,7 +1,7 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "7faebb4f32bb6d2e2bceb24cd0a01da46fcc107a",
+  "sourceCommit": "6ffd8336cc8c23f82e450c899bf75683368d0e16",
   "build": "0424",
   "policy": "allowlist-only; BLD 0424 is the uniquely versioned AVM-authoritative TARGET recenter revision; preserve BLD 0423 Earth-pointer and navigation behavior.",
   "runtime": [
