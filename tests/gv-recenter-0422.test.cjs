@@ -21,7 +21,7 @@ async function runCaptureScenario() {
     gvActiveArrivalRegistrationPending: null,
     gvActiveArrivalRegistrationPendingDestination: null,
     directHdDestination: destination,
-    directHdDisplayWcs: Object.freeze({ crval1: 10.25, crval2: -18.5, marker: 'authoritative-AVM-WCS' }),
+    directHdDisplayWcs: Object.freeze({ CRVAL1: 10.25, CRVAL2: -18.5, marker: 'authoritative-AVM-WCS' }),
     directHdLayerName: 'gv-avm-original-registration',
     directHdOverlay: Object.freeze({ id: 'original-AVM-overlay' }),
     aladin: {
