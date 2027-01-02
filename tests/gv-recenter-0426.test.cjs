@@ -24,4 +24,25 @@ async function scenario({delayedAvmReady=false}={}){
  assert.equal(await vm.runInContext('gvRestoreActiveArrivalCamera("repeat-press")',context),true,'second press must restore independently');
  assert.deepEqual([camera.ra,camera.dec,camera.fovX,camera.rotation],[10.25,-18.5,.12,12.75]);
 }
-(async()=>{await scenario();await scenario({delayedAvmReady:true});process.stdout.write('BLD 0426 AVM REATTACH-READY + REPEATED RECENTER TEST PASSED (existing and delayed-recreation paths)\n')})().catch(e=>{process.stderr.write(String(e.stack||e)+'\n');process.exitCode=1});
+
+async function testRestoreHelper(){
+ const destination={id:'d'},wcs={CRVAL1:10,CRVAL2:20},layer={id:'recreated-layer'};
+ let options=null,attached=null,opacityCalls=0;
+ const context={directHdObjectUrl:'blob:exact',directHdDestination:destination,activeDestination:destination,directHdDisplayWcs:wcs,directHdLayerName:'exact-layer',directHdOverlay:null,gvHdTravelRetired:true,A:{image:(url,opts)=>{assert.equal(url,'blob:exact');options=opts;return layer}},aladin:{setOverlayImageLayer:(overlay,name)=>{attached=[overlay,name]}},applyDirectHdOpacity:()=>opacityCalls++,console:{info(){},warn(){}},setTimeout};
+ vm.createContext(context);
+ const helperStart=source.indexOf('function gvRestoreDirectHd({waitForReady=false}={})');
+ const helperEnd=source.indexOf('\\nlet gvForegroundRestoreGeneration',helperStart);
+ assert(helperStart>=0&&helperEnd>helperStart,'production AVM restore helper not found');
+ vm.runInContext(source.slice(helperStart,helperEnd),context,{timeout:2000});
+ const pending=vm.runInContext('gvRestoreDirectHd({waitForReady:true})',context);
+ let settled=false;pending.then(()=>{settled=true});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(settled,false,'wait-ready restore must not resolve before image success callback');
+ assert.deepEqual(attached,[layer,'exact-layer']);
+ options.successCallback();
+ assert.equal(await pending,true,'success callback must release exact AVM registration wait');
+ assert.equal(context.directHdOverlay,layer);
+ assert.equal(context.gvHdTravelRetired,false);
+ assert(opacityCalls>0,'restored AVM opacity must be applied');
+}
+(async()=>{await testRestoreHelper();await scenario();await scenario({delayedAvmReady:true});process.stdout.write('BLD 0426 AVM REATTACH-READY + REPEATED RECENTER TEST PASSED (existing and delayed-recreation paths)\n')})().catch(e=>{process.stderr.write(String(e.stack||e)+'\n');process.exitCode=1});
