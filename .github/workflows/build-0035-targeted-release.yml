@@ -82,7 +82,7 @@ jobs:
               assert "target touchend fallback" in rc and "target pointerup fallback" in rc
               assert "let saved=gvActiveArrivalRegistration?.destination===destination?gvActiveArrivalRegistration:null" in rc
               assert "gvActiveArrivalRegistrationPendingDestination===destination&&gvActiveArrivalRegistrationPending" in rc, "TARGET must wait for this trip's AVM arrival registration"
-              assert "const avmRa=Number(directHdDisplayWcs?.crval1??destination.ra)" in rc, "Capture the authoritative AVM WCS center, not the transient flight camera center"
+              assert "const avmRa=Number(directHdDisplayWcs?.CRVAL1??destination.ra)" in rc, "Capture the authoritative AVM WCS center, not the transient flight camera center"
               assert "const avmRotation=Number(destination.aladinRotation)" in rc, "Capture the AVM registered orientation"
               assert "destination.fovXDegrees??destination.avmHorizontalFovDegrees" in rc and "destination.fovYDegrees??destination.avmVerticalFovDegrees" in rc, "Capture AVM-registered FOV axes"
               assert "const ra=Number(saved.ra),dec=Number(saved.dec),fovX=Number(saved.fovX),fovY=Number(saved.fovY),rotation=Number(saved.rotation);" in rc
