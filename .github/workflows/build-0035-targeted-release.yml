@@ -73,8 +73,8 @@ jobs:
           if build in ("0423", "0424"):
               import subprocess
               compile(rc, expected_viewer, "exec")
-              assert 'BUILD_NUMBER = "0423"' in rc
-              assert "const GV200001_BUILD='0423'" in rc and "const GV_RUNTIME='0423';" in rc
+              assert f'BUILD_NUMBER = "{build}"' in rc
+              assert f"const GV200001_BUILD='{build}'" in rc and f"const GV_RUNTIME='{build}';" in rc
               assert "function gvCaptureActiveArrivalCamera(destination)" in rc
               assert "async function gvRestoreActiveArrivalCamera(source='target icon')" in rc
               assert "onRecenter:()=>gvDispatchTargetRecenter('target module click')" in rc
@@ -96,7 +96,7 @@ jobs:
               assert "B.prototype.setFoV=function" in vendor395 or "B.prototype.setFoV =" in vendor395
               subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
               subprocess.run(["node", "tests/gv-recenter-0422.test.cjs", str(root / "viewer" / expected_viewer)], check=True)
-              print("BLD 0423 VERIFIED: Aladin 3.9.5 camera API, target short-tap dispatch paths, AVM-WCS-authoritative center/orientation/FOV capture, repeat-press restoration, Python/JavaScript syntax.")
+              print(f"BLD {build} VERIFIED: Aladin 3.9.5 camera API, target short-tap dispatch paths, AVM-WCS-authoritative center/orientation/FOV capture, repeat-press restoration, Python/JavaScript syntax.")
               sys.exit(0)
           if build == "0422":
               import subprocess
