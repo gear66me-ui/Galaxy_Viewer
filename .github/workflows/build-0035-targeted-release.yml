@@ -82,9 +82,12 @@ jobs:
               assert "target touchend fallback" in rc and "target pointerup fallback" in rc
               assert "let saved=gvActiveArrivalRegistration?.destination===destination?gvActiveArrivalRegistration:null" in rc
               assert "gvActiveArrivalRegistrationPendingDestination===destination&&gvActiveArrivalRegistrationPending" in rc, "TARGET must wait for this trip's AVM arrival registration"
-              assert "const ra=Number(saved.ra),dec=Number(saved.dec),fovX=Number(saved.fovX),fovY=Number(saved.fovY),rotation=Number(saved.rotation);" in rc, "Restore captured AVM camera center, FOV and rotation"
+              assert "const avmRa=Number(directHdDisplayWcs?.crval1??destination.ra)" in rc, "Capture the authoritative AVM WCS center, not the transient flight camera center"
+              assert "const avmRotation=Number(destination.aladinRotation)" in rc, "Capture the AVM registered orientation"
+              assert "destination.fovXDegrees??destination.avmHorizontalFovDegrees" in rc and "destination.fovYDegrees??destination.avmVerticalFovDegrees" in rc, "Capture AVM-registered FOV axes"
+              assert "const ra=Number(saved.ra),dec=Number(saved.dec),fovX=Number(saved.fovX),fovY=Number(saved.fovY),rotation=Number(saved.rotation);" in rc
               assert "directHdDestination!==destination||directHdLayerName!==saved.avmLayerName" in rc, "Require matching active AVM destination and semantic layer registration"
-              assert "aladin.gotoRaDec(ra,dec)" in rc and "aladin.setRotation(rotation)" in rc
+              assert "aladin.gotoRaDec(ra,dec);" in rc and rc.index("aladin.gotoRaDec(ra,dec);") > rc.index("aladin.setRotation(rotation);"), "Apply the AVM center last"
               assert "GV AVM ARRIVAL SNAPSHOT RESTORE VERIFIED" in rc and "GV AVM ARRIVAL SNAPSHOT RESTORE FAILED — COMPLETE CAMERA STATE NOT VERIFIED" in rc
               assert "const maximumFovDegrees=avmFovX*4" in rc and "gvScaleReferenceAvmFovXDegrees" in rc
               vendor395 = (root / "viewer/vendor/aladin-lite/3.9.5/aladin.js").read_text()
@@ -93,7 +96,7 @@ jobs:
               assert "B.prototype.setFoV=function" in vendor395 or "B.prototype.setFoV =" in vendor395
               subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
               subprocess.run(["node", "tests/gv-recenter-0422.test.cjs", str(root / "viewer" / expected_viewer)], check=True)
-              print("BLD 0423 VERIFIED: Aladin 3.9.5 camera API, target short-tap dispatch paths, immutable AVM camera restoration, repeat-press restoration, Python/JavaScript syntax.")
+              print("BLD 0423 VERIFIED: Aladin 3.9.5 camera API, target short-tap dispatch paths, AVM-WCS-authoritative center/orientation/FOV capture, repeat-press restoration, Python/JavaScript syntax.")
               sys.exit(0)
           if build == "0422":
               import subprocess
