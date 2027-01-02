@@ -70,6 +70,30 @@ jobs:
           rc = (root / "viewer" / pointer["viewer"]).read_text()
           target_module = (root / "viewer/modules/target-simbad/gv-target-simbad-0008.js").read_text()
           launcher = (root / "viewer/releases/launch/Galaxy-Viewer-Launch/index.html").read_text()
+          if build == "0426":
+              import subprocess
+              compile(rc, expected_viewer, "exec")
+              assert 'BUILD_NUMBER = "0426"' in rc
+              assert "const GV200001_BUILD='0426'" in rc and "const GV_RUNTIME='0426';" in rc
+              assert "await Promise.race([" in rc and "gvRestoreDirectHd({waitForReady:true})" in rc
+              assert "GV RECENTER REFUSED: exact AVM image/WCS registration did not finish reattaching within 12 seconds" in rc
+              assert "function gvRestoreDirectHd({waitForReady=false}={})" in rc
+              assert "finishReady(true)" in rc and "finishReady(false)" in rc
+              assert "gvDispatchTargetRecenter('target module click')" in rc
+              assert "const avmRa=Number(directHdDisplayWcs?.CRVAL1??destination.ra)" in rc
+              assert "const avmRotation=Number(destination.aladinRotation)" in rc
+              assert "destination.fovXDegrees??destination.avmHorizontalFovDegrees" in rc
+              assert "destination.fovYDegrees??destination.avmVerticalFovDegrees" in rc
+              js_start_marker = 'display(Javascript(r"""'
+              js_start = rc.index(js_start_marker) + len(js_start_marker)
+              js_end = rc.rfind('"""))')
+              assert js_end > js_start, "BLD 0426 embedded JavaScript extraction failed"
+              pathlib.Path("/tmp/gv-build-0426-runtime.js").write_text(rc[js_start:js_end])
+              subprocess.run(["node", "--check", "/tmp/gv-build-0426-runtime.js"], check=True)
+              subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
+              subprocess.run(["node", "tests/gv-recenter-0426.test.cjs", str(root / "viewer" / expected_viewer)], check=True)
+              print("BLD 0426 VERIFIED: Python/JavaScript syntax, exact AVM identity, await-ready AVM image/WCS reattachment, bounded timeout, repeated recenter regression tests.")
+              sys.exit(0)
           if build in ("0423", "0424"):
               import subprocess
               compile(rc, expected_viewer, "exec")
