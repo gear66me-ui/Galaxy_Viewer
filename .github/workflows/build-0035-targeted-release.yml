@@ -1,5 +1,5 @@
 name: Validate and Deploy RC-V1.0.0.9 (pointer-driven release)
-# BLD 0426: final AVM registration-ready recenter regression gate.
+# BLD 0426: final AVM registration-ready recenter regression gate (test boundary correction).
 # BLD 0180 performance validation enabled on release.
 # BLD 0216 retry: validate corrected immutable fallback overlay pin.
 # BLD 0258: first-trip 8s/7s/8s choreography and Stage 1 spherical handoff validation.
