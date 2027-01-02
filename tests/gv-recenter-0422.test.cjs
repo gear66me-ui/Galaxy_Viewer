@@ -10,6 +10,43 @@ const end = source.indexOf('// Triple-tap camera restoration has been retired.',
 assert(start >= 0 && end > start, 'Could not extract production RECENTER routine');
 const routine = source.slice(start, end);
 
+async function runCaptureScenario() {
+  const destination = Object.freeze({
+    name: 'Mock Galaxy', ra: 10.25, dec: -18.5, aladinRotation: 12.75,
+    fovXDegrees: 0.12, fovYDegrees: 0.09
+  });
+  const context = {
+    activeDestination: destination,
+    gvActiveArrivalRegistration: null,
+    gvActiveArrivalRegistrationPending: null,
+    gvActiveArrivalRegistrationPendingDestination: null,
+    directHdDestination: destination,
+    directHdDisplayWcs: Object.freeze({ crval1: 10.25, crval2: -18.5, marker: 'authoritative-AVM-WCS' }),
+    directHdLayerName: 'gv-avm-original-registration',
+    directHdOverlay: Object.freeze({ id: 'original-AVM-overlay' }),
+    aladin: {
+      // Deliberately wrong transient flight-end camera state. It must not be saved.
+      getRaDec() { return [140, 32]; },
+      getFov() { return [0.48, 0.36]; },
+      getSize() { return [1200, 900]; },
+      getRotation() { return 93; }
+    },
+    requestAnimationFrame: callback => callback(),
+    console: { info() {}, warn() {}, error() {} }
+  };
+  const captureStart = source.indexOf('function gvCaptureActiveArrivalCamera(');
+  const captureEnd = source.indexOf('let gvActiveArrivalRestorePromise=null;', captureStart);
+  assert(captureStart >= 0 && captureEnd > captureStart, 'Could not extract production AVM arrival capture routine');
+  vm.createContext(context);
+  vm.runInContext(source.slice(captureStart, captureEnd), context, { timeout: 2000 });
+  const captured = await vm.runInContext('gvCaptureActiveArrivalCamera(activeDestination)', context);
+  assert.equal(captured, true, 'AVM arrival registration must be captured');
+  const saved = context.gvActiveArrivalRegistration;
+  assert.deepEqual([saved.ra, saved.dec, saved.fovX, saved.fovY, saved.rotation],
+    [10.25, -18.5, 0.12, 0.09, 12.75],
+    'Snapshot must use AVM WCS center, AVM FOV metadata and AVM orientation, not transient flight camera state');
+}
+
 async function runScenario({ retryOnce = false } = {}) {
   const destination = Object.freeze({ name: 'Mock Galaxy', ra: 10.25, dec: -18.5, aladinRotation: 12.75 });
   const wcs = Object.freeze({ crval1: 10.25, crval2: -18.5, marker: 'original-AVM-WCS' });
@@ -88,8 +125,9 @@ async function runScenario({ retryOnce = false } = {}) {
 }
 
 (async () => {
+  await runCaptureScenario();
   const first = await runScenario({ retryOnce: true });
-  process.stdout.write('BLD 0423 MOCK ALADIN RUNTIME TEST PASSED\n');
+  process.stdout.write('BLD 0423 AVM-AUTHORITATIVE CAPTURE + MOCK ALADIN RESTORE TEST PASSED\n');
   process.stdout.write('First restoration (forced first-attempt rotation miss, then retry): ' +
     JSON.stringify(first.camera) + '\n');
   process.stdout.write('Repeated press after camera displacement: ' + JSON.stringify(first.camera) + '\n');
