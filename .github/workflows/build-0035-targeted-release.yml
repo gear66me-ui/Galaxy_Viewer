@@ -3980,8 +3980,7 @@ jobs:
               subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
               subprocess.run(["node", "tests/gv-recenter-0422.test.cjs", source_path], check=True)
               print("BLD 0424 VERIFIED: AVM-authoritative center/orientation/FOV capture, exact camera restore order, Android touchend fallback, regression test, Python/JavaScript syntax.")
-          else:
-              elif pointer["build"] == "0426":
+          elif pointer["build"] == "0426":
                   import subprocess
                   source_path = "viewer/RC-V1.0.0.9-BLD-0426.py"
                   source = pathlib.Path(source_path).read_text()
@@ -4010,6 +4009,7 @@ jobs:
                   subprocess.run(["node", "--check", "viewer/modules/target-simbad/gv-target-simbad-0008.js"], check=True)
                   subprocess.run(["node", "tests/gv-recenter-0426.test.cjs", source_path], check=True)
                   print("BLD 0426 VERIFIED: exact AVM image/WCS reattachment readiness, bounded timeout, camera restore order, repeated recenter regression, Python/JavaScript syntax.")
+          else:
               raise AssertionError(f"Unsupported active build for this independent release check: {pointer['build']}")
           PY
 
