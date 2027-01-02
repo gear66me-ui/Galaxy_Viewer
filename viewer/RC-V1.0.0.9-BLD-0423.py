@@ -1934,8 +1934,8 @@ function gvCaptureActiveArrivalCamera(destination){
           // The live camera can still be at the flight endpoint while the AVM
           // layer has registered. Save the AVM/WCS authority, never that transient
           // camera center or the flight's provisional catalog orientation.
-          const avmRa=Number(directHdDisplayWcs?.crval1??destination.ra);
-          const avmDec=Number(directHdDisplayWcs?.crval2??destination.dec);
+          const avmRa=Number(directHdDisplayWcs?.CRVAL1??destination.ra);
+          const avmDec=Number(directHdDisplayWcs?.CRVAL2??destination.dec);
           const avmRotation=Number(destination.aladinRotation);
           const fovX=Number(destination.fovXDegrees??destination.avmHorizontalFovDegrees??fov?.[0]??fov?.x??fov?.fovX??fov);
           const fovY=Number(destination.fovYDegrees??destination.avmVerticalFovDegrees??fov?.[1]??fov?.y??fov?.fovY);
