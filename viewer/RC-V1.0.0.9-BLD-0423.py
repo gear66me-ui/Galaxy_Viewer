@@ -1929,28 +1929,35 @@ function gvCaptureActiveArrivalCamera(destination){
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         if(activeDestination!==destination){resolve(false);return;}
         try{
-          const center=aladin.getRaDec?.(),fov=aladin.getFov?.(),size=aladin.getSize?.();
+          const fov=aladin.getFov?.(),size=aladin.getSize?.();
           const width=Number(size?.[0]),height=Number(size?.[1]);
-          const rotation=Number(aladin.getRotation?.()??aladin.view?.rotation);
+          // The live camera can still be at the flight endpoint while the AVM
+          // layer has registered. Save the AVM/WCS authority, never that transient
+          // camera center or the flight's provisional catalog orientation.
+          const avmRa=Number(directHdDisplayWcs?.crval1??destination.ra);
+          const avmDec=Number(directHdDisplayWcs?.crval2??destination.dec);
+          const avmRotation=Number(destination.aladinRotation);
+          const fovX=Number(destination.fovXDegrees??destination.avmHorizontalFovDegrees??fov?.[0]??fov?.x??fov?.fovX??fov);
+          const fovY=Number(destination.fovYDegrees??destination.avmVerticalFovDegrees??fov?.[1]??fov?.y??fov?.fovY);
           const registration={
             destination,
-            ra:Number(Array.isArray(center)?center[0]:center?.ra),
-            dec:Number(Array.isArray(center)?center[1]:center?.dec),
-            fovX:Number(Array.isArray(fov)?fov[0]:fov?.x??fov?.fovX??fov),
-            fovY:Number(Array.isArray(fov)?fov[1]:fov?.y??fov?.fovY),
-            rotation,
+            ra:avmRa,
+            dec:avmDec,
+            fovX,
+            fovY,
+            rotation:avmRotation,
             viewportWidth:width,
             viewportHeight:height,
             viewportAspect:width/height,
-            avmRa:Number(destination.ra),
-            avmDec:Number(destination.dec),
-            avmRotation:Number(destination.aladinRotation),
+            avmRa,
+            avmDec,
+            avmRotation,
             avmWcs:directHdDisplayWcs,
             avmLayerName:directHdLayerName,
             avmOverlay:directHdOverlay
           };
           const valid=Number.isFinite(registration.ra)&&Number.isFinite(registration.dec)&&
-            registration.fovX>0&&registration.fovY>0&&Number.isFinite(rotation)&&
+            registration.fovX>0&&registration.fovY>0&&Number.isFinite(registration.rotation)&&
             width>1&&height>1&&Number.isFinite(registration.viewportAspect)&&
             directHdDestination===destination&&registration.avmWcs&&
             typeof registration.avmLayerName==='string'&&registration.avmLayerName.length>0&&registration.avmOverlay;
@@ -2048,8 +2055,10 @@ async function gvRestoreActiveArrivalCamera(source='target icon'){
       };
       const applySnapshot=()=>{
         aladin.stopAnimation?.();
-        aladin.setRotation(rotation);
         setFov.call(aladin,fovX);
+        aladin.setRotation(rotation);
+        // gotoRaDec is Aladin 3.9.5's immediate WASM center setter; run it last
+        // so no preceding camera-state operation can leave the old center active.
         aladin.gotoRaDec(ra,dec);
       };
       const settle=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(resolve,80))));
