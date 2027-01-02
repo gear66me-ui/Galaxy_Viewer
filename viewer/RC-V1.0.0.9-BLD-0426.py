@@ -10,6 +10,7 @@ VIEWER_VERSION = "RC-V1.0.0.9"
 # BUILD 0142 — demand-driven constellation and reticle polling. BUILD 0031 THREE-ROW HUD TRIP PLANNER: minimal transient caches and hidden-page polling suspension; preserve 0027 zoom behavior.
 # BUILD 0167 — preserve AVM image orientation through the HD WCS and Aladin camera handoff.
 # BUILD 0426 — TARGET recenter awaits exact AVM image/WCS reattachment success before camera restoration; preserves 0425 AVM identity and snapshot retry.
+# Release validation trigger: runtime logic unchanged.
 BUILD_NUMBER = "0426"
 # BLD 0385 — web provider opens a separate tab without navigating or reloading the Galaxy Viewer tab; Android native handoff remains unchanged.
 # Build 0022: canonical emission age computed from redshift with one flat-LCDM cosmic-age equation for every galaxy.
