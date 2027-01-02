@@ -1,10 +1,10 @@
 {
   "release": "RC-V1.0.0.9",
   "sourceBranch": "release",
-  "sourceCommit": "ece80292f8e5e38cd7d573adf430bf38b42c26a8",
-  "build": "0423",
-  "policy": "allowlist-only; BLD 0423 preserves BLD 0422 semantic AVM arrival camera restoration and adds a short-touchend recenter fallback for Android WebView; duplicate pointer/click/touch dispatches are suppressed; camera readback remains bounded and verified",
+  "sourceCommit": "7faebb4f32bb6d2e2bceb24cd0a01da46fcc107a",
+  "build": "0424",
+  "policy": "allowlist-only; BLD 0424 is the uniquely versioned AVM-authoritative TARGET recenter revision; preserve BLD 0423 Earth-pointer and navigation behavior.",
   "runtime": [
-    "viewer/RC-V1.0.0.9-BLD-0423.py"
+    "viewer/RC-V1.0.0.9-BLD-0424.py"
   ]
 }
